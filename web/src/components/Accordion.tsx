@@ -17,7 +17,7 @@ const V = {
   // Часті питання, довгі відповіді.
   default: { summary: "py-4", q: "body-m font-semibold", icon: 18, iconCls: "mt-1", a: "pb-5 pr-8" },
   // Характеристики в картці товару: компактніше, заголовок — label-m.
-  spec: { summary: "py-3", q: "label-m", icon: 16, iconCls: "", a: "body-s pb-4 pr-6 text-fg-muted" },
+  spec: { summary: "py-3", q: "label-m", icon: 18, iconCls: "", a: "body-s pb-4 pr-6 text-fg-muted" },
 } as const;
 
 /**

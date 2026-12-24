@@ -6,6 +6,7 @@ import { SIZES } from "@/lib/catalog";
 import { getAttribution } from "@/lib/attribution";
 import { trackPixel } from "@/components/Consent";
 import { Icon } from "@/components/Icon";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { useLang } from "@/components/LangProvider";
 
 const T = {
@@ -20,8 +21,6 @@ const T = {
     errPhone: "Номер у форматі +380 XX XXX XX XX",
     errIdea: "Опишіть ідею хоча б одним реченням",
     errSend: "Не вдалося надіслати",
-    crumbHome: "Головна",
-    crumbsLabel: "Хлібні крихти",
     label: "Вишивка на замовлення",
     h1: "Ваш мотив — на вашій куртці",
     lead: "Вишиємо за фото чи ескізом на новій куртці TABUN або на вашій улюбленій джинсовці. Від 21 дня.",
@@ -63,8 +62,6 @@ const T = {
     errPhone: "Use the format +380 XX XXX XX XX",
     errIdea: "Describe your idea in at least one sentence",
     errSend: "Couldn’t send your request. Please try again or message us.",
-    crumbHome: "Home",
-    crumbsLabel: "Breadcrumbs",
     label: "Custom embroidery",
     h1: "Your motif, on your jacket",
     lead: "We’ll embroider from your photo or sketch on a new TABUN jacket or on your own favourite denim jacket. From 21 days.",
@@ -140,14 +137,12 @@ export default function CustomPage() {
 
   return (
     <div className="container-ws pb-[var(--ws-section-y)]">
-      <nav aria-label={t.crumbsLabel} className="caption flex items-center gap-2 py-5 text-fg-subtle">
-        <Link href={href("/")}>{t.crumbHome}</Link> <Icon name="chevronRight" size={12} /> <span className="text-fg">{t.label}</span>
-      </nav>
+      <Breadcrumbs lang={lang} crumbs={[{ label: t.label }]} />
       <div className="grid gap-12 lg:grid-cols-[1fr_480px]">
         <div>
           <p className="label-s text-accent">{t.label}</p>
           <h1 className="h2 mt-3">{t.h1}</h1>
-          <p className="body-l mt-4 max-w-[560px] text-fg-muted">{t.lead}</p>
+          <p className="body-l mt-4 max-w-(--measure-m) text-fg-muted">{t.lead}</p>
           <ol className="mt-10 grid gap-6 sm:grid-cols-2">
             {t.steps.map(([title, d], i) => (
               <li key={title} className="border-t border-line-strong pt-4">
@@ -163,10 +158,10 @@ export default function CustomPage() {
           </div>
         </div>
 
-        <div className="h-fit rounded-m border border-line bg-surface p-6 lg:sticky lg:top-[140px]">
+        <div className="h-fit rounded-m border border-line bg-surface p-6 lg:sticky lg:top-(--ws-sticky-top)">
           {done ? (
             <div className="py-10 text-center">
-              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><Icon name="check" size={28} /></span>
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><Icon name="check" size={22} /></span>
               <p className="h4 mt-4">{t.doneTitle}</p>
               <p className="body-s mt-2 text-fg-muted">{t.done(done)}</p>
               <Link href={href("/catalog")} className="btn btn-secondary mt-6">{t.toCatalog}</Link>
@@ -192,7 +187,7 @@ export default function CustomPage() {
               <label className="block"><span className="body-s mb-1.5 block font-medium">{t.photo}</span><input name="photoLink" type="url" placeholder={t.photoPh} className="input" maxLength={400} /><span className="caption mt-1 block text-fg-subtle">{t.photoHint}</span></label>
               <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
               {err.form && <p className="caption rounded-s bg-accent-soft p-3 text-error" role="alert">{err.form}</p>}
-              <button className="btn btn-accent btn-l w-full" disabled={sending}>{sending ? t.sending : t.submit}</button>
+              <button className="btn btn-primary btn-l w-full" disabled={sending}>{sending ? t.sending : t.submit}</button>
               <p className="caption text-fg-subtle">{t.consent}<Link href={href("/legal/privacy")} className="underline">{t.privacy}</Link>.</p>
             </form>
           )}

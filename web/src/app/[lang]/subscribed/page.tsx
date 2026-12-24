@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { asLang, lhref } from "@/lib/i18n";
+import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 type P = { params: Promise<{ lang: string }>; searchParams: Promise<{ s?: string; m?: string }> };
 
@@ -35,10 +36,13 @@ export default async function Subscribed({ params, searchParams }: P) {
   const typo = s === "typo" && /^[^\s@<>"]+@[^\s@<>"]+$/.test(m) ? m : "";
   const fail = typo ? t.typo(typo) : t.fail[s];
   return (
-    <div className="container-ws py-20 text-center">
+    <div className="container-ws pb-[var(--ws-section-y)]">
+      <Breadcrumbs lang={lang} crumbs={[{ label: t.meta }]} />
+      <div className="py-12 text-center">
       <h1 className="h2">{fail ? t.failTitle : t.okTitle}</h1>
       <p className="body-m mx-auto mt-3 max-w-[520px] text-fg-muted">{fail || t.okText}</p>
       <Link href={fail ? (lang === "en" ? "/en#subscribe" : "/#subscribe") : lhref(lang, "/catalog")} className="btn btn-primary mt-8">{fail ? t.retry : t.toCatalog}</Link>
+      </div>
     </div>
   );
 }

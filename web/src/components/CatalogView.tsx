@@ -16,6 +16,8 @@ import {
 import { ProductGrid } from "./ProductCard";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
+import { PageHead } from "./PageHead";
+import { EmptyState } from "./EmptyState";
 import type { Lang } from "@/lib/i18n";
 
 const PER_PAGE = 12;
@@ -26,7 +28,7 @@ const T = {
     insulatedChip: "Утеплені", filters: "Фільтри", resetAll: "Скинути все", removeFilter: "Прибрати фільтр",
     size: "Розмір", price: "Ціна, ₴", from: "від 4 400", to: "до 6 600", priceFrom: "Ціна від", priceTo: "Ціна до",
     motif: "Мотив", gender: "Для кого", denim: "Колір деніму", model: "Модель", insulation: "Утеплення", insulatedAll: "Утеплені й шерпа",
-    crumbs: "Хлібні крихти", home: "Головна", search: "Пошук", catalog: "Каталог", sort: "Сортування",
+    search: "Пошук", catalog: "Каталог", sort: "Сортування",
     nothingFor: (q: string) => `За «${q}» нічого не знайшли`, nothing: "Нічого не знайшли за цими фільтрами",
     nothingHint: "Приберіть частину фільтрів або подивіться весь каталог. Розміру немає — напишіть нам, підкажемо, коли буде.",
     resetFilters: "Скинути фільтри", allCatalog: "Весь каталог", pages: "Сторінки", close: "Закрити", show: "Показати",
@@ -35,7 +37,7 @@ const T = {
     insulatedChip: "Insulated", filters: "Filters", resetAll: "Clear all", removeFilter: "Remove filter",
     size: "Size", price: "Price, ₴", from: "from 4,400", to: "to 6,600", priceFrom: "Price from", priceTo: "Price to",
     motif: "Motif", gender: "For", denim: "Denim colour", model: "Style", insulation: "Insulation", insulatedAll: "Insulated & sherpa",
-    crumbs: "Breadcrumbs", home: "Home", search: "Search", catalog: "Catalogue", sort: "Sort by",
+    search: "Search", catalog: "Catalogue", sort: "Sort by",
     nothingFor: (q: string) => `Nothing found for “${q}”`, nothing: "Nothing matches these filters",
     nothingHint: "Remove a few filters or browse the whole catalogue. Your size is missing? Message us and we'll tell you when it's back.",
     resetFilters: "Clear filters", allCatalog: "Whole catalogue", pages: "Pages", close: "Close", show: "Show",
@@ -91,7 +93,7 @@ function Group({ title, count, children, open: initial = true }: { title: string
     <div className="border-b border-line py-4">
       <button className="flex w-full items-center justify-between body-s font-semibold" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{title}{count ? <span className="caption ml-1 font-normal text-fg-subtle">({count})</span> : null}</span>
-        <Icon name={open ? "minus" : "plus"} size={16} />
+        <Icon name={open ? "minus" : "plus"} size={18} />
       </button>
       {open && <div className="acc-body mt-3 space-y-1">{children}</div>}
     </div>
@@ -129,7 +131,7 @@ function FilterPanel() {
   return (
     <div>
       <div className="flex items-center justify-between pb-3">
-        <p className="body-s flex items-center gap-2 font-semibold"><Icon name="filter" size={16} /> {t.filters} {chips.length ? <span className="counter bg-primary">{chips.length}</span> : null}</p>
+        <p className="body-s flex items-center gap-2 font-semibold"><Icon name="filter" size={18} /> {t.filters} {chips.length ? <span className="counter bg-primary">{chips.length}</span> : null}</p>
         {chips.length > 0 && <button onClick={reset} className="link-arrow">{t.resetAll}</button>}
       </div>
       {chips.length > 0 && (
@@ -138,10 +140,10 @@ function FilterPanel() {
             <button
               key={c.key + c.value}
               onClick={() => (c.key === "insulated" ? set("insulated") : c.key === "price" ? (setMany({ min: undefined, max: undefined }), setMin(""), setMax("")) : toggle(c.key, c.value))}
-              className="caption inline-flex h-7 items-center gap-1 rounded-full border border-line-strong bg-surface px-3"
+              className="chip h-9 gap-1"
               aria-label={`${t.removeFilter} ${c.label}`}
             >
-              {c.label} <Icon name="close" size={12} />
+              {c.label} <Icon name="close" size={14} />
             </button>
           ))}
         </div>
@@ -220,18 +222,13 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
 
   return (
     <div className="container-ws pb-[var(--ws-section-y)]">
-      <nav aria-label={t.crumbs} className="caption flex items-center gap-2 py-5 text-fg-subtle">
-        <Link href={href("/")} className="hover:text-fg">{t.home}</Link> <Icon name="chevronRight" size={12} />
-        <span className="text-fg">{searchMode ? t.search : t.catalog}</span>
-      </nav>
-      <h1 className="h2">{title}</h1>
-      {subtitle && <p className="body-m mt-2 text-fg-muted">{subtitle}</p>}
+      <PageHead lang={lang} crumbs={[{ label: searchMode ? t.search : t.catalog }]} title={title} lead={subtitle} />
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 lg:border-0">
         <p className="body-s text-fg-muted">{all.length} {itemsWord(all.length, lang)}</p>
         <div className="flex items-center gap-2">
           <button className="btn btn-secondary btn-s lg:hidden" onClick={() => setSheet(true)}>
-            <Icon name="filter" size={16} /> {t.filters}{chips.length ? ` · ${chips.length}` : ""}
+            <Icon name="filter" size={18} /> {t.filters}{chips.length ? ` · ${chips.length}` : ""}
           </button>
           <label className="body-s flex items-center gap-2">
             <span className="hidden text-fg-muted sm:inline">{t.sort}:</span>
@@ -252,20 +249,21 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
           {items.length > 0 ? (
             <ProductGrid products={items} cols={3} />
           ) : (
-            <div className="anim-pop flex flex-col items-center rounded-m border border-dashed border-line-strong px-6 py-16 text-center">
-              <Icon name="search" size={36} className="text-line-strong" />
-              <p className="h4 mt-4">{searchMode && f.q ? t.nothingFor(f.q) : t.nothing}</p>
-              <p className="body-s mt-2 max-w-[420px] text-fg-muted">{t.nothingHint}</p>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <EmptyState
+              className="anim-pop rounded-m border border-dashed border-line-strong"
+              icon="search"
+              title={searchMode && f.q ? t.nothingFor(f.q) : t.nothing}
+              hint={t.nothingHint}
+              actions={<>
                 {chips.length > 0 && <button onClick={reset} className="btn btn-primary">{t.resetFilters}</button>}
                 <Link href={href("/catalog")} className="btn btn-secondary">{t.allCatalog}</Link>
-              </div>
-            </div>
+              </>}
+            />
           )}
           {pages > 1 && (
             <nav aria-label={t.pages} className="mt-12 flex justify-center gap-2">
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                <Link key={n} href={pageHref(n)} scroll className={`grid h-10 w-10 place-items-center rounded-s border body-s ${n === cur ? "border-primary bg-primary text-on-primary" : "border-line bg-surface"}`} aria-current={n === cur ? "page" : undefined}>
+                <Link key={n} href={pageHref(n)} scroll className={`chip ${n === cur ? "border-primary bg-primary text-on-primary hover:border-primary" : ""}`} aria-current={n === cur ? "page" : undefined}>
                   {n}
                 </Link>
               ))}
@@ -280,7 +278,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
           <div ref={sheetRef} data-state={sheetP.state} className="anim-sheet absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-m bg-surface">
             <div className="flex h-14 items-center justify-between border-b border-line px-4">
               <p className="h5">{t.filters}</p>
-              <button className="grid h-10 w-10 place-items-center" aria-label={t.close} onClick={() => setSheet(false)}><Icon name="close" size={22} /></button>
+              <button className="icon-btn -mr-2" aria-label={t.close} onClick={() => setSheet(false)}><Icon name="close" size={22} /></button>
             </div>
             <div className="flex-1 overflow-y-auto px-4 pt-3"><FilterPanel /></div>
             <div className="border-t border-line p-4">

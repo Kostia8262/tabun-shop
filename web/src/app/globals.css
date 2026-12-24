@@ -321,3 +321,7 @@ body {
   .anim-on .fade-up:not(.visible) { opacity: 1; translate: none; }
   .skeleton::after { display: none; }
 }
+
+/* Горизонтальна стрічка без смуги прокрутки (мотиви на головній, телефон) */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

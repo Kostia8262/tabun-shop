@@ -28,7 +28,7 @@ export function faqGroups(lang: Lang): Group[] {
           { featured: true, q: "How much does delivery cost?", a: [`At the carrier’s rate: roughly ${SHIP_ESTIMATE_EN["np-branch"]} to a Nova Poshta branch or parcel locker, ${SHIP_ESTIMATE_EN["np-courier"]} by Nova Poshta courier, ${SHIP_ESTIMATE_EN["up-branch"]} to a Ukrposhta branch, for one jacket. For orders from ${p(FREE_SHIPPING_FROM)} delivery is on us.`] },
           { q: "How can I pay?", a: [`By card online: once your order is confirmed, we send you a payment link. Or pay on delivery: a ${p(COD_PREPAY)} prepayment by card, and the rest at the branch. The carrier charges a transfer fee at its own rate: Nova Poshta ${COD_FEE_EN.np}, Ukrposhta ${COD_FEE_EN.up}.`] },
           { featured: true, q: `Why is there a ${p(COD_PREPAY)} prepayment for pay on delivery?`, a: ["So you can order a jacket and try it on at the branch. It covers shipping there and back if you don’t collect the parcel; if you do, it counts towards the price of the jacket."] },
-          { q: "Do you ship outside Ukraine?", a: ["We currently ship within Ukraine. Ordering from abroad? ", L("Message us", "/contacts"), " and we’ll check the options."] },
+          { q: "Do you ship outside Ukraine?", a: ["Ordering from abroad? ", L("Message us", "/contacts"), " and we’ll find a way."] },
         ],
       },
       {
@@ -72,7 +72,7 @@ export function faqGroups(lang: Lang): Group[] {
         { featured: true, q: "Скільки коштує доставка?", a: [`За тарифом перевізника, орієнтовно для однієї куртки: Нова пошта до відділення чи поштомата ${SHIP_ESTIMATE["np-branch"]}, курʼєром ${SHIP_ESTIMATE["np-courier"]}, Укрпошта ${SHIP_ESTIMATE["up-branch"]}. Для замовлень від ${p(FREE_SHIPPING_FROM)} доставку оплачуємо ми.`] },
         { q: "Як можна оплатити?", a: [`Карткою онлайн — після підтвердження замовлення надішлемо посилання на оплату. Або при отриманні — передоплата ${p(COD_PREPAY)} на картку, решту сплачуєте у відділенні. Комісія за переказ — за тарифом перевізника: Нова пошта ${COD_FEE.np}, Укрпошта ${COD_FEE.up}.`] },
         { featured: true, q: `Навіщо передоплата ${p(COD_PREPAY)} при оплаті на пошті?`, a: ["Щоб куртку можна було замовити й поміряти у відділенні. Вона покриває доставку туди й назад, якщо посилку не заберете; якщо заберете — враховуємо її в ціні куртки."] },
-        { q: "Чи доставляєте за кордон?", a: ["Міжнародну доставку готуємо: відправлення «Укрпоштою» та магазин на Etsy. Поки що ", L("напишіть нам", "/contacts"), " — порахуємо доставку у вашу країну індивідуально."] },
+        { q: "Чи доставляєте за кордон?", a: ["Замовлення з-за кордону — ", L("напишіть нам", "/contacts"), ", підберемо спосіб."] },
       ],
     },
     {

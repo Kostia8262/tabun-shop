@@ -41,7 +41,7 @@ export function MessengerWidget() {
   // При відкритому кошику кнопка ховається: інакше лягає поверх «Продовжити покупки».
   if (!ready || cartOpen) return null;
   return (
-    <div ref={box} className="anim-pop fixed bottom-4 right-4 z-(--z-overlay) flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div ref={box} className="anim-pop fixed bottom-[calc(var(--ws-buybar-h,0px)_+_16px)] right-4 z-(--z-overlay) flex flex-col items-end gap-3 sm:bottom-[calc(var(--ws-buybar-h,0px)_+_24px)] sm:right-6">
       {open && (
         <ul id="messenger-list" className="anim-stagger flex flex-col gap-2" aria-label={t({ uk: "Месенджери", en: "Messengers" })}>
           {ITEMS.map((m) => (

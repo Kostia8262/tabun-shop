@@ -8,7 +8,7 @@ import { langFromPath, type Lang } from "@/lib/i18n";
 // Помилки, які бачить покупець, — мовою сторінки оформлення (lang у тілі; до розбору тіла — з Referer).
 const ERR = {
   uk: { tooMany: "Забагато спроб, зачекайте хвилину", bad: "Неправильний запит", fill: "Заповніть контакти й доставку", email: "Перевірте e-mail", empty: "Кошик порожній", unavailable: "У кошику є недоступний товар — оновіть сторінку", max5: "Не більше 5 однакових курток в одному замовленні" },
-  en: { tooMany: "Too many attempts, please wait a minute", bad: "Invalid request", fill: "Please fill in your contact and delivery details", email: "Please check your email", empty: "Your cart is empty", unavailable: "Something in your cart is no longer available. Please refresh the page", max5: "No more than 5 identical jackets per order" },
+  en: { tooMany: "Too many attempts, please wait a minute", bad: "Invalid request", fill: "Please fill in your contact and delivery details", email: "Please check your email", empty: "Your bag is empty", unavailable: "Something in your bag is no longer available. Please refresh the page", max5: "No more than 5 identical jackets per order" },
 };
 
 const DELIVERY: Record<string, { carrier: string; type: string }> = {

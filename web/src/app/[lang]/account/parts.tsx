@@ -8,6 +8,8 @@ import { carrierLabel, statusLabel, STATUS_COLOR, trackingUrl } from "@/lib/shop
 import { useStore } from "@/lib/store";
 import { Icon } from "@/components/Icon";
 import { NpAddress } from "@/components/NpAddress";
+import { PageHead } from "@/components/PageHead";
+import { EmptyState } from "@/components/EmptyState";
 import { useLang } from "@/components/LangProvider";
 import { LOCALE } from "@/lib/i18n";
 
@@ -27,7 +29,7 @@ const T = {
   },
   en: {
     generic: "Something went wrong. Please try again.",
-    title: "Your account", lead: "Your orders and tracking numbers, delivery details, favourites and cart, on every device.",
+    title: "Your account", lead: "Your orders and tracking numbers, delivery details, favourites and bag, on every device.",
     soonPre: "Sign-in will be available soon. You can still place an order without an account: ", soonLink: "go to the catalogue", soonPost: ".",
     phone: "Phone number", phoneHint: "Ukrainian number, starting with +380", wait: "Please wait…", getCode: "Get a code in Telegram", codeNote: "Our Telegram bot will send you the code. No SMS needed.",
     firstTime: "First sign-in with this number",
@@ -77,10 +79,9 @@ export function LoginFlow({ enabled }: { enabled: boolean }) {
   };
 
   return (
-    <div className="container-ws flex justify-center py-14">
-      <div className="w-full max-w-[440px]">
-        <h1 className="h2">{t.title}</h1>
-        <p className="body-m mt-3 text-fg-muted">{t.lead}</p>
+    <div className="container-ws pb-[var(--ws-section-y)]">
+      <PageHead lang={lang} crumbs={[{ label: t.cabinet }]} title={t.title} lead={t.lead} />
+      <div className="w-full max-w-(--measure-s)">
         {!enabled ? (
           <p className="note mt-6">{t.soonPre}<Link href={href("/catalog")} className="underline">{t.soonLink}</Link>{t.soonPost}</p>
         ) : !step ? (
@@ -115,7 +116,7 @@ export function LoginFlow({ enabled }: { enabled: boolean }) {
             <button type="button" className="body-s w-full text-fg-muted underline underline-offset-4" onClick={() => { setStep(null); setErr(""); }}>{t.changePhone}</button>
           </form>
         )}
-        {err && <p role="alert" className="body-s mt-4 flex items-center gap-2 text-error"><Icon name="alert" size={16} />{err}</p>}
+        {err && <p role="alert" className="body-s mt-4 flex items-center gap-2 text-error"><Icon name="alert" size={18} />{err}</p>}
       </div>
     </div>
   );
@@ -157,25 +158,26 @@ export function Profile({ phone, initial, orders }: { phone: string; initial: In
 
   return (
     <div className="container-ws pb-[var(--ws-section-y)]">
-      <div className="flex flex-wrap items-end justify-between gap-4 py-8">
-        <div>
-          <h1 className="h2">{t.cabinet}</h1>
-          <p className="body-m mt-2 tabular-nums text-fg-muted">{phone}</p>
+      <PageHead lang={lang} crumbs={[{ label: t.cabinet }]} title={t.cabinet} className="mb-8">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+          <p className="body-m tabular-nums text-fg-muted">{phone}</p>
+          <div className="flex gap-2">
+            <Link href={href("/favorites")} className="btn btn-secondary btn-m"><Icon name="heart" size={18} /> {t.favorites}{favorites.length ? ` · ${favorites.length}` : ""}</Link>
+            <button onClick={logout} className="btn btn-secondary btn-m">{t.logout}</button>
+          </div>
         </div>
-        <div className="flex gap-2">
-          <Link href={href("/favorites")} className="btn btn-secondary btn-s"><Icon name="heart" size={16} /> {t.favorites}{favorites.length ? ` · ${favorites.length}` : ""}</Link>
-          <button onClick={logout} className="btn btn-secondary btn-s">{t.logout}</button>
-        </div>
-      </div>
+      </PageHead>
 
       <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
         <section>
           <h2 className="h4 mb-4">{t.myOrders}</h2>
           {orders.length === 0 ? (
-            <div className="rounded-m border border-dashed border-line-strong px-6 py-12 text-center">
-              <p className="body-m">{t.noOrders}</p>
-              <Link href={href("/catalog")} className="btn btn-primary mt-5">{t.toCatalog}</Link>
-            </div>
+            <EmptyState
+              className="rounded-m border border-dashed border-line-strong"
+              icon="box"
+              title={t.noOrders}
+              actions={<Link href={href("/catalog")} className="btn btn-primary">{t.toCatalog}</Link>}
+            />
           ) : (
             <ul className="space-y-3">
               {orders.map((o) => {

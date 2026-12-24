@@ -57,7 +57,7 @@ export default async function Delivery({ params }: P) {
           </ol>
         </Section>
         <Section id="abroad" title="Outside Ukraine">
-          <p>We currently ship within Ukraine. Ordering from abroad? Message us and we’ll check the options.</p>
+          <p>Ordering from abroad? <Link href={h("/contacts")}>Message us</Link> and we’ll find a way.</p>
           <p className="note">Our <Link href={h("/sizes")}>size guide</Link> will help you pick a size, and the <Link href={h("/care")}>care tips</Link> will keep the embroidery looking good.</p>
         </Section>
       </InfoPage>
@@ -106,7 +106,7 @@ export default async function Delivery({ params }: P) {
         </ol>
       </Section>
       <Section id="abroad" title="За кордон">
-        <p>Міжнародну доставку готуємо: відправлення «Укрпоштою» та магазин на Etsy. Поки що напишіть нам — порахуємо доставку у вашу країну індивідуально.</p>
+        <p>Замовлення з-за кордону — <Link href="/contacts">напишіть нам</Link>, підберемо спосіб.</p>
         <p className="note">Розмір підібрати допоможе <Link href="/sizes">таблиця розмірів</Link>, а зберегти вишивку — <Link href="/care">поради з догляду</Link>.</p>
       </Section>
     </InfoPage>

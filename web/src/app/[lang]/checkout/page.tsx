@@ -11,6 +11,9 @@ import { trackPixel } from "@/components/Consent";
 import { ProductImage } from "@/components/ProductCard";
 import { Icon } from "@/components/Icon";
 import { NpAddress } from "@/components/NpAddress";
+import { PageHead } from "@/components/PageHead";
+import { EmptyState } from "@/components/EmptyState";
+import { TrustList } from "@/components/TrustList";
 import { useLang } from "@/components/LangProvider";
 
 type DOpts = readonly (readonly ["np-branch" | "np-courier" | "up-branch", string, string])[];
@@ -19,10 +22,10 @@ const T = {
     errName: "Вкажіть імʼя та прізвище", errPhone: "Номер у форматі +380 XX XXX XX XX", errEmail: "Перевірте e-mail", errCity: "Вкажіть місто",
     errAddress: "Вкажіть адресу", errBranch: "Вкажіть відділення", errAgree: "Потрібна згода з умовами",
     sendFail: "Не вдалося надіслати замовлення", retry: (phone: string) => `. Спробуйте ще раз або зателефонуйте ${phone}.`,
-    cartEmpty: "Кошик порожній", toCatalog: "Перейти в каталог", title: "Оформлення замовлення",
+    cartEmpty: "Кошик порожній", cartEmptyHint: "Оберіть куртку в каталозі — і повертайтесь оформлювати.", toCatalog: "Перейти в каталог", title: "Оформлення замовлення", bag: "Кошик",
     contacts: "1. Контакти", returning: "Купували раніше? ", signIn: "Увійдіть", returningPost: " — підставимо дані й покажемо замовлення в кабінеті.",
     name: "Імʼя та прізвище", phone: "Телефон", phoneHint: undefined as string | undefined, emailHint: "Необовʼязково — пришлемо номер ТТН",
-    delivery: "2. Доставка", abroad: "",
+    delivery: "2. Доставка", abroad: "Замовлення з-за кордону — напишіть нам, підберемо спосіб.",
     options: [["np-branch", "Нова пошта: відділення або поштомат", "1–3 дні"], ["np-courier", "Нова пошта: курʼєр", "1–3 дні"], ["up-branch", "Укрпошта: відділення", "3–5 днів"]] as DOpts,
     free: "безкоштовно", carrierRate: (s: string) => `за тарифом перевізника (${s})`, rate: (s: string) => `за тарифом (${s})`,
     payment: "3. Оплата", card: "Карткою онлайн", cardHint: "Apple Pay, Google Pay, Visa, Mastercard — після підтвердження менеджером",
@@ -39,10 +42,10 @@ const T = {
     errName: "Enter your first and last name", errPhone: "Use the format +380 XX XXX XX XX", errEmail: "Please check your email", errCity: "Enter your city",
     errAddress: "Enter your address", errBranch: "Enter the branch", errAgree: "Please accept the terms",
     sendFail: "Couldn't send your order", retry: (phone: string) => `. Try again or call us on ${phone}.`,
-    cartEmpty: "Your cart is empty", toCatalog: "Go to the catalogue", title: "Checkout",
+    cartEmpty: "Your bag is empty", cartEmptyHint: "Pick a jacket from the catalogue, then come back to check out.", toCatalog: "Go to the catalogue", title: "Checkout", bag: "Bag",
     contacts: "1. Contact details", returning: "Ordered before? ", signIn: "Sign in", returningPost: " and we'll fill in your details and show the order in your account.",
     name: "First and last name", phone: "Phone", phoneHint: "Ukrainian number, +380 …" as string | undefined, emailHint: "Optional: we'll send you the tracking number",
-    delivery: "2. Delivery", abroad: "We currently ship within Ukraine. Ordering from abroad? Message us and we'll check the options.",
+    delivery: "2. Delivery", abroad: "Ordering from abroad? Message us and we'll find a way.",
     options: [["np-branch", "Nova Poshta: branch or parcel locker", "1–3 days"], ["np-courier", "Nova Poshta: courier", "1–3 days"], ["up-branch", "Ukrposhta: branch", "3–5 days"]] as DOpts,
     free: "free", carrierRate: (s: string) => `carrier rates (${s})`, rate: (s: string) => `carrier rates (${s})`,
     payment: "3. Payment", card: "Card online", cardHint: "Apple Pay, Google Pay, Visa, Mastercard, once our manager confirms the order",
@@ -138,18 +141,42 @@ export default function CheckoutPage() {
     }
   };
 
-  if (!ready) return <div className="container-ws py-20" />;
+  const head = <PageHead lang={lang} crumbs={[{ href: "/cart", label: t.bag }, { label: t.title }]} title={t.title} className="mb-8" />;
+
+  // Поки кошик читається з localStorage — та сама голова й сірі заготовки замість порожнечі.
+  if (!ready)
+    return (
+      <div className="container-ws pb-[var(--ws-section-y)]" aria-busy="true">
+        {head}
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="space-y-4">
+            <span className="skeleton block h-6 w-40 rounded-xs" />
+            <span className="skeleton block h-12 rounded-s" />
+            <span className="skeleton block h-12 rounded-s" />
+            <span className="skeleton mt-10 block h-6 w-40 rounded-xs" />
+            <span className="skeleton block h-24 rounded-s" />
+          </div>
+          <span className="skeleton block h-80 rounded-m" />
+        </div>
+      </div>
+    );
   if (cart.length === 0)
     return (
-      <div className="container-ws py-20 text-center">
-        <p className="h3">{t.cartEmpty}</p>
-        <Link href={href("/catalog")} className="btn btn-primary mt-6">{t.toCatalog}</Link>
+      <div className="container-ws pb-[var(--ws-section-y)]">
+        {head}
+        <EmptyState
+          className="rounded-m border border-dashed border-line-strong"
+          icon="bag"
+          title={t.cartEmpty}
+          hint={t.cartEmptyHint}
+          actions={<Link href={href("/catalog")} className="btn btn-primary">{t.toCatalog}</Link>}
+        />
       </div>
     );
 
   return (
     <div className="container-ws pb-[var(--ws-section-y)]">
-      <h1 className="h2 py-8">{t.title}</h1>
+      {head}
       <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-10">
           <fieldset className="space-y-4" key={acc ? "acc" : "anon"}>
@@ -191,7 +218,7 @@ export default function CheckoutPage() {
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
         </div>
 
-        <aside className="h-fit min-w-0 space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-[140px]">
+        <aside className="h-fit min-w-0 space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-(--ws-sticky-top)">
           <p className="h5">{t.yourOrder}</p>
           <ul className="divide-y divide-line">
             {cart.map((l) => {
@@ -225,7 +252,7 @@ export default function CheckoutPage() {
                 maxLength={30}
                 className="input h-10"
               />
-              <button type="button" onClick={checkPromo} className="btn btn-secondary btn-s h-10">{t.apply}</button>
+              <button type="button" onClick={checkPromo} className="btn btn-secondary btn-m">{t.apply}</button>
             </div>
             {promoState === "bad" && <p className="caption mt-1 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{t.promoBad}</p>}
             {promoState && promoState !== "bad" && <p className="caption mt-1 text-success">{t.promoOk(promoState.percent)}</p>}
@@ -246,6 +273,7 @@ export default function CheckoutPage() {
           {errors.form && <p className="caption rounded-s bg-accent-soft p-3 text-error" role="alert">{errors.form}</p>}
           <button className="btn btn-primary btn-l w-full" disabled={sending}>{sending ? t.sending : t.confirm}</button>
           <p className="caption text-center text-fg-subtle">{t.callback}</p>
+          <TrustList lang={lang} variant="compact" className="border-t border-line pt-4" />
         </aside>
       </form>
     </div>

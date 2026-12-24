@@ -128,7 +128,7 @@ export function TrackForm() {
           <input name="phone" required type="tel" inputMode="tel" autoComplete="tel" className="input" placeholder={t.phonePh} maxLength={30} aria-invalid={!!err} />
         </label>
         <button className="btn btn-primary btn-l w-full" disabled={busy}>{busy ? t.wait : t.submit}</button>
-        {err && <p role="alert" className="body-s flex items-center gap-2 text-error"><Icon name="alert" size={16} />{err}</p>}
+        {err && <p role="alert" className="body-s flex items-center gap-2 text-error"><Icon name="alert" size={18} />{err}</p>}
       </form>
       <p className="body-s mt-8 text-fg-muted">{t.accountPre}<Link href={href("/account")} className="underline underline-offset-4">{t.accountLink}</Link>{t.accountPost}</p>
     </>

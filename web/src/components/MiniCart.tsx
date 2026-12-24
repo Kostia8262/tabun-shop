@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useDialog } from "@/lib/useDialog";
 import { usePresence } from "@/lib/usePresence";
-import { FREE_SHIPPING_FROM, SIZES, formatPrice, getProduct, ptext, type Size } from "@/lib/catalog";
+import { FREE_SHIPPING_FROM, PRODUCTS, SIZES, formatPrice, getProduct, ptext, totalStock, type Size } from "@/lib/catalog";
 import { useLang } from "./LangProvider";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { ProductImage } from "./ProductCard";
+import { EmptyState } from "./EmptyState";
+import { TrustList } from "./TrustList";
 
 export function QtyControl({ slug, size, qty }: { slug: string; size: Size; qty: number }) {
   const { setQty } = useStore();
@@ -17,11 +19,11 @@ export function QtyControl({ slug, size, qty }: { slug: string; size: Size; qty:
   return (
     <div className="inline-flex h-9 items-center rounded-s border border-line">
       <button className="grid h-9 w-9 place-items-center disabled:text-disabled-fg" disabled={qty <= 1} aria-label={t({ uk: "Менше", en: "Decrease" })} onClick={() => setQty(slug, size, qty - 1)}>
-        <Icon name="minus" size={16} />
+        <Icon name="minus" size={18} />
       </button>
       <span className="body-s w-6 text-center font-semibold" aria-live="polite">{qty}</span>
       <button className="grid h-9 w-9 place-items-center disabled:text-disabled-fg" disabled={qty >= max} aria-label={t({ uk: "Більше", en: "Increase" })} onClick={() => setQty(slug, size, qty + 1)}>
-        <Icon name="plus" size={16} />
+        <Icon name="plus" size={18} />
       </button>
     </div>
   );
@@ -81,8 +83,11 @@ export function UndoRemoved() {
   );
 }
 
-export function FreeShippingBar({ subtotal }: { subtotal: number }) {
-  const { t } = useLang();
+// Найдешевша куртка в наявності: підказку «ще одна куртка — і доставка безкоштовна» показуємо, лише коли це правда.
+const CHEAPEST = Math.min(...PRODUCTS.filter((p) => totalStock(p) > 0).map((p) => p.price));
+
+export function FreeShippingBar({ subtotal, onNavigate }: { subtotal: number; onNavigate?: () => void }) {
+  const { t, href } = useLang();
   const left = FREE_SHIPPING_FROM - subtotal;
   const pct = Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100);
   return (
@@ -91,6 +96,12 @@ export function FreeShippingBar({ subtotal }: { subtotal: number }) {
       <div className="mt-2 h-1 rounded-full bg-line">
         <div className="h-1 origin-left rounded-full bg-success transition-transform duration-[400ms] ease-[var(--ease-out)]" style={{ width: "100%", transform: `scaleX(${pct / 100})` }} />
       </div>
+      {left > 0 && left <= CHEAPEST && (
+        <p className="caption mt-2 text-fg-muted">
+          {t({ uk: "Додайте ще одну куртку — і доставка безкоштовна.", en: "Add one more jacket and delivery is free." })}{" "}
+          <Link href={href("/catalog")} onClick={onNavigate} className="font-semibold text-fg underline underline-offset-2">{t({ uk: "До каталогу", en: "Browse jackets" })}</Link>
+        </p>
+      )}
     </div>
   );
 }
@@ -110,7 +121,7 @@ export function MiniCart() {
       <aside ref={ref} tabIndex={-1} data-state={state} className="anim-drawer-right absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-(--ws-shadow-drawer) outline-none sm:w-[440px]">
         <div className="flex h-16 items-center justify-between border-b border-line px-5">
           <h2 className="h5">{t({ uk: "Кошик", en: "Your bag" })}{cart.length ? ` · ${cart.reduce((n, l) => n + l.qty, 0)}` : ""}</h2>
-          <button className="grid h-10 w-10 place-items-center" aria-label={t({ uk: "Закрити кошик", en: "Close bag" })} onClick={() => setCartOpen(false)}>
+          <button className="icon-btn -mr-2" aria-label={t({ uk: "Закрити кошик", en: "Close bag" })} onClick={() => setCartOpen(false)}>
             <Icon name="close" size={22} />
           </button>
         </div>
@@ -121,12 +132,13 @@ export function MiniCart() {
           </div>
         )}
         {cart.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-            <Icon name="bag" size={40} className="text-line-strong" />
-            <p className="h5">{t({ uk: "Кошик порожній", en: "Your bag is empty" })}</p>
-            <p className="body-s text-fg-muted">{t({ uk: "Подивіться нові вишивки — коні, вовки, птахи й гори.", en: "Have a look at the new designs — horses, wolves, birds and mountains." })}</p>
-            <Link href={href("/catalog")} onClick={() => setCartOpen(false)} className="btn btn-primary">{t({ uk: "Перейти в каталог", en: "Go to the shop" })}</Link>
-          </div>
+          <EmptyState
+            className="flex-1 justify-center"
+            icon="bag"
+            title={t({ uk: "Кошик порожній", en: "Your bag is empty" })}
+            hint={t({ uk: "Подивіться нові вишивки — коні, вовки, птахи й гори.", en: "Have a look at the new designs — horses, wolves, birds and mountains." })}
+            actions={<Link href={href("/catalog")} onClick={() => setCartOpen(false)} className="btn btn-primary">{t({ uk: "Перейти в каталог", en: "Go to the shop" })}</Link>}
+          />
         ) : (
           <>
             <div className="flex-1 divide-y divide-line overflow-y-auto px-5">
@@ -136,12 +148,13 @@ export function MiniCart() {
               ))}
             </div>
             <div className="space-y-4 border-t border-line p-5">
-              <FreeShippingBar subtotal={subtotal} />
+              <FreeShippingBar subtotal={subtotal} onNavigate={() => setCartOpen(false)} />
               <div className="flex items-center justify-between">
                 <span className="body-m">{t({ uk: "Разом", en: "Total" })}</span>
                 <span className="h5">{formatPrice(subtotal)}</span>
               </div>
               <Link href={href("/checkout")} onClick={() => setCartOpen(false)} className="btn btn-primary btn-l w-full">{t({ uk: "Оформити замовлення", en: "Checkout" })}</Link>
+              <TrustList lang={lang} variant="compact" />
               <div className="flex justify-between">
                 <Link href={href("/cart")} onClick={() => setCartOpen(false)} className="link-arrow">{t({ uk: "Перейти в кошик", en: "View bag" })}</Link>
                 <button onClick={() => setCartOpen(false)} className="body-s text-fg-muted underline underline-offset-4">{t({ uk: "Продовжити покупки", en: "Continue shopping" })}</button>

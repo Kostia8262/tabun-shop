@@ -2,20 +2,20 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { formatPrice, ptext, type Product } from "@/lib/catalog";
+import { SIZES, formatPrice, ptext, type Product } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { JacketArt } from "./JacketArt";
 import { Badge, productBadges } from "./Badge";
 import { useLang } from "./LangProvider";
 
-export function ProductImage({ product, index = 0, className = "", sizes }: { product: Product; index?: number; className?: string; sizes?: string }) {
+export function ProductImage({ product, index = 0, className = "", sizes, priority = false }: { product: Product; index?: number; className?: string; sizes?: string; priority?: boolean }) {
   const { lang } = useLang();
   const src = product.images?.[index];
   if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt={ptext(product, lang).name} loading="lazy" sizes={sizes} className={`h-full w-full object-cover ${className}`} />
+      <img src={src} alt={ptext(product, lang).name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} sizes={sizes} className={`h-full w-full object-cover ${className}`} />
     );
   }
   return <JacketArt product={product} lang={lang} className={`h-full w-full ${className}`} />;
@@ -52,6 +52,7 @@ export function ProductCard({ product }: { product: Product }) {
   const discount = product.oldPrice && product.oldPrice > product.price;
   // Лише плашки, що відрізняють куртку: немає / знижка / остання / новинка. На фото — не більше двох.
   const badges = productBadges(product, lang).slice(0, 2);
+  const inStock = SIZES.filter((s) => product.stock[s] > 0);
   return (
     // Обгортка .fade-up — поява при прокрутці (translate); підйом на hover — на внутрішньому блоці, щоб не сваритись за transition.
     <div className="fade-up">
@@ -68,6 +69,11 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="mt-3 space-y-1">
         <p className="body-s font-medium text-fg">{txt.name}</p>
         <p className="caption text-fg-subtle">{t({ uk: "Вишивка", en: "Embroidery" })}: {txt.embroidery}</p>
+        <p className="caption text-fg-muted">
+          {inStock.length ? (
+            <><span className="sr-only">{t({ uk: "Розміри в наявності: ", en: "Sizes in stock: " })}</span><span className="tracking-wide">{inStock.join(" ")}</span></>
+          ) : t({ uk: "Немає в наявності", en: "Out of stock" })}
+        </p>
         <p className="body-s font-semibold">
           <span className={discount ? "text-accent" : ""}>{formatPrice(product.price)}</span>
           {product.oldPrice && <s className="caption ml-2 font-normal text-fg-subtle">{formatPrice(product.oldPrice)}</s>}

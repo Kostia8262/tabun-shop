@@ -73,7 +73,7 @@ export function Header() {
       <div className="border-b border-line">
         <div className="container-ws flex h-(--ws-header-bar-h) items-center gap-3 lg:gap-6">
           <button className="grid h-10 w-10 place-items-center lg:hidden" aria-label={t({ uk: "Меню", en: "Menu" })} onClick={() => setMobile(true)}>
-            <Icon name="menu" size={24} />
+            <Icon name="menu" size={22} />
           </button>
           <Link href={href("/")} aria-label={t({ uk: "TABUN — на головну", en: "TABUN — home" })} className="shrink-0">
             <Logo />
@@ -83,7 +83,7 @@ export function Header() {
             aria-expanded={menu}
             onClick={() => setMenu((v) => !v)}
           >
-            <Icon key={menu ? "close" : "grid"} name={menu ? "close" : "grid"} size={16} className="anim-fade" /> {t({ uk: "Каталог", en: "Shop" })}
+            <Icon key={menu ? "close" : "grid"} name={menu ? "close" : "grid"} size={18} className="anim-fade" /> {t({ uk: "Каталог", en: "Shop" })}
           </button>
           <div className="hidden flex-1 lg:block">
             <SearchBox />
@@ -173,7 +173,7 @@ function CatalogMenu({ onClose, state }: { onClose: () => void; state: PanelStat
           <nav className="flex flex-col border-r border-line pr-6">
             {(Object.keys(GENDERS) as GenderKey[]).map((g, i) => (
               <Link key={g} href={href(`/catalog?gender=${g}`)} className={`body-m flex h-11 items-center justify-between rounded-s px-3 hover:bg-surface-alt ${i === 0 ? "bg-surface-alt font-semibold" : ""}`}>
-                {genderLabel(g, lang)} <Icon name="chevronRight" size={16} />
+                {genderLabel(g, lang)} <Icon name="chevronRight" size={18} />
               </Link>
             ))}
             <Link href={href("/catalog?insulated=1")} className="body-m flex h-11 items-center rounded-s px-3 hover:bg-surface-alt">{t({ uk: "Утеплені й шерпа", en: "Lined & sherpa" })}</Link>
@@ -234,7 +234,7 @@ function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState
           </Link>
           {(Object.keys(GENDERS) as GenderKey[]).map((g) => (
             <Link key={g} href={href(`/catalog?gender=${g}`)} className="body-l flex h-12 items-center justify-between border-b border-line">
-              {genderLabel(g, lang)} <Icon name="chevronRight" size={16} />
+              {genderLabel(g, lang)} <Icon name="chevronRight" size={18} />
             </Link>
           ))}
           <Link href={href("/catalog?insulated=1")} className="body-l flex h-12 items-center border-b border-line">{t({ uk: "Утеплені й шерпа", en: "Lined & sherpa" })}</Link>
