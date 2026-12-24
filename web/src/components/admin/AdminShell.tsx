@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin/orders", label: "Замовлення", icon: "list", badge: "orders" },
   { href: "/admin/stock", label: "Склад", icon: "box" },
   { href: "/admin/custom", label: "Вишивка", icon: "needle", badge: "custom" },
+  { href: "/admin/mailing", label: "Розсилки", icon: "mail", desktopOnly: true },
   { href: "/admin/settings", label: "Налаштування", icon: "settings" },
 ] as const;
 
@@ -101,7 +102,7 @@ export function AdminShell({ children, initial }: { children: React.ReactNode; i
 
       {/* Нижні вкладки — телефон */}
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Розділи">
-        {NAV.map((n) => (
+        {NAV.filter((n) => !("desktopOnly" in n)).map((n) => (
           <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined}
             className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] ${active(n.href) ? "font-semibold text-primary" : "text-fg-subtle"}`}>
             <Icon name={n.icon} size={22} />

@@ -26,7 +26,8 @@ function Field({ label, error, children, hint }: { label: string; error?: string
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { cart, subtotal, ready, clear } = useStore();
+  const { cart, subtotal, ready, clear, account } = useStore();
+  const acc = account; // дані з кабінету підставляємо; поля перемальовуються, коли кабінет підтягнувся (key)
   const [delivery, setDelivery] = useState<"np-branch" | "np-courier" | "up-branch">("np-branch");
   const [payment, setPayment] = useState<"card" | "cod">("card");
   const [promo, setPromo] = useState("");
@@ -101,12 +102,13 @@ export default function CheckoutPage() {
       <h1 className="h2 py-8">Оформлення замовлення</h1>
       <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-10">
-          <fieldset className="space-y-4">
+          <fieldset className="space-y-4" key={acc ? "acc" : "anon"}>
             <legend className="h5 mb-4">1. Контакти</legend>
-            <Field label="Імʼя та прізвище" error={errors.name}><input name="name" autoComplete="name" className="input" aria-invalid={!!errors.name} maxLength={80} /></Field>
+            {!acc && <p className="caption -mt-2 text-fg-subtle">Купували раніше? <Link href="/account" className="underline">Увійдіть</Link> — підставимо дані й покажемо замовлення в кабінеті.</p>}
+            <Field label="Імʼя та прізвище" error={errors.name}><input name="name" defaultValue={acc?.name ?? ""} autoComplete="name" className="input" aria-invalid={!!errors.name} maxLength={80} /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Телефон" error={errors.phone}><input name="phone" type="tel" autoComplete="tel" placeholder="+380" className="input" aria-invalid={!!errors.phone} maxLength={20} /></Field>
-              <Field label="E-mail" error={errors.email} hint="Необовʼязково — пришлемо номер ТТН"><input name="email" type="email" autoComplete="email" className="input" aria-invalid={!!errors.email} maxLength={120} /></Field>
+              <Field label="Телефон" error={errors.phone}><input name="phone" type="tel" defaultValue={acc ? `+${acc.phone}` : ""} autoComplete="tel" placeholder="+380" className="input" aria-invalid={!!errors.phone} maxLength={20} /></Field>
+              <Field label="E-mail" error={errors.email} hint="Необовʼязково — пришлемо номер ТТН"><input name="email" type="email" defaultValue={acc?.email ?? ""} autoComplete="email" className="input" aria-invalid={!!errors.email} maxLength={120} /></Field>
             </div>
           </fieldset>
 
@@ -120,7 +122,8 @@ export default function CheckoutPage() {
                 </label>
               ))}
             </div>
-            <NpAddress mode={delivery} errors={{ city: errors.city, branch: errors.branch }} />
+            <NpAddress key={acc ? "acc" : "anon"} mode={delivery} errors={{ city: errors.city, branch: errors.branch }}
+              initial={acc && delivery === "np-branch" ? { city: acc.city ?? "", branch: acc.branch ?? "", cityRef: acc.npCityRef ?? "", whRef: acc.npWhRef ?? "" } : undefined} />
           </fieldset>
 
           <fieldset className="space-y-3">

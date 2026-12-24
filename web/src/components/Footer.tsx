@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Icon, Logo } from "./Icon";
 import { COMPANY } from "@/lib/company";
+import { CONSENT_TEXT } from "@/lib/consent";
+import { AttrField } from "./AttrField";
 
 const COLS = [
   { title: "Магазин", links: [["/catalog", "Усі куртки"], ["/catalog?sort=new", "Нові вишивки"], ["/custom", "Вишивка на замовлення"], ["/favorites", "Обране"]] },
@@ -58,10 +60,13 @@ export function Footer() {
         <div>
           <p className="body-s font-semibold">Нові вишивки — першими</p>
           <p className="caption mt-1 text-fg-muted">Раз на місяць: свіжі куртки й історії створення.</p>
-          <form className="mt-4 flex gap-2" action="/api/subscribe" method="post">
+          <form id="subscribe" className="mt-4 flex gap-2" action="/api/subscribe" method="post">
+            <AttrField />
             <input className="input" type="email" name="email" required placeholder="Ваш e-mail" aria-label="E-mail для розсилки" />
+            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
             <button className="btn btn-primary shrink-0">Підписатися</button>
           </form>
+          <p className="caption mt-2 text-fg-subtle">{CONSENT_TEXT} <Link href="/legal/privacy" className="underline">Конфіденційність</Link></p>
         </div>
       </div>
       <div className="container-ws flex flex-col gap-2 border-t border-line py-6 caption text-fg-subtle sm:flex-row sm:justify-between">

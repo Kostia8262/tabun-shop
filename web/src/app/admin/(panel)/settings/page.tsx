@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { getSetting } from "@/lib/db";
 import { logout } from "@/app/admin/actions";
 import { Card, PageTitle } from "@/components/admin/blocks";
-import { NpCheckButton, NpSettingsForm, SettingsForm, TestButton } from "./SettingsForm";
+import { NpCheckButton, NpSettingsForm, SettingsForm, TestButton, TgLoginButton } from "./SettingsForm";
+import { loginEnabled } from "@/lib/customer";
 import { npEnabled, npSettings } from "@/lib/np";
 import { requireAdmin } from "@/lib/auth";
 
@@ -16,6 +18,9 @@ export default async function Settings() {
   return (
     <div className="max-w-[760px] space-y-5">
       <PageTitle title="Налаштування" />
+      <nav className="grid gap-2 lg:hidden" aria-label="Інші розділи">
+        <Link href="/admin/mailing" className="body-s flex items-center justify-between rounded-m border border-line bg-surface p-4 font-medium">Розсилки <span aria-hidden>→</span></Link>
+      </nav>
       <Card title="Сповіщення">
         <ul className="body-s mb-5 space-y-2">
           <li className="flex items-center gap-2"><Dot on /> Адмінка — дзвіночок і спливне вікно, завжди</li>
@@ -24,6 +29,13 @@ export default async function Settings() {
         </ul>
         <SettingsForm emails={getSetting("notify_emails")} kinds={kinds} fopLimit={getSetting("fop_limit", "0")} />
         <div className="mt-5 border-t border-line pt-5"><TestButton /></div>
+      </Card>
+      <Card title="Кабінет покупця">
+        <ul className="body-s mb-5 space-y-2">
+          <li className="flex items-center gap-2"><Dot on={loginEnabled()} /> Вхід за кодом у Telegram — {loginEnabled() ? `бот @${process.env.TG_BOT_USERNAME}` : "вимкнено: потрібні TG_BOT_TOKEN, TG_BOT_USERNAME і TG_WEBHOOK_SECRET у .env сервера"}</li>
+        </ul>
+        <p className="body-s mb-4 text-fg-muted">Після зміни бота чи адреси сайту натисніть кнопку ще раз — Telegram надсилатиме повідомлення бота на сайт.</p>
+        {loginEnabled() && <TgLoginButton />}
       </Card>
       <Card title="Нова пошта">
         <ul className="body-s mb-5 space-y-2">

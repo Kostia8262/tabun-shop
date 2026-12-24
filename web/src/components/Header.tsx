@@ -22,7 +22,7 @@ function countMotif(m: MotifKey) {
 }
 
 export function Header() {
-  const { count, setCartOpen } = useStore();
+  const { count, setCartOpen, favorites, account } = useStore();
   const [menu, setMenu] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -79,11 +79,15 @@ export function Header() {
             <button className="grid h-10 w-10 place-items-center lg:hidden" aria-label="Пошук" onClick={() => setSearchOpen(true)}>
               <Icon name="search" size={22} />
             </button>
-            <Link href="/account" className="hidden h-10 w-10 place-items-center lg:grid" aria-label="Кабінет">
+            <Link href="/account" className="relative hidden h-10 w-10 place-items-center lg:grid" aria-label={account ? "Кабінет (ви увійшли)" : "Кабінет"}>
               <Icon name="user" size={22} />
+              {account && <span className="absolute right-2 top-2 size-2 rounded-full bg-success ring-2 ring-bg" />}
             </Link>
-            <Link href="/favorites" className="grid h-10 w-10 place-items-center" aria-label="Обране">
+            <Link href="/favorites" className="relative grid h-10 w-10 place-items-center" aria-label={`Обране${favorites.length ? `, товарів: ${favorites.length}` : ""}`}>
               <Icon name="heart" size={22} />
+              {favorites.length > 0 && (
+                <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-surface">{favorites.length}</span>
+              )}
             </Link>
             <button className="relative grid h-10 w-10 place-items-center" aria-label={`Кошик, товарів: ${count}`} onClick={() => setCartOpen(true)}>
               <Icon name="bag" size={22} />

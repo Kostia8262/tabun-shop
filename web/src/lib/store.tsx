@@ -5,6 +5,7 @@ import { applyLiveStock, getProduct, type Size } from "./catalog";
 
 export type CartLine = { slug: string; size: Size; qty: number };
 type LastAdded = { slug: string; size: Size } | null;
+export type Account = { phone: string; name: string | null; email: string | null; city: string | null; branch: string | null; npCityRef: string | null; npWhRef: string | null };
 
 type Store = {
   ready: boolean;
@@ -13,6 +14,12 @@ type Store = {
   add: (slug: string, size: Size) => void;
   setQty: (slug: string, size: Size, qty: number) => void;
   remove: (slug: string, size: Size) => void;
+  undoRemove: () => void;
+  removed: CartLine | null;
+  changeSize: (slug: string, from: Size, to: Size) => void;
+  moveToFavorites: (slug: string, size: Size) => void;
+  account: Account | null;
+  refreshAccount: () => Promise<void>;
   clear: () => void;
   toggleFavorite: (slug: string) => void;
   cartOpen: boolean;
@@ -44,6 +51,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [lastAdded, setLastAdded] = useState<LastAdded>(null);
   const [stockVersion, setStockVersion] = useState(0);
+  const [removed, setRemoved] = useState<CartLine | null>(null);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [synced, setSynced] = useState(false); // дані кабінету підтягнуто — далі зміни зберігаємо на сервер
+
+  // Кабінет: після входу кошик і обране обʼєднуються з тими, що збережені в профілі (з інших пристроїв).
+  const refreshAccount = useCallback(async () => {
+    const j = await fetch("/api/account/me", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!j) return;
+    setAccount(j.customer);
+    if (j.customer) {
+      setCart((c) => {
+        const out = [...c];
+        for (const l of (j.cart || []) as CartLine[]) {
+          if (!getProduct(l.slug)) continue;
+          const i = out.findIndex((x) => x.slug === l.slug && x.size === l.size);
+          if (i === -1) out.push({ slug: l.slug, size: l.size, qty: Math.min(l.qty, MAX_QTY) });
+          else out[i] = { ...out[i], qty: Math.max(out[i].qty, Math.min(l.qty, MAX_QTY)) };
+        }
+        return out;
+      });
+      setFavorites((f) => [...new Set([...f, ...((j.favorites || []) as string[]).filter((s) => getProduct(s))])]);
+    }
+    setSynced(!!j.customer);
+  }, []);
 
   // Живі залишки: при завантаженні й коли вкладка знову стає активною.
   useEffect(() => {
@@ -69,10 +100,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = read<CartLine[]>(CART_KEY, [])
+      // Залишки тут ще стартові з catalog.ts — за ними не відсіюємо: справжні прийдуть із /api/stock і обріжуть кошик там.
       .map((l) => {
         const p = getProduct(l?.slug);
-        const left = p && p.stock[l.size as Size] ? p.stock[l.size as Size] : 0;
-        return p && left > 0 ? { slug: l.slug, size: l.size, qty: Math.max(1, Math.min(Math.floor(Number(l.qty)) || 1, MAX_QTY, left)) } : null;
+        return p && l.size in p.stock ? { slug: l.slug, size: l.size, qty: Math.max(1, Math.min(Math.floor(Number(l.qty)) || 1, MAX_QTY)) } : null;
       })
       .filter((l): l is CartLine => !!l);
     setCart(saved);
@@ -85,6 +116,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (ready) localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
   }, [favorites, ready]);
+  useEffect(() => {
+    if (ready) refreshAccount();
+  }, [ready, refreshAccount]);
+  useEffect(() => {
+    if (!synced) return;
+    const t = setTimeout(() => {
+      fetch("/api/account/sync", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify({ cart, favorites }) }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(t);
+  }, [cart, favorites, synced]);
 
   const add = useCallback((slug: string, size: Size) => {
     const p = getProduct(slug);
@@ -108,6 +149,37 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const remove = useCallback((slug: string, size: Size) => {
+    setCart((c) => {
+      const l = c.find((x) => x.slug === slug && x.size === size);
+      if (l) setRemoved(l);
+      return c.filter((x) => x !== l);
+    });
+  }, []);
+
+  const undoRemove = useCallback(() => {
+    setRemoved((r) => {
+      if (r) setCart((c) => (c.some((l) => l.slug === r.slug && l.size === r.size) ? c : [...c, r]));
+      return null;
+    });
+  }, []);
+
+  // Інший розмір тієї ж куртки: якщо такий рядок уже є — складаємо кількість.
+  const changeSize = useCallback((slug: string, from: Size, to: Size) => {
+    const p = getProduct(slug);
+    if (!p || from === to || p.stock[to] <= 0) return;
+    setCart((c) => {
+      const cur = c.find((l) => l.slug === slug && l.size === from);
+      if (!cur) return c;
+      const rest = c.filter((l) => l !== cur);
+      const same = rest.find((l) => l.slug === slug && l.size === to);
+      const max = Math.min(MAX_QTY, p.stock[to]);
+      if (same) return rest.map((l) => (l === same ? { ...l, qty: Math.min(l.qty + cur.qty, max) } : l));
+      return c.map((l) => (l === cur ? { slug, size: to, qty: Math.min(cur.qty, max) } : l));
+    });
+  }, []);
+
+  const moveToFavorites = useCallback((slug: string, size: Size) => {
+    setFavorites((f) => (f.includes(slug) ? f : [...f, slug]));
     setCart((c) => c.filter((l) => !(l.slug === slug && l.size === size)));
   }, []);
 
@@ -120,8 +192,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Store>(() => {
     const count = cart.reduce((n, l) => n + l.qty, 0);
     const subtotal = cart.reduce((n, l) => n + (getProduct(l.slug)?.price ?? 0) * l.qty, 0);
-    return { ready, cart, favorites, add, setQty, remove, clear, toggleFavorite, cartOpen, setCartOpen, lastAdded, count, subtotal, stockVersion };
-  }, [ready, cart, favorites, add, setQty, remove, clear, toggleFavorite, cartOpen, lastAdded, stockVersion]);
+    return { ready, cart, favorites, add, setQty, remove, undoRemove, removed, changeSize, moveToFavorites, account, refreshAccount, clear, toggleFavorite, cartOpen, setCartOpen, lastAdded, count, subtotal, stockVersion };
+  }, [ready, cart, favorites, add, setQty, remove, undoRemove, removed, changeSize, moveToFavorites, account, refreshAccount, clear, toggleFavorite, cartOpen, lastAdded, stockVersion]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

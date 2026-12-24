@@ -84,6 +84,28 @@ CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS sessions (
   token_hash TEXT PRIMARY KEY, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, ip TEXT, ua TEXT
 );
+-- Кабінет покупця: вхід за телефоном, код приходить у Telegram-бот магазину.
+CREATE TABLE IF NOT EXISTS customers (
+  id INTEGER PRIMARY KEY,
+  phone TEXT NOT NULL UNIQUE,              -- 380XXXXXXXXX
+  name TEXT, email TEXT, city TEXT, branch TEXT, np_city_ref TEXT, np_wh_ref TEXT,
+  tg_chat_id TEXT,                         -- чат із ботом, куди слати коди
+  favorites TEXT NOT NULL DEFAULT '[]',    -- JSON: slug[]
+  cart TEXT NOT NULL DEFAULT '[]',         -- JSON: {slug,size,qty}[]
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL, last_login_at TEXT
+);
+CREATE TABLE IF NOT EXISTS customer_sessions (
+  token_hash TEXT PRIMARY KEY, customer_id INTEGER NOT NULL, created_at TEXT NOT NULL, expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS login_requests (
+  id INTEGER PRIMARY KEY,
+  nonce TEXT NOT NULL UNIQUE,              -- з посилання t.me/<бот>?start=<nonce>
+  phone TEXT NOT NULL,
+  chat_id TEXT,                            -- хто натиснув Start
+  code_hash TEXT, attempts INTEGER NOT NULL DEFAULT 0,
+  ip TEXT, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT
+);
+CREATE INDEX IF NOT EXISTS login_requests_phone ON login_requests(phone, id);
 `;
 
 let db: DatabaseSync | null = null;

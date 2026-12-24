@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { SIZES, type Size } from "@/lib/catalog";
 import { checkPassword, endSession, requireAdmin, startSession } from "@/lib/auth";
+import { loginEnabled, tg } from "@/lib/customer";
 import { getDb, now, setSetting } from "@/lib/db";
 import { addAdminNotification, notifyEmails, sendEmail, sendTelegram } from "@/lib/notify";
 import { rateLimited } from "@/lib/server";
@@ -233,6 +234,20 @@ export async function saveNpSettings(_: ActionState, fd: FormData): Promise<Acti
   setSetting("np_label", s(fd, "np_label", 10) === "zebra" ? "zebra" : "a4");
   revalidatePath("/admin/settings");
   return { ok: "Збережено" };
+}
+
+// Вхід покупців через Telegram: реєструємо вебхук бота на сайт (секрет — TG_WEBHOOK_SECRET із .env).
+export async function tgLoginConnect(): Promise<ActionState> {
+  await requireAdmin();
+  if (!loginEnabled()) return { error: "Потрібні TG_BOT_TOKEN, TG_BOT_USERNAME і TG_WEBHOOK_SECRET у .env сервера" };
+  try {
+    const site = process.env.SITE_URL || "https://tabun.mycomputer.education";
+    await tg("setWebhook", { url: `${site}/api/tg/webhook`, secret_token: process.env.TG_WEBHOOK_SECRET, allowed_updates: ["message"], drop_pending_updates: true });
+    const info = (await tg("getWebhookInfo", {})) as { url?: string; last_error_message?: string };
+    return { ok: `Бот підключено: ${info.url}${info.last_error_message ? ` (остання помилка: ${info.last_error_message})` : ""}` };
+  } catch (e) {
+    return fail(e);
+  }
 }
 
 export async function npCheck(): Promise<ActionState> {

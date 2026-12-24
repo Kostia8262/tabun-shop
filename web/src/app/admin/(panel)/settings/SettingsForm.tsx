@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { npCheck, saveNpSettings, saveSettings, testNotify } from "@/app/admin/actions";
+import { npCheck, tgLoginConnect, saveNpSettings, saveSettings, testNotify } from "@/app/admin/actions";
 import { ActionForm, Field, Submit } from "@/components/admin/ui";
 import { NpAddress } from "@/components/NpAddress";
 
@@ -60,6 +60,17 @@ export function NpSettingsForm({ st }: { st: NpSet }) {
       <Field label="Опис вантажу"><input name="np_description" defaultValue={st.description} maxLength={60} className="input" /></Field>
       <Submit>Зберегти</Submit>
     </ActionForm>
+  );
+}
+
+export function TgLoginButton() {
+  const [state, run, pending] = useActionState(tgLoginConnect, null);
+  return (
+    <form action={run}>
+      <button className="btn btn-secondary btn-s" disabled={pending}>{pending ? "Підключаю…" : "Підключити бота до сайту"}</button>
+      {state?.ok && <p role="status" className="body-s mt-3 text-success">{state.ok}</p>}
+      {state?.error && <p role="alert" className="body-s mt-3 text-error">{state.error}</p>}
+    </form>
   );
 }
 

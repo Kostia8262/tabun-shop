@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useDialog } from "@/lib/useDialog";
-import { FREE_SHIPPING_FROM, formatPrice, getProduct, type Size } from "@/lib/catalog";
+import { FREE_SHIPPING_FROM, SIZES, formatPrice, getProduct, type Size } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { ProductImage } from "./ProductCard";
@@ -25,9 +25,10 @@ export function QtyControl({ slug, size, qty }: { slug: string; size: Size; qty:
 }
 
 export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: Size; qty: number; compact?: boolean }) {
-  const { remove } = useStore();
+  const { remove, changeSize, moveToFavorites } = useStore();
   const p = getProduct(slug);
   if (!p) return null;
+  const left = p.stock[size];
   return (
     <div className="flex gap-4 py-4">
       <Link href={`/product/${slug}`} className={`${compact ? "h-[100px] w-20" : "h-[140px] w-28"} shrink-0 overflow-hidden rounded-s bg-surface-alt`}>
@@ -40,12 +41,36 @@ export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: 
             <Icon name="trash" size={18} />
           </button>
         </div>
-        <p className="caption mt-1 text-fg-subtle">Розмір {size} · {p.embroidery}</p>
+        <p className="caption mt-1 text-fg-subtle">{p.embroidery}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+          <label className="caption flex items-center gap-1 text-fg-muted">
+            Розмір
+            <select value={size} onChange={(e) => changeSize(slug, size, e.target.value as Size)} aria-label={`Розмір ${p.name}`}
+              className="h-8 rounded-xs border border-line bg-surface px-1.5 font-semibold text-fg">
+              {SIZES.map((s) => <option key={s} value={s} disabled={s !== size && p.stock[s] <= 0}>{s}{s !== size && p.stock[s] <= 0 ? " — немає" : ""}</option>)}
+            </select>
+          </label>
+          <button className="caption text-fg-muted underline underline-offset-2 hover:text-fg" onClick={() => moveToFavorites(slug, size)}>В обране</button>
+          {left > 0 && left <= 2 && <span className="caption text-accent">Залишилось {left} шт.</span>}
+        </div>
         <div className="mt-auto flex items-center justify-between pt-3">
           <QtyControl slug={slug} size={size} qty={qty} />
           <span className="body-s font-semibold">{formatPrice(p.price * qty)}</span>
         </div>
       </div>
+    </div>
+  );
+}
+
+// «Видалено · Повернути» — щоб випадковий тап по смітнику нічого не коштував.
+export function UndoRemoved() {
+  const { removed, undoRemove } = useStore();
+  const p = removed && getProduct(removed.slug);
+  if (!p) return null;
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-s bg-surface-alt px-4 py-3 body-s" role="status">
+      <span className="min-w-0 truncate">Видалено: {p.name}, {removed.size}</span>
+      <button className="shrink-0 font-semibold text-primary underline underline-offset-2" onClick={undoRemove}>Повернути</button>
     </div>
   );
 }
@@ -96,6 +121,7 @@ export function MiniCart() {
         ) : (
           <>
             <div className="flex-1 divide-y divide-line overflow-y-auto px-5">
+              <div className="pt-3 empty:hidden"><UndoRemoved /></div>
               {cart.map((l) => (
                 <CartLineRow key={l.slug + l.size} {...l} compact />
               ))}
