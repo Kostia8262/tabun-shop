@@ -5,6 +5,7 @@ import { COMPANY } from "@/lib/company";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useDialog } from "@/lib/useDialog";
+import { useBump, usePresence } from "@/lib/usePresence";
 import { FREE_SHIPPING_FROM, GENDERS, MODELS, MOTIFS, PRODUCTS, applyFilters, formatPrice, genderLabel, matchesQuery, modelLabel, motifLabel, parseFilters, ptext, type GenderKey, type ModelKey, type MotifKey } from "@/lib/catalog";
 import { switchPath } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
@@ -15,6 +16,7 @@ import { ProductImage } from "./ProductCard";
 const UTIL_LINKS = [
   { href: "/delivery", label: { uk: "Доставка та оплата", en: "Delivery & payment" } },
   { href: "/returns", label: { uk: "Повернення та обмін", en: "Returns & exchanges" } },
+  { href: "/faq", label: { uk: "Питання й відповіді", en: "FAQ" } },
   { href: "/about", label: { uk: "Про майстерню", en: "About the studio" } },
   { href: "/contacts", label: { uk: "Контакти", en: "Contacts" } },
 ];
@@ -24,12 +26,18 @@ function countMotif(m: MotifKey) {
 }
 
 export function Header() {
-  const { count, setCartOpen, favorites, account } = useStore();
+  const { count, setCartOpen, favorites, account, ready } = useStore();
   const { href, t } = useLang();
   const [menu, setMenu] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
+  // Анімації: панелі живуть у DOM ще на час закриття; лічильники «підстрибують», коли число зросло.
+  const menuP = usePresence(menu, 200);
+  const mobileP = usePresence(mobile, 260);
+  const searchP = usePresence(searchOpen, 200);
+  const cartBump = useBump(count, ready);
+  const favBump = useBump(favorites.length, ready);
 
   useEffect(() => {
     setMenu(false);
@@ -75,7 +83,7 @@ export function Header() {
             aria-expanded={menu}
             onClick={() => setMenu((v) => !v)}
           >
-            <Icon name={menu ? "close" : "grid"} size={16} /> {t({ uk: "Каталог", en: "Shop" })}
+            <Icon key={menu ? "close" : "grid"} name={menu ? "close" : "grid"} size={16} className="anim-fade" /> {t({ uk: "Каталог", en: "Shop" })}
           </button>
           <div className="hidden flex-1 lg:block">
             <SearchBox />
@@ -91,13 +99,13 @@ export function Header() {
             <Link href={href("/favorites")} className="relative grid h-10 w-10 place-items-center" aria-label={t({ uk: "Обране", en: "Favourites" }) + (favorites.length ? t({ uk: `, товарів: ${favorites.length}`, en: `, items: ${favorites.length}` }) : "")}>
               <Icon name="heart" size={22} />
               {favorites.length > 0 && (
-                <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-surface">{favorites.length}</span>
+                <span key={favBump} className={`absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-surface ${favBump ? "anim-bump" : ""}`}>{favorites.length}</span>
               )}
             </Link>
             <button className="relative grid h-10 w-10 place-items-center" aria-label={t({ uk: `Кошик, товарів: ${count}`, en: `Bag, items: ${count}` })} onClick={() => setCartOpen(true)}>
               <Icon name="bag" size={22} />
               {count > 0 && (
-                <span className="absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold text-surface">
+                <span key={cartBump} className={`absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold text-surface ${cartBump ? "anim-bump" : ""}`}>
                   {count}
                 </span>
               )}
@@ -106,18 +114,20 @@ export function Header() {
         </div>
       </div>
 
-      {menu && <CatalogMenu onClose={() => setMenu(false)} />}
-      {mobile && <MobileMenu onClose={() => setMobile(false)} />}
-      {searchOpen && <MobileSearch onClose={() => setSearchOpen(false)} />}
+      {menuP.mounted && <CatalogMenu state={menuP.state} onClose={() => setMenu(false)} />}
+      {mobileP.mounted && <MobileMenu state={mobileP.state} onClose={() => setMobile(false)} />}
+      {searchP.mounted && <MobileSearch state={searchP.state} onClose={() => setSearchOpen(false)} />}
     </header>
   );
 }
 
-function MobileSearch({ onClose }: { onClose: () => void }) {
-  const ref = useDialog<HTMLDivElement>(true, onClose);
+type PanelState = "open" | "closing";
+
+function MobileSearch({ onClose, state }: { onClose: () => void; state: PanelState }) {
+  const ref = useDialog<HTMLDivElement>(state === "open", onClose);
   const { t } = useLang();
   return (
-        <div ref={ref} role="dialog" aria-modal="true" aria-label={t({ uk: "Пошук", en: "Search" })} className="fixed inset-0 z-50 bg-bg p-4 lg:hidden">
+        <div ref={ref} role="dialog" aria-modal="true" aria-label={t({ uk: "Пошук", en: "Search" })} data-state={state} className="anim-dropdown fixed inset-0 z-50 bg-bg p-4 lg:hidden">
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <SearchBox autoFocus />
@@ -151,14 +161,14 @@ function LangSwitch() {
   );
 }
 
-function CatalogMenu({ onClose }: { onClose: () => void }) {
-  const ref = useDialog<HTMLDivElement>(true, onClose, { lockScroll: false });
+function CatalogMenu({ onClose, state }: { onClose: () => void; state: PanelState }) {
+  const ref = useDialog<HTMLDivElement>(state === "open", onClose, { lockScroll: false });
   const { lang, href, t } = useLang();
   const women = PRODUCTS.filter((p) => p.gender === "zhinochi");
   return (
     <>
-      <div className="fixed inset-0 top-[calc(var(--ws-header-h)+72px)] z-30 bg-[var(--ws-overlay)]" onClick={onClose} />
-      <div ref={ref} role="dialog" aria-label={t({ uk: "Меню каталогу", en: "Shop menu" })} className="absolute inset-x-0 z-40 border-b border-line bg-surface shadow-[0_12px_32px_#1f1b1614]">
+      <div data-state={state} className="anim-overlay fixed inset-0 top-[calc(var(--ws-header-h)+72px)] z-30 bg-[var(--ws-overlay)]" onClick={onClose} />
+      <div ref={ref} role="dialog" aria-label={t({ uk: "Меню каталогу", en: "Shop menu" })} data-state={state} className={`anim-dropdown absolute inset-x-0 z-40 border-b border-line bg-surface shadow-[0_12px_32px_#1f1b1614] ${state === "closing" ? "pointer-events-none" : ""}`}>
         <div className="container-ws grid grid-cols-[260px_1fr_1fr] gap-10 py-8">
           <nav className="flex flex-col border-r border-line pr-6">
             {(Object.keys(GENDERS) as GenderKey[]).map((g, i) => (
@@ -205,13 +215,13 @@ function CatalogMenu({ onClose }: { onClose: () => void }) {
   );
 }
 
-function MobileMenu({ onClose }: { onClose: () => void }) {
-  const ref = useDialog<HTMLDivElement>(true, onClose);
+function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState }) {
+  const ref = useDialog<HTMLDivElement>(state === "open", onClose);
   const { lang, href, t } = useLang();
   return (
-    <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label={t({ uk: "Меню", en: "Menu" })}>
-      <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={onClose} />
-      <div ref={ref} className="absolute inset-y-0 left-0 flex w-[88%] max-w-[360px] flex-col overflow-y-auto bg-surface">
+    <div className={`fixed inset-0 z-50 lg:hidden ${state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t({ uk: "Меню", en: "Menu" })}>
+      <div data-state={state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={onClose} />
+      <div ref={ref} data-state={state} className="anim-drawer-left absolute inset-y-0 left-0 flex w-[88%] max-w-[360px] flex-col overflow-y-auto bg-surface shadow-[12px_0_32px_#1f1b161f]">
         <div className="flex h-14 items-center justify-between border-b border-line px-4">
           <Logo />
           <button className="grid h-10 w-10 place-items-center" aria-label={t({ uk: "Закрити меню", en: "Close menu" })} onClick={onClose}>
@@ -303,7 +313,7 @@ function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
         <button className="btn btn-primary btn-s h-9 rounded-full">{t({ uk: "Знайти", en: "Search" })}</button>
       </form>
       {open && term && (
-        <div className="absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1614]">
+        <div className="anim-dropdown absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1614]">
           {motifs.length > 0 && (
             <>
               <p className="label-s mb-2 text-fg-subtle">{t({ uk: "Мотиви", en: "Motifs" })}</p>

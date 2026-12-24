@@ -35,6 +35,7 @@ function loadPixel() {
 export function Consent() {
   const { t, href } = useLang();
   const [state, setState] = useState<"unknown" | "yes" | "no" | "loading">("loading");
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     captureFirstTouch();
@@ -46,11 +47,16 @@ export function Consent() {
   if (state !== "unknown") return null;
   const close = () => {
     localStorage.setItem(KEY, "seen");
-    setState("yes");
-    window.dispatchEvent(new Event("tabun:consent-seen")); // MessengerWidget чекає, поки банер зникне
+    // Спершу плашка йде вниз (як cookie-banner у MCA), потім зникає з DOM.
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setLeaving(true);
+    window.setTimeout(() => {
+      setState("yes");
+      window.dispatchEvent(new Event("tabun:consent-seen")); // MessengerWidget чекає, поки банер зникне
+    }, reduce ? 0 : 250);
   };
   return (
-    <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1626] sm:p-5" role="region" aria-label={t({ uk: "Згода на cookie", en: "Cookie notice" })}>
+    <div data-state={leaving ? "closing" : "open"} className="anim-cookie fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1626] sm:p-5" role="region" aria-label={t({ uk: "Згода на cookie", en: "Cookie notice" })}>
       <p className="body-s">
         {t({ uk: "Ми використовуємо cookie, щоб працював кошик і щоб рахувати, яка реклама приводить покупців.", en: "We use cookies to keep your bag working and to see which ads bring us customers." })}{" "}
         <Link href={href("/legal/cookies")} className="underline">{t({ uk: "Детальніше", en: "Learn more" })}</Link>

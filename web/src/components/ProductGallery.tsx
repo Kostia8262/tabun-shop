@@ -28,25 +28,25 @@ export function ProductGallery({ slug }: { slug: string }) {
       )}
 
       {mode === "3d" && p.model3d ? (
-        <div className="aspect-[4/5] overflow-hidden rounded-s lg:aspect-auto lg:h-[min(78vh,760px)]">
+        <div key="3d" className="anim-photo aspect-[4/5] overflow-hidden rounded-s lg:aspect-auto lg:h-[min(78vh,760px)]">
           <Viewer3D src={p.model3d} title={ptext(p, lang).name} />
         </div>
       ) : (
         <>
           {/* Телефон: одне фото + перемикач; комп'ютер: сітка 2×2 як у макеті */}
-          <div className="lg:hidden">
+          <div key="photo" className="anim-photo lg:hidden">
             <div className="relative aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
-              <ProductImage product={p} index={idx} />
+              <ProductImage key={idx} product={p} index={idx} className="anim-photo" />
               {count > 1 && (
                 <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
                   {Array.from({ length: count }, (_, i) => (
-                    <button key={i} onClick={() => setIdx(i)} aria-label={`${t({ uk: "Фото", en: "Photo" })} ${i + 1}`} className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-fg" : "w-2 bg-fg/30"}`} />
+                    <button key={i} onClick={() => setIdx(i)} aria-label={`${t({ uk: "Фото", en: "Photo" })} ${i + 1}`} className={`h-2 w-6 origin-center rounded-full transition-[scale,background-color] duration-[250ms] ${i === idx ? "bg-fg" : "scale-x-[.34] bg-fg/30"}`} />
                   ))}
                 </div>
               )}
             </div>
           </div>
-          <div className={`hidden gap-3 lg:grid ${count > 1 ? "grid-cols-2" : ""}`}>
+          <div className={`anim-photo hidden gap-3 lg:grid ${count > 1 ? "grid-cols-2" : ""}`}>
             {Array.from({ length: count }, (_, i) => (
               <div key={i} className="aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
                 <ProductImage product={p} index={i} />

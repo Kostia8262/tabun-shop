@@ -152,5 +152,125 @@ body {
   @media (min-width: 1024px) { .prose-ws h2 { font-size: 24px; } }
 }
 
-/* Пульсація плаваючої кнопки месенджерів (як .tg-widget__ping у My Computer Academy) */
-@keyframes tabun-ping { 0% { transform: scale(1); opacity: .5 } 75%, 100% { transform: scale(1.6); opacity: 0 } }
+
+/* ============================================================
+   Анімації вітрини (24.12.2026)
+   Частина — з mycomputer.education: .fade-up з лесенкою, cookieSlideUp, tg-ping, menuDrop, notifyIn/Out.
+   Правила: лише transform/opacity (translate/scale — окремими властивостями, щоб не збивати hover),
+   150–400 мс, криві — змінні нижче. prefers-reduced-motion: усе вимкнено, контент видно одразу.
+   ============================================================ */
+:root {
+  --ease-out: cubic-bezier(.25, 1, .5, 1);      /* виїзди й появи (як cookieSlideUp у MCA) */
+  --ease-in-out: cubic-bezier(.4, 0, .2, 1);    /* меню (як menuDrop у MCA) */
+  --ease-in: cubic-bezier(.4, 0, 1, 1);         /* відходи */
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-slow: 400ms;
+}
+
+@keyframes tabun-ping { 0% { transform: scale(1); opacity: .55 } 75%, 100% { transform: scale(1.6); opacity: 0 } }
+@keyframes tabun-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes tabun-fade-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes tabun-menu-drop { from { opacity: 0; transform: translateY(-6px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes tabun-menu-up { from { opacity: 1; transform: none } to { opacity: 0; transform: translateY(-6px) } }
+@keyframes tabun-slide-in-right { from { transform: translateX(100%) } to { transform: none } }
+@keyframes tabun-slide-out-right { from { transform: none } to { transform: translateX(100%) } }
+@keyframes tabun-slide-in-left { from { transform: translateX(-100%) } to { transform: none } }
+@keyframes tabun-slide-out-left { from { transform: none } to { transform: translateX(-100%) } }
+@keyframes tabun-sheet-in { from { transform: translateY(100%) } to { transform: none } }
+@keyframes tabun-sheet-out { from { transform: none } to { transform: translateY(100%) } }
+@keyframes tabun-pop-in { from { opacity: 0; transform: translateY(12px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes tabun-pop-out { from { opacity: 1; transform: none } to { opacity: 0; transform: translateY(12px) scale(.98) } }
+@keyframes tabun-cookie-up { from { transform: translateY(100%); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes tabun-notify-in { from { opacity: 0; transform: translateY(-8px) } to { opacity: 1; transform: none } }
+@keyframes tabun-rise { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+@keyframes tabun-bump { 0% { transform: scale(1) } 40% { transform: scale(1.2) } 100% { transform: scale(1) } }
+@keyframes tabun-heart { 0% { transform: scale(1) } 35% { transform: scale(1.18) } 65% { transform: scale(.96) } 100% { transform: scale(1) } }
+@keyframes tabun-shimmer { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
+
+@layer components {
+  /* Поява при прокрутці. Ховаємо лише під html.anim-on — його ставить Reveal.tsx після того,
+     як позначив видиме на екрані: без JS і в першому кадрі все видно, без спалаху й CLS. */
+  .fade-up { transition: opacity .5s var(--ease-out), translate .5s var(--ease-out); }
+  .anim-on .fade-up:not(.visible) { opacity: 0; translate: 0 24px; }
+  .fade-up:nth-child(4n+2) { transition-delay: .08s; }
+  .fade-up:nth-child(4n+3) { transition-delay: .16s; }
+  .fade-up:nth-child(4n+4) { transition-delay: .24s; }
+
+  /* Перший екран головної: м'яка поява при завантаженні, лесенкою. */
+  .hero-in { animation: tabun-rise .6s var(--ease-out) both; }
+  .hero-in-1 { animation-delay: .06s; }
+  .hero-in-2 { animation-delay: .14s; }
+  .hero-in-3 { animation-delay: .22s; }
+  .hero-in-4 { animation-delay: .30s; }
+  .hero-img-in { animation: tabun-fade-in .8s var(--ease-out) both; }
+
+  /* Оверлеї та панелі: data-state="open|closing" ставить usePresence. */
+  .anim-overlay { animation: tabun-fade-in var(--dur-base) var(--ease-out) both; }
+  .anim-overlay[data-state="closing"] { animation: tabun-fade-out var(--dur-base) var(--ease-in) both; }
+  .anim-drawer-right { animation: tabun-slide-in-right .32s var(--ease-out) both; }
+  .anim-drawer-right[data-state="closing"] { animation: tabun-slide-out-right var(--dur-base) var(--ease-in) both; }
+  .anim-drawer-left { animation: tabun-slide-in-left .32s var(--ease-out) both; }
+  .anim-drawer-left[data-state="closing"] { animation: tabun-slide-out-left var(--dur-base) var(--ease-in) both; }
+  .anim-dropdown { animation: tabun-menu-drop .22s var(--ease-in-out) both; transform-origin: top center; }
+  .anim-dropdown[data-state="closing"] { animation: tabun-menu-up .18s var(--ease-in) both; }
+  .anim-fade { animation: tabun-fade-in var(--dur-base) var(--ease-out) both; }
+  .anim-fade[data-state="closing"] { animation: tabun-fade-out .18s var(--ease-in) both; }
+  /* Нижній лист на телефоні, «картка» на комп'ютері (фільтри, таблиця розмірів). */
+  .anim-sheet { animation: tabun-sheet-in .32s var(--ease-out) both; }
+  .anim-sheet[data-state="closing"] { animation: tabun-sheet-out var(--dur-base) var(--ease-in) both; }
+  @media (min-width: 640px) {
+    .anim-sheet.anim-sheet-pop { animation: tabun-pop-in var(--dur-base) var(--ease-out) both; }
+    .anim-sheet.anim-sheet-pop[data-state="closing"] { animation: tabun-pop-out .2s var(--ease-in) both; }
+  }
+
+  /* Плашка cookie (cookieSlideUp у MCA) і повідомлення (notifyIn/notifyOut). */
+  .anim-cookie { animation: tabun-cookie-up var(--dur-slow) var(--ease-out) both; }
+  .anim-cookie[data-state="closing"] { animation: tabun-pop-out var(--dur-base) var(--ease-in) both; }
+  .anim-notify { animation: tabun-notify-in .35s var(--ease-out) both; }
+  .anim-pop { animation: tabun-pop-in var(--dur-base) var(--ease-out) both; }
+
+  /* Список месенджерів — лесенкою. */
+  .anim-stagger > * { animation: tabun-pop-in var(--dur-base) var(--ease-out) both; }
+  .anim-stagger > :nth-last-child(2) { animation-delay: .04s; }
+  .anim-stagger > :nth-last-child(3) { animation-delay: .08s; }
+
+  /* Лічильник кошика й сердечко «в обране». */
+  .anim-bump { animation: tabun-bump .4s var(--ease-out); }
+  .anim-heart { animation: tabun-heart .4s var(--ease-out); }
+
+  /* Розкриття акордеонів: <details> і груп фільтрів. Висоту не анімуємо — лише вміст. */
+  .acc-body { animation: tabun-notify-in var(--dur-base) var(--ease-out) both; }
+  details > summary .acc-icon { transition: rotate var(--dur-base) var(--ease-out); }
+
+  /* Кросфейд фото в галереї. */
+  .anim-photo { animation: tabun-fade-in .3s var(--ease-out) both; }
+
+  /* Скелетон з відблиском (3D-модель, списки Нової пошти). */
+  .skeleton { position: relative; overflow: hidden; background: var(--ws-surface-alt); }
+  .skeleton::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, #fbf8f399, transparent); animation: tabun-shimmer 1.4s var(--ease-in-out) infinite; }
+
+  /* Натискання: кнопки — завжди, картки — на сенсорних екранах. */
+  .btn { transition: background-color .15s, color .15s, border-color .15s, transform .15s var(--ease-out); }
+  .btn:not(:disabled):active { transform: scale(.97); }
+  .press { transition: transform .15s var(--ease-out); }
+  @media (hover: none) { .press:active { transform: scale(.97); } }
+  /* Картка товару: на наведенні — легкий підйом картки й зум фото. Тільки там, де є миша. */
+  @media (hover: hover) {
+    .card-lift { transition: translate var(--dur-base) var(--ease-out); }
+    .card-lift:hover { translate: 0 -4px; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+  }
+  .anim-on .fade-up:not(.visible) { opacity: 1; translate: none; }
+  .skeleton::after { display: none; }
+}

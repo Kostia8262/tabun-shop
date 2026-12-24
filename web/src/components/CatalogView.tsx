@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useDialog } from "@/lib/useDialog";
+import { usePresence } from "@/lib/usePresence";
 import {
   DENIMS, GENDERS, MODELS, MOTIFS, SIZES, SORTS, SORTS_EN,
   denimLabel, genderLabel, modelLabel, motifLabel,
@@ -92,7 +93,7 @@ function Group({ title, count, children, open: initial = true }: { title: string
         <span>{title}{count ? <span className="caption ml-1 font-normal text-fg-subtle">({count})</span> : null}</span>
         <Icon name={open ? "minus" : "plus"} size={16} />
       </button>
-      {open && <div className="mt-3 space-y-1">{children}</div>}
+      {open && <div className="acc-body mt-3 space-y-1">{children}</div>}
     </div>
   );
 }
@@ -204,6 +205,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
   const sorts = lang === "en" ? SORTS_EN : SORTS;
   const [sheet, setSheet] = useState(false);
   const sheetRef = useDialog<HTMLDivElement>(sheet, () => setSheet(false));
+  const sheetP = usePresence(sheet, 260);
   const all = applyFilters(f);
   const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
   const cur = Math.min(page, pages);
@@ -250,7 +252,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
           {items.length > 0 ? (
             <ProductGrid products={items} cols={3} />
           ) : (
-            <div className="flex flex-col items-center rounded-m border border-dashed border-line-strong px-6 py-16 text-center">
+            <div className="anim-pop flex flex-col items-center rounded-m border border-dashed border-line-strong px-6 py-16 text-center">
               <Icon name="search" size={36} className="text-line-strong" />
               <p className="h4 mt-4">{searchMode && f.q ? t.nothingFor(f.q) : t.nothing}</p>
               <p className="body-s mt-2 max-w-[420px] text-fg-muted">{t.nothingHint}</p>
@@ -272,10 +274,10 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
         </div>
       </div>
 
-      {sheet && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t.filters}>
-          <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setSheet(false)} />
-          <div ref={sheetRef} className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-m bg-surface">
+      {sheetP.mounted && (
+        <div className={`fixed inset-0 z-[60] lg:hidden ${sheetP.state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t.filters}>
+          <div data-state={sheetP.state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setSheet(false)} />
+          <div ref={sheetRef} data-state={sheetP.state} className="anim-sheet absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-m bg-surface">
             <div className="flex h-14 items-center justify-between border-b border-line px-4">
               <p className="h5">{t.filters}</p>
               <button className="grid h-10 w-10 place-items-center" aria-label={t.close} onClick={() => setSheet(false)}><Icon name="close" size={22} /></button>

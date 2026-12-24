@@ -9,7 +9,7 @@ import { useLang } from "./LangProvider";
 
 const COLS = [
   { title: { uk: "Магазин", en: "Shop" }, links: [["/catalog", { uk: "Усі куртки", en: "All jackets" }], ["/catalog?sort=new", { uk: "Нові вишивки", en: "New embroidery" }], ["/custom", { uk: "Вишивка на замовлення", en: "Custom embroidery" }], ["/favorites", { uk: "Обране", en: "Favourites" }]] },
-  { title: { uk: "Допомога", en: "Help" }, links: [["/delivery", { uk: "Доставка та оплата", en: "Delivery & payment" }], ["/returns", { uk: "Обмін і повернення", en: "Exchanges & returns" }], ["/sizes", { uk: "Таблиця розмірів", en: "Size guide" }], ["/care", { uk: "Догляд за вишивкою", en: "Embroidery care" }]] },
+  { title: { uk: "Допомога", en: "Help" }, links: [["/delivery", { uk: "Доставка та оплата", en: "Delivery & payment" }], ["/returns", { uk: "Обмін і повернення", en: "Exchanges & returns" }], ["/sizes", { uk: "Таблиця розмірів", en: "Size guide" }], ["/care", { uk: "Догляд за вишивкою", en: "Embroidery care" }], ["/faq", { uk: "Питання й відповіді", en: "FAQ" }], ["/track", { uk: "Відстежити замовлення", en: "Track your order" }]] },
   { title: { uk: "Про майстерню", en: "The studio" }, links: [["/about#masters", { uk: "Майстерня", en: "Our studio" }], ["/about#how", { uk: "Як ми вишиваємо", en: "How we embroider" }], ["/contacts", { uk: "Контакти", en: "Contacts" }]] },
 ] as const;
 
@@ -26,7 +26,7 @@ export function Benefits() {
     <section className="border-t border-line bg-surface">
       <div className="container-ws grid grid-cols-1 gap-8 py-12 sm:grid-cols-2 lg:grid-cols-4">
         {BENEFITS.map(([icon, title, d]) => (
-          <div key={icon}>
+          <div key={icon} className="fade-up">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-accent-soft text-accent">
               <Icon name={icon} size={18} />
             </span>

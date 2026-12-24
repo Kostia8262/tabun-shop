@@ -6,6 +6,7 @@ import { Footer } from "./Footer";
 import { MiniCart } from "./MiniCart";
 import { Consent } from "./Consent";
 import { MessengerWidget } from "./MessengerWidget";
+import { Reveal } from "./Reveal";
 
 // Каркас вітрини: шапка, підвал, кошик, віджет і банер. Адмінка має свій кореневий макет (app/admin/layout.tsx).
 export function ShopChrome({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export function ShopChrome({ children }: { children: React.ReactNode }) {
       <MiniCart />
       <MessengerWidget />
       <Consent />
+      <Reveal />
     </>
   );
 }

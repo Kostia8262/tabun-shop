@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { usePresence } from "@/lib/usePresence";
 import { useDialog } from "@/lib/useDialog";
 import { SIZES, SIZE_TABLE, formatPrice, getProduct, ptext, totalStock, type Size } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
@@ -15,7 +16,7 @@ const T = {
     size: "Розмір", chest: "Груди, см", length: "Довжина, см", sleeve: "Рукав, см",
     satin: "Вишивка гладдю", soldOut: "Немає в наявності", inStock: "В наявності", embroidery: "Вишивка",
     sizeGuide: "Таблиця розмірів", lastOne: "Остання", chooseSize: "Оберіть розмір",
-    lastLeft: "Залишилась остання куртка в цьому розмірі", add: "Додати в кошик",
+    lastLeft: "Залишилась остання куртка в цьому розмірі", add: "Додати в кошик", added: "Додано",
     customPre: "Цю вишивку можна замовити під ваш розмір — ", customLink: "вишивка на замовлення", customPost: ", від 21 дня.",
     ship: "Відправка завтра · Нова пошта по Україні", returns: "Обмін і повернення 14 днів",
     machine: "Машинна вишивка гладдю, кожну куртку перевіряємо вручну", close: "Закрити",
@@ -25,7 +26,7 @@ const T = {
     size: "Size", chest: "Chest, cm", length: "Length, cm", sleeve: "Sleeve, cm",
     satin: "Satin-stitch embroidery", soldOut: "Out of stock", inStock: "In stock", embroidery: "Embroidery",
     sizeGuide: "Size guide", lastOne: "Last one", chooseSize: "Choose a size",
-    lastLeft: "Only one jacket left in this size", add: "Add to cart",
+    lastLeft: "Only one jacket left in this size", add: "Add to cart", added: "Added",
     customPre: "We can embroider this design in your size — ", customLink: "custom embroidery", customPost: ", from 21 days.",
     ship: "Ships tomorrow · Nova Poshta within Ukraine", returns: "14-day exchanges and returns",
     machine: "Machine satin-stitch embroidery, every jacket checked by hand", close: "Close",
@@ -64,14 +65,24 @@ export function BuyBox({ slug }: { slug: string }) {
   const [err, setErr] = useState(false);
   const [guide, setGuide] = useState(false);
   const guideRef = useDialog<HTMLDivElement>(guide, () => setGuide(false));
+  const guideP = usePresence(guide, 260);
+  const [added, setAdded] = useState(false); // кнопка на мить показує «Додано ✓»
+  const [shake, setShake] = useState(0);
+  useEffect(() => {
+    if (!added) return;
+    const id = window.setTimeout(() => setAdded(false), 1800);
+    return () => window.clearTimeout(id);
+  }, [added]);
   const soldOut = totalStock(p) === 0;
 
   const onAdd = () => {
     if (!size) {
       setErr(true);
+      setShake((n) => n + 1);
       return;
     }
     add(slug, size);
+    setAdded(true);
   };
 
   return (
@@ -106,8 +117,8 @@ export function BuyBox({ slug }: { slug: string }) {
                 setSize(s);
                 setErr(false);
               }}
-              className={`relative h-11 min-w-[52px] rounded-s border px-3 body-s font-semibold transition ${
-                on ? "border-primary bg-primary text-on-primary" : out ? "border-line text-disabled-fg line-through" : "border-line-strong bg-surface hover:border-fg"
+              className={`relative h-11 min-w-[52px] rounded-s border px-3 body-s font-semibold transition duration-150 active:scale-95 ${
+                on ? "scale-[1.04] border-primary bg-primary text-on-primary" : out ? "border-line text-disabled-fg line-through" : "border-line-strong bg-surface hover:border-fg"
               }`}
             >
               {s}
@@ -115,12 +126,16 @@ export function BuyBox({ slug }: { slug: string }) {
           );
         })}
       </div>
-      {err && <p className="caption mt-2 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} /> {t.chooseSize}</p>}
+      {err && <p key={shake} className="anim-notify caption mt-2 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} /> {t.chooseSize}</p>}
       {size && p.stock[size] === 1 && <p className="caption mt-2 text-accent">{t.lastLeft}</p>}
 
       <div className="mt-6 flex gap-3">
-        <button className="btn btn-primary btn-l flex-1" onClick={onAdd} disabled={soldOut}>
-          <Icon name="bag" size={18} /> {soldOut ? t.soldOut : t.add}
+        <button className={`btn btn-l flex-1 ${added ? "btn-primary !bg-success" : "btn-primary"}`} onClick={onAdd} disabled={soldOut} aria-live="polite">
+          {added ? (
+            <span key="added" className="anim-fade flex items-center gap-2"><Icon name="check" size={18} /> {t.added}</span>
+          ) : (
+            <span key="add" className="anim-fade flex items-center gap-2"><Icon name="bag" size={18} /> {soldOut ? t.soldOut : t.add}</span>
+          )}
         </button>
         <FavoriteButton slug={slug} className="h-[52px] w-[52px] border border-line-strong" />
       </div>
@@ -136,10 +151,10 @@ export function BuyBox({ slug }: { slug: string }) {
         <li className="flex items-center gap-2"><Icon name="needle" size={18} /> {t.machine}</li>
       </ul>
 
-      {guide && (
-        <div className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center" role="dialog" aria-modal="true" aria-label={t.sizeGuide}>
-          <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setGuide(false)} />
-          <div ref={guideRef} className="relative w-full rounded-t-m bg-surface p-6 sm:max-w-[560px] sm:rounded-m">
+      {guideP.mounted && (
+        <div className={`fixed inset-0 z-[60] grid place-items-end sm:place-items-center ${guideP.state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t.sizeGuide}>
+          <div data-state={guideP.state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setGuide(false)} />
+          <div ref={guideRef} data-state={guideP.state} className="anim-sheet anim-sheet-pop relative w-full rounded-t-m bg-surface p-6 sm:max-w-[560px] sm:rounded-m">
             <div className="mb-4 flex items-center justify-between">
               <p className="h4">{t.sizeGuide}</p>
               <button className="grid h-10 w-10 place-items-center" aria-label={t.close} onClick={() => setGuide(false)}><Icon name="close" size={22} /></button>

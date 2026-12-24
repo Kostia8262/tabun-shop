@@ -50,8 +50,17 @@ function Combo<T>({
         }}
       />
       {show && (
-        <ul id={id + "-list"} role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-s border border-line bg-surface py-1 shadow-[0_8px_24px_#1f1b1626]">
-          {loading && items.length === 0 ? <li className="caption px-3 py-2 text-fg-subtle">{t({ uk: "Шукаємо…", en: "Searching…" })}</li> : items.map((it, i) => (
+        <ul id={id + "-list"} role="listbox" className="anim-dropdown absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-s border border-line bg-surface py-1 shadow-[0_8px_24px_#1f1b1626]">
+          {loading && items.length === 0 ? (
+            <li className="px-3 py-2" aria-busy="true">
+              <span className="sr-only">{t({ uk: "Шукаємо…", en: "Searching…" })}</span>
+              <span aria-hidden className="block space-y-2 py-1">
+                <span className="skeleton block h-3 w-3/4 rounded-xs" />
+                <span className="skeleton block h-3 w-1/2 rounded-xs" />
+                <span className="skeleton block h-3 w-2/3 rounded-xs" />
+              </span>
+            </li>
+          ) : items.map((it, i) => (
             <li
               key={i} role="option" aria-selected={i === active}
               className={`cursor-pointer px-3 py-2 ${i === active ? "bg-primary-soft" : "hover:bg-surface-alt"}`}

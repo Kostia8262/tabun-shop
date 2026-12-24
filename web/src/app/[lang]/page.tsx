@@ -77,24 +77,24 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <>
       <section className="grid lg:grid-cols-2">
         <div className="container-ws flex flex-col justify-center py-14 lg:py-24 lg:pr-16 lg:pl-[var(--ws-page-margin)]">
-          <span className="label-s w-fit rounded-xs bg-accent-soft px-2 py-1.5 text-accent">{t.badge}</span>
-          <h1 className="h1 mt-6 max-w-[560px]">{t.h1}</h1>
-          <p className="body-l mt-6 max-w-[480px] text-fg-muted">{t.lead}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <span className="hero-in hero-in-1 label-s w-fit rounded-xs bg-accent-soft px-2 py-1.5 text-accent">{t.badge}</span>
+          <h1 className="hero-in hero-in-2 h1 mt-6 max-w-[560px]">{t.h1}</h1>
+          <p className="hero-in hero-in-3 body-l mt-6 max-w-[480px] text-fg-muted">{t.lead}</p>
+          <div className="hero-in hero-in-4 mt-8 flex flex-wrap gap-3">
             <Link href={h("/catalog")} className="btn btn-primary btn-l">{t.toCatalog}</Link>
             <Link href={h("/custom")} className="btn btn-secondary btn-l">{t.custom}</Link>
           </div>
         </div>
-        <Link href={h(`/product/${hero.slug}`)} className="group relative block aspect-[4/5] overflow-hidden bg-surface-alt lg:aspect-auto lg:min-h-[640px]">
-          <ProductImage product={hero} className="absolute inset-0" />
-          <span className="absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-surface/90 px-4 py-2 body-s font-medium">
+        <Link href={h(`/product/${hero.slug}`)} className="hero-img-in group relative block aspect-[4/5] overflow-hidden bg-surface-alt lg:aspect-auto lg:min-h-[640px]">
+          <ProductImage product={hero} className="absolute inset-0 transition-[scale] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.03]" />
+          <span className="hero-in hero-in-4 absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-surface/90 px-4 py-2 body-s font-medium">
             <Icon name="cube" size={18} /> {ptext(hero, lang).name} — {t.spin}
           </span>
         </Link>
       </section>
 
       <section className="container-ws section-y">
-        <div className="mb-8 flex items-end justify-between gap-4">
+        <div className="fade-up mb-8 flex items-end justify-between gap-4">
           <h2 className="h2">{t.fresh}</h2>
           <Link href={h("/catalog?sort=new")} className="link-arrow shrink-0">{t.seeAll} <Icon name="arrowRight" size={14} /></Link>
         </div>
@@ -103,15 +103,15 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       <section className="bg-surface section-y">
         <div className="container-ws">
-          <h2 className="h2 mb-8">{t.pickMotif}</h2>
+          <h2 className="fade-up h2 mb-8">{t.pickMotif}</h2>
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
             {motifs.map((m) => {
               const p = PRODUCTS.find((x) => x.motif === m && !x.images)!;
               const n = PRODUCTS.filter((x) => x.motif === m).length;
               return (
-                <Link key={m} href={h(`/catalog?motif=${m}`)} className="group block">
+                <Link key={m} href={h(`/catalog?motif=${m}`)} className="fade-up press group block">
                   <div className="aspect-[4/5] overflow-hidden rounded-s">
-                    <JacketArt product={p} lang={lang} className="h-full w-full transition duration-500 group-hover:scale-[1.03]" />
+                    <JacketArt product={p} lang={lang} className="h-full w-full transition-[scale] duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
                   </div>
                   <div className="mt-3 flex items-baseline justify-between">
                     <span className="h4">{motifLabel(m, lang)}</span>
@@ -126,15 +126,17 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
 
       <section className="bg-surface-alt section-y" id="how">
         <div className="container-ws grid items-center gap-10 lg:grid-cols-2">
-          <div className="aspect-square overflow-hidden rounded-s bg-surface">
+          <div className="fade-up aspect-square overflow-hidden rounded-s bg-surface">
             <ProductImage product={hero} index={1} />
           </div>
           <div>
-            <p className="label-s text-accent">{t.howLabel}</p>
-            <h2 className="h2 mt-4">{t.howTitle}</h2>
+            <div className="fade-up">
+              <p className="label-s text-accent">{t.howLabel}</p>
+              <h2 className="h2 mt-4">{t.howTitle}</h2>
+            </div>
             <div className="mt-10 grid gap-8 sm:grid-cols-2">
               {t.steps.map(([n, title, d]) => (
-                <div key={n} className="border-t border-line-strong pt-4">
+                <div key={n} className="fade-up border-t border-line-strong pt-4">
                   <p className="h3 text-accent">{n}</p>
                   <p className="body-s mt-2 font-semibold">{title}</p>
                   <p className="body-s mt-1 text-fg-muted">{d}</p>
@@ -146,10 +148,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </section>
 
       <section className="container-ws section-y">
-        <h2 className="h2 mb-8">{t.reviewsTitle}</h2>
+        <h2 className="fade-up h2 mb-8">{t.reviewsTitle}</h2>
         <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
           {t.reviews.map((r) => (
-            <figure key={r.who} className="rounded-m border border-line bg-surface p-6">
+            <figure key={r.who} className="fade-up rounded-m border border-line bg-surface p-6">
               <blockquote className="quote">{t.q[0]}{r.text}{t.q[1]}</blockquote>
               <figcaption className="mt-6">
                 <p className="body-s font-semibold">{r.who}</p>

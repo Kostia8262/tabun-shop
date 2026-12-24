@@ -50,9 +50,9 @@ function Acc({ title, children, open }: { title: string; children: React.ReactNo
     <details open={open} className="group border-b border-line py-4">
       <summary className="label-m flex cursor-pointer list-none items-center justify-between">
         {title}
-        <span className="group-open:rotate-45 transition"><Icon name="plus" size={16} /></span>
+        <span className="acc-icon group-open:rotate-45"><Icon name="plus" size={16} /></span>
       </summary>
-      <div className="body-s mt-3 text-fg-muted">{children}</div>
+      <div className="acc-body body-s mt-3 text-fg-muted">{children}</div>
     </details>
   );
 }

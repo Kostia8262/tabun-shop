@@ -176,7 +176,9 @@ export function Viewer3D({ src, title }: { src: string; title: string }) {
     <div className="relative h-full w-full bg-surface-alt">
       <div ref={host} className="h-full w-full touch-none" aria-label={`${t({ uk: "3D-модель", en: "3D model" })}: ${title}`} />
       {!ready && !failed && (
-        <div className="absolute inset-0 grid place-items-center body-s text-fg-muted">{t({ uk: "Завантаження моделі…", en: "Loading the model…" })} {progress}%</div>
+        <div className="skeleton absolute inset-0 grid place-items-center">
+          <span className="relative z-[1] rounded-full bg-surface/90 px-4 py-2 body-s text-fg-muted">{t({ uk: "Завантаження моделі…", en: "Loading the model…" })} {progress}%</span>
+        </div>
       )}
       {failed && <div className="absolute inset-0 grid place-items-center body-s text-error">{t({ uk: "Не вдалося завантажити 3D-модель", en: "Couldn't load the 3D model" })}</div>}
       {ready && (

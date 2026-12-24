@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useDialog } from "@/lib/useDialog";
+import { usePresence } from "@/lib/usePresence";
 import { FREE_SHIPPING_FROM, SIZES, formatPrice, getProduct, ptext, type Size } from "@/lib/catalog";
 import { useLang } from "./LangProvider";
 import { useStore } from "@/lib/store";
@@ -73,7 +74,7 @@ export function UndoRemoved() {
   const p = removed && getProduct(removed.slug);
   if (!p) return null;
   return (
-    <div className="flex items-center justify-between gap-3 rounded-s bg-surface-alt px-4 py-3 body-s" role="status">
+    <div className="anim-notify flex items-center justify-between gap-3 rounded-s bg-surface-alt px-4 py-3 body-s" role="status">
       <span className="min-w-0 truncate">{t({ uk: "Видалено", en: "Removed" })}: {ptext(p, lang).name}, {removed.size}</span>
       <button className="shrink-0 font-semibold text-primary underline underline-offset-2" onClick={undoRemove}>{t({ uk: "Повернути", en: "Undo" })}</button>
     </div>
@@ -88,7 +89,7 @@ export function FreeShippingBar({ subtotal }: { subtotal: number }) {
     <div className="rounded-s bg-surface-alt p-3">
       <p className="caption">{left > 0 ? <>{t({ uk: "До безкоштовної доставки — ще", en: "Free delivery in another" })} <b>{formatPrice(left)}</b></> : <b>{t({ uk: "Доставка безкоштовна", en: "Delivery is free" })}</b>}</p>
       <div className="mt-2 h-1 rounded-full bg-line">
-        <div className="h-1 rounded-full bg-success" style={{ width: `${pct}%` }} />
+        <div className="h-1 origin-left rounded-full bg-success transition-transform duration-[400ms] ease-[var(--ease-out)]" style={{ width: "100%", transform: `scaleX(${pct / 100})` }} />
       </div>
     </div>
   );
@@ -98,14 +99,15 @@ export function MiniCart() {
   const { cartOpen, setCartOpen, cart, subtotal, lastAdded } = useStore();
   const ref = useDialog<HTMLElement>(cartOpen, () => setCartOpen(false));
   const { lang, href, t } = useLang();
+  const { mounted, state } = usePresence(cartOpen, 260);
 
-  if (!cartOpen) return null;
+  if (!mounted) return null;
   const added = lastAdded && getProduct(lastAdded.slug);
 
   return (
-    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label={t({ uk: "Кошик", en: "Bag" })}>
-      <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setCartOpen(false)} />
-      <aside ref={ref} tabIndex={-1} className="absolute inset-y-0 right-0 flex w-full flex-col bg-surface outline-none sm:w-[440px]">
+    <div className={`fixed inset-0 z-[60] ${state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t({ uk: "Кошик", en: "Bag" })}>
+      <div data-state={state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setCartOpen(false)} />
+      <aside ref={ref} tabIndex={-1} data-state={state} className="anim-drawer-right absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-[-12px_0_32px_#1f1b161f] outline-none sm:w-[440px]">
         <div className="flex h-16 items-center justify-between border-b border-line px-5">
           <h2 className="h5">{t({ uk: "Кошик", en: "Your bag" })}{cart.length ? ` · ${cart.reduce((n, l) => n + l.qty, 0)}` : ""}</h2>
           <button className="grid h-10 w-10 place-items-center" aria-label={t({ uk: "Закрити кошик", en: "Close bag" })} onClick={() => setCartOpen(false)}>
@@ -113,7 +115,7 @@ export function MiniCart() {
           </button>
         </div>
         {added && (
-          <div className="flex items-center gap-2 bg-primary-soft px-5 py-3 body-s">
+          <div key={`${lastAdded.slug}-${lastAdded.size}`} className="anim-notify flex items-center gap-2 bg-primary-soft px-5 py-3 body-s" style={{ animationDelay: "120ms" }}>
             <Icon name="check" size={18} className="text-success" />
             {lang === "en" ? `Added: ${ptext(added, "en").name}, size ${lastAdded.size}` : `Додано: «${added.name.replace(/^.*«|».*$/g, "")}», розмір ${lastAdded.size}`}
           </div>
