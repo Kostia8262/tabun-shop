@@ -63,9 +63,9 @@ new GLTFLoader().load(MODEL,(g)=>{
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(w*.075,w*.095,.13,48,1,true),glass); neck.position.set(0,top-.02,0); mannequin.add(neck);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(w*.075,48,16,0,Math.PI*2,0,Math.PI/2),glass); cap.position.set(0,top+.045,0); mannequin.add(cap);
   // торс під низом куртки (видно знизу) — коротка «спідничка» тулуба
-  const hip=new THREE.Mesh(new THREE.CylinderGeometry(w*.26,w*.22,.12,64,1,true),glass); hip.scale.z=d/w*1.1; hip.position.set(0,HEM-.04,0); mannequin.add(hip);
+  const hip=new THREE.Mesh(new THREE.CylinderGeometry(w*.26,w*.22,.12,64,1,true),glass); hip.scale.z=d/w*1.1; const HIP=+(new URLSearchParams(location.search).get('hip')||0); hip.position.set(0,HEM-.04+HIP,0); mannequin.add(hip); // hip= підняти торс, коли рукави звисають нижче низу куртки
   // стійка й основа
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,HEM-.1,24),glass); pole.position.set(0,(HEM-.1)/2,0); mannequin.add(pole);
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,HEM-.1+HIP,24),glass); pole.position.set(0,(HEM-.1+HIP)/2,0); mannequin.add(pole);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.02,64),glass); base.position.y=.01; mannequin.add(base);
   ctl.target.set(0,(HEM+H)*.55,0); ctl.minDistance=.8; ctl.maxDistance=5; const Q=new URLSearchParams(location.search); view(Q.get('v')||'back'); if(Q.get('still')) ctl.autoRotate=false; if(Q.get('clean')) document.querySelectorAll('.ui,.bar').forEach(e=>e.style.display='none'); document.body.dataset.ready='1'; ctl.update();
   document.getElementById('load').remove();

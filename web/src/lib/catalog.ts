@@ -6,10 +6,10 @@ import type { Lang } from "./i18n";
 export const SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 export type Size = (typeof SIZES)[number];
 
-export type MotifKey = "koni" | "vovky" | "ptakhy" | "hory" | "lysytsia";
+export type MotifKey = "koni" | "vovky" | "ptakhy" | "hory" | "lysytsia" | "kvity";
 export type ModelKey = "klasychna" | "ukorochena" | "sherpa";
 export type GenderKey = "zhinochi" | "cholovichi" | "uniseks";
-export type DenimKey = "blakytnyi" | "syryi" | "temnyi" | "chornyi";
+export type DenimKey = "blakytnyi" | "syryi" | "temnyi" | "chornyi" | "molochnyi";
 
 export const MOTIFS: Record<MotifKey, string> = {
   koni: "Коні",
@@ -17,6 +17,7 @@ export const MOTIFS: Record<MotifKey, string> = {
   ptakhy: "Птахи",
   hory: "Гори й ліс",
   lysytsia: "Лисиця",
+  kvity: "Квіти",
 };
 export const MODELS: Record<ModelKey, string> = {
   klasychna: "Класична",
@@ -33,13 +34,14 @@ export const DENIMS: Record<DenimKey, { label: string; hex: string }> = {
   syryi: { label: "Сірий", hex: "#8f9399" },
   temnyi: { label: "Темно-синій", hex: "#34425e" },
   chornyi: { label: "Чорний", hex: "#2b2b2e" },
+  molochnyi: { label: "Молочний", hex: "#ece4d4" },
 };
 
 // Англійські підписи фільтрів і мотивів. Українські — у MOTIFS/MODELS/GENDERS/DENIMS вище (ключі не змінювати: вони в адресах фільтрів).
-export const MOTIFS_EN: Record<MotifKey, string> = { koni: "Horses", vovky: "Wolves", ptakhy: "Birds", hory: "Mountains & forest", lysytsia: "Fox" };
+export const MOTIFS_EN: Record<MotifKey, string> = { koni: "Horses", vovky: "Wolves", ptakhy: "Birds", hory: "Mountains & forest", lysytsia: "Fox", kvity: "Flowers" };
 export const MODELS_EN: Record<ModelKey, string> = { klasychna: "Classic", ukorochena: "Cropped", sherpa: "Sherpa" };
 export const GENDERS_EN: Record<GenderKey, string> = { zhinochi: "Women's jackets", cholovichi: "Men's jackets", uniseks: "Unisex" };
-export const DENIMS_EN: Record<DenimKey, string> = { blakytnyi: "Light blue", syryi: "Grey", temnyi: "Dark navy", chornyi: "Black" };
+export const DENIMS_EN: Record<DenimKey, string> = { blakytnyi: "Light blue", syryi: "Grey", temnyi: "Dark navy", chornyi: "Black", molochnyi: "Cream" };
 
 export const motifLabel = (k: MotifKey, lang: Lang) => (lang === "en" ? MOTIFS_EN[k] : MOTIFS[k]);
 export const modelLabel = (k: ModelKey, lang: Lang) => (lang === "en" ? MODELS_EN[k] : MODELS[k]);
@@ -76,14 +78,14 @@ const s = (S: number, M: number, L: number, XL: number, XXL: number): Record<Siz
 export const PRODUCTS: Product[] = [
   {
     slug: "kvitkovyi-kin",
-    name: "Куртка «Квітковий кінь»",
+    name: "Куртка з бахромою «Квітковий кінь»",
     motif: "koni",
     embroidery: "кінь у польових квітах",
     model: "klasychna",
     gender: "zhinochi",
     denim: "syryi",
     insulated: false,
-    price: 5600,
+    price: 5900,
     stock: s(1, 2, 2, 1, 0),
     isNew: true,
     description:
@@ -95,8 +97,32 @@ export const PRODUCTS: Product[] = [
       "/products/kvitkovyi-kin/3d-side.jpg",
     ],
     model3d: "/models/kvitkovyi-kin.glb",
-    en: { name: "Flower Horse Jacket", embroidery: "a horse among wildflowers", description: "Grey denim, ethnic trim across the yoke and two-tone fringe in cream and terracotta. On the back, a palomino horse in satin stitch framed by echinacea and daisies. More fringe on the front pocket flaps." },
+    en: { name: "Flower Horse Fringe Jacket", embroidery: "a horse among wildflowers", description: "Grey denim, ethnic trim across the yoke and two-tone fringe in cream and terracotta. On the back, a palomino horse in satin stitch framed by echinacea and daisies. More fringe on the front pocket flaps." },
     thread: "#d9b77e",
+  },
+  {
+    slug: "kviten",
+    name: "Куртка з бахромою «Квітень»",
+    motif: "kvity",
+    embroidery: "квітуча гілка на кокетці",
+    model: "klasychna",
+    gender: "zhinochi",
+    denim: "molochnyi",
+    insulated: false,
+    price: 5400,
+    stock: s(1, 2, 2, 1, 0),
+    isNew: true,
+    description:
+      "Молочний денім, тонка тесьма по кокетці й довга густа бахрома того ж кольору через усю спинку та по рукавах. Над кокеткою — квітуча польова гілка гладдю в коричневих, теракотових і іржавих нитках.",
+    images: [
+      "/products/kviten/3d-back.jpg",
+      "/products/kviten/3d-front.jpg",
+      "/products/kviten/3d-q34.jpg",
+      "/products/kviten/3d-side.jpg",
+    ],
+    model3d: "/models/kviten.glb",
+    en: { name: "April Fringe Jacket", embroidery: "a blossoming branch on the yoke", description: "Cream denim, a thin braided trim along the yoke and long, dense fringe in the same shade across the whole back and down the sleeves. Above the yoke, a blossoming wild branch in satin stitch in brown, terracotta and rust thread." },
+    thread: "#a8573a",
   },
   { slug: "mustang", name: "Джинсова куртка «Мустанг»", motif: "koni", embroidery: "табун диких коней на спинці", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4800, stock: s(2, 3, 2, 1, 1), isNew: true, description: "Класична джинсова куртка вестерн-крою з кокеткою та металевими кнопками. На спині — табун коней гладдю, 14 відтінків нитки від пісочного до іржавого.", en: { name: "Mustang Denim Jacket", embroidery: "a herd of wild horses across the back", description: "A classic western-cut denim jacket with a yoke and metal buttons. On the back, a herd of horses in satin stitch — 14 thread shades from sand to rust." }, thread: "#c98a5a" },
   { slug: "siryi-vovk", name: "Куртка «Сірий вовк»", motif: "vovky", embroidery: "вовк та місяць", model: "klasychna", gender: "cholovichi", denim: "temnyi", insulated: false, price: 5200, stock: s(0, 2, 3, 2, 1), description: "Темний денім, вовк, що виє на місяць, і сосни по низу спинки. Вишивка сірими й молочними нитками.", en: { name: "Grey Wolf Jacket", embroidery: "a wolf and the moon", description: "Dark denim, a wolf howling at the moon and pines along the bottom of the back. Embroidered in grey and cream thread." }, thread: "#c9c3b8" },
