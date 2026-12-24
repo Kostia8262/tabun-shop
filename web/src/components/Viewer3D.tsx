@@ -9,7 +9,7 @@ import { useLang } from "./LangProvider";
 type View = "front" | "back" | "side";
 const ANGLES: Record<View, number> = { front: 0, back: Math.PI, side: Math.PI / 2 };
 
-export function Viewer3D({ src, title }: { src: string; title: string }) {
+export function Viewer3D({ src, title, lift = 0 }: { src: string; title: string; lift?: number }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ view: (v: View) => void; setSpin: (on: boolean) => void } | null>(null);
   const { t } = useLang();
@@ -69,9 +69,9 @@ export function Viewer3D({ src, title }: { src: string; title: string }) {
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass);
       cap.position.y = neckY + 0.1;
       const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.16, 48), glass);
-      hips.position.y = HEM + 0.02;
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, HEM - 0.06, 16), glass);
-      pole.position.y = (HEM - 0.06) / 2 + 0.02;
+      hips.position.y = HEM + 0.02 + lift; // lift — коли низ моделі (бахрома) нижчий за поділ
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, HEM - 0.06 + lift, 16), glass);
+      pole.position.y = (HEM - 0.06 + lift) / 2 + 0.02;
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.025, 48), glass);
       base.position.y = 0.012;
       const mannequin = new THREE.Group();
