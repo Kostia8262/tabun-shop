@@ -41,7 +41,45 @@ export type PartCfg = {
   fit: ImageFit;          // плиткою чи на всю деталь
   scale: number;          // розмір плитки, см
   tint: boolean;          // фарбувати картинку кольором деталі
+  hidden: boolean;        // деталь прибрана (лише для знімних — HIDEABLE)
 };
+// Деталі, які можна прибрати й повернути.
+export const HIDEABLE: readonly PartId[] = ["collar", "placket", "waistband", "pocketL", "pocketR", "cuffL", "cuffR", "insertL", "insertR"];
+
+// Бахрома — окремі шматки: спинка, дві полички, два рукави.
+export const FRINGE_IDS = ["back", "frontL", "frontR", "sleeveL", "sleeveR"] as const;
+export type FringeId = (typeof FRINGE_IDS)[number];
+export const FRINGE_META: Record<FringeId, { label: string; pair?: FringeId }> = {
+  back: { label: "Спинка" },
+  frontL: { label: "Перед лівий", pair: "frontR" },
+  frontR: { label: "Перед правий", pair: "frontL" },
+  sleeveL: { label: "Рукав лівий", pair: "sleeveR" },
+  sleeveR: { label: "Рукав правий", pair: "sleeveL" },
+};
+export type FringePart = { on: boolean; color: string; color2: string | null; length: number; density: number };
+
+// Фурнітура: кожна група ґудзиків — окремий предмет, який можна прибрати й повернути.
+export const HARDWARE_IDS = ["placket", "pocketL", "pocketR", "cuffL", "cuffR"] as const;
+export type HardwareId = (typeof HARDWARE_IDS)[number];
+export const HARDWARE_META: Record<HardwareId, { label: string; pair?: HardwareId }> = {
+  placket: { label: "Застібка планки" },
+  pocketL: { label: "Ґудзик кишені лівий", pair: "pocketR" },
+  pocketR: { label: "Ґудзик кишені правий", pair: "pocketL" },
+  cuffL: { label: "Ґудзик манжети лівий", pair: "cuffR" },
+  cuffR: { label: "Ґудзик манжети правий", pair: "cuffL" },
+};
+export const BUTTON_STYLES = ["metal", "snap", "pearl", "wood", "horn", "concho"] as const;
+export type ButtonStyle = (typeof BUTTON_STYLES)[number];
+export const BUTTON_LABELS: Record<ButtonStyle, string> = {
+  metal: "Джинсовий металевий", snap: "Кнопка металева", pearl: "Перламутрова кнопка", wood: "Дерев'яний", horn: "Роговий", concho: "Конхо (декоративний)",
+};
+export type Closure = "buttons" | "zipper";
+// Колір, який підставляється, коли вибирають тип ґудзика.
+export const BUTTON_DEFAULT_COLOR: Record<ButtonStyle, string> = {
+  metal: "#b9b2a6", snap: "#c9c5bd", pearl: "#f1ece2", wood: "#8a5a34", horn: "#3b2a20", concho: "#c0b8a8",
+};
+export type HardwareItem = { on: boolean; color: string };
+export type HardwareCfg = { style: ButtonStyle; closure: Closure; zipperColor: string; items: Record<HardwareId, HardwareItem> };
 
 export const MOTIF_KEYS = ["koni", "vovky", "ptakhy", "hory", "lysytsia", "kvity"] as const;
 export type MotifKey = (typeof MOTIF_KEYS)[number];
@@ -65,7 +103,7 @@ export type EmbroideryLayer = {
   satin: boolean;         // штрихи «гладді» поверх
 };
 
-export type FringeCfg = { on: boolean; color: string; color2: string | null; length: number; density: number; back: boolean; front: boolean; sleeves: boolean };
+export type FringeCfg = { on: boolean; parts: Record<FringeId, FringePart> };
 export type TapeCfg = { on: boolean; image: string | null; color: string; width: number; repeat: number };
 export type LiningCfg = { type: "none" | "fur" | "fabric"; color: string; furCollar: boolean };
 
@@ -79,11 +117,18 @@ export type DesignConfig = {
   fringe: FringeCfg;
   lining: LiningCfg;
   stitch: { on: boolean; color: string };
-  buttons: string;
+  hardware: HardwareCfg;
   embroidery: EmbroideryLayer[];
 };
 
-export const emptyPart = (): PartCfg => ({ color: null, image: null, fit: "tile", scale: 10, tint: false });
+export const emptyPart = (): PartCfg => ({ color: null, image: null, fit: "tile", scale: 10, tint: false, hidden: false });
+
+export function fringeParts(p: FringePart, on: Partial<Record<FringeId, boolean>> = {}) {
+  return Object.fromEntries(FRINGE_IDS.map((id) => [id, { ...p, on: on[id] ?? p.on }])) as Record<FringeId, FringePart>;
+}
+export function hardwareOf(color: string, style: ButtonStyle = "metal"): HardwareCfg {
+  return { style, closure: "buttons", zipperColor: "#3a3a3d", items: Object.fromEntries(HARDWARE_IDS.map((id) => [id, { on: true, color }])) as Record<HardwareId, HardwareItem> };
+}
 
 let seq = 0;
 export const layerId = () => `l${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -98,10 +143,10 @@ export function horseJacket(): DesignConfig {
     symmetric: true,
     parts,
     tape: { on: true, image: null, color: "#b4442c", width: 3, repeat: 6 },
-    fringe: { on: true, color: "#eee6d6", color2: "#b8613c", length: 12, density: 70, back: true, front: true, sleeves: false },
+    fringe: { on: true, parts: fringeParts({ on: true, color: "#eee6d6", color2: "#b8613c", length: 12, density: 70 }, { sleeveL: false, sleeveR: false }) },
     lining: { type: "none", color: "#e9e1d2", furCollar: false },
     stitch: { on: true, color: "#c98a3a" },
-    buttons: "#b9b2a6",
+    hardware: hardwareOf("#b9b2a6"),
     embroidery: [
       { id: "horse", motif: "koni", image: null, colorMode: "original", colors: ["#d9a55a", "#6b4024", "#f3e7cf"], surface: "body", a: Math.PI, b: 0.14, size: 23, rotation: 0, satin: false },
     ],
@@ -134,9 +179,24 @@ export function sanitize(input: unknown): DesignConfig {
   const px = obj(x.parts);
   for (const id of PART_IDS) {
     const p = obj(px[id]);
-    parts[id] = { color: colN(p.color), image: img(p.image), fit: pick(p.fit, ["tile", "fit"] as const, "tile"), scale: num(p.scale, 2, 60, 10), tint: bool(p.tint, false) };
+    parts[id] = { color: colN(p.color), image: img(p.image), fit: pick(p.fit, ["tile", "fit"] as const, "tile"), scale: num(p.scale, 2, 60, 10), tint: bool(p.tint, false), hidden: HIDEABLE.includes(id) && bool(p.hidden, false) };
   }
-  const t = obj(x.tape), f = obj(x.fringe), l = obj(x.lining), s = obj(x.stitch);
+  const t = obj(x.tape), f = obj(x.fringe), l = obj(x.lining), s = obj(x.stitch), h = obj(x.hardware);
+  // Бахрома: новий вигляд — по шматках; старі варіанти (одна бахрома з прапорцями back/front/sleeves) розкладаються на шматки.
+  const fp = obj(f.parts);
+  const oldOn: Record<FringeId, boolean> = { back: bool(f.back, true), frontL: bool(f.front, true), frontR: bool(f.front, true), sleeveL: bool(f.sleeves, false), sleeveR: bool(f.sleeves, false) };
+  const fringe = {} as Record<FringeId, FringePart>;
+  for (const id of FRINGE_IDS) {
+    const q = f.parts ? obj(fp[id]) : f, dp = d.fringe.parts[id];
+    fringe[id] = {
+      on: f.parts ? bool(q.on, dp.on) : oldOn[id], color: col(q.color, dp.color), color2: q.color2 === undefined ? dp.color2 : colN(q.color2),
+      length: num(q.length, 3, 30, dp.length), density: num(q.density, 10, 140, dp.density),
+    };
+  }
+  // Фурнітура: старі варіанти мали один колір ґудзиків — він іде на всі предмети.
+  const hi = obj(h.items), oldBtn = col(x.buttons, "#b9b2a6");
+  const items = {} as Record<HardwareId, HardwareItem>;
+  for (const id of HARDWARE_IDS) { const it = obj(hi[id]); items[id] = { on: bool(it.on, true), color: col(it.color, oldBtn) }; }
   const layers = Array.isArray(x.embroidery) ? x.embroidery.slice(0, 12) : d.embroidery;
   return {
     v: 1,
@@ -145,13 +205,13 @@ export function sanitize(input: unknown): DesignConfig {
     symmetric: bool(x.symmetric, true),
     parts,
     tape: { on: bool(t.on, d.tape.on), image: img(t.image), color: col(t.color, d.tape.color), width: num(t.width, 1, 8, d.tape.width), repeat: num(t.repeat, 2, 30, d.tape.repeat) },
-    fringe: {
-      on: bool(f.on, d.fringe.on), color: col(f.color, d.fringe.color), color2: colN(f.color2), length: num(f.length, 3, 30, d.fringe.length),
-      density: num(f.density, 10, 140, d.fringe.density), back: bool(f.back, true), front: bool(f.front, true), sleeves: bool(f.sleeves, false),
-    },
+    fringe: { on: bool(f.on, d.fringe.on), parts: fringe },
     lining: { type: pick(l.type, ["none", "fur", "fabric"] as const, "none"), color: col(l.color, d.lining.color), furCollar: bool(l.furCollar, false) },
     stitch: { on: bool(s.on, true), color: col(s.color, d.stitch.color) },
-    buttons: col(x.buttons, d.buttons),
+    hardware: {
+      style: pick(h.style, BUTTON_STYLES, "metal"), closure: pick(h.closure, ["buttons", "zipper"] as const, "buttons"),
+      zipperColor: col(h.zipperColor, "#3a3a3d"), items,
+    },
     embroidery: layers.map((raw, i) => {
       const e = obj(raw);
       const surface = pick(e.surface, ["body", "sleeveL", "sleeveR"] as const, "body");

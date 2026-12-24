@@ -4,14 +4,16 @@
 // Клік по куртці: вибрати деталь (режим «Деталь») або поставити вибрану вишивку (режим «Вишивка»).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  BUTTON_DEFAULT_COLOR, BUTTON_LABELS, BUTTON_STYLES, FRINGE_IDS, FRINGE_META, HARDWARE_IDS, HARDWARE_META, HIDEABLE,
   MOTIF_IMAGES, MOTIF_KEYS, MOTIF_LABELS, PART_IDS, PART_META, horseJacket, newLayer, sanitize,
-  type ColorMode, type DesignConfig, type EmbroideryLayer, type PartCfg, type PartId, type Surface,
+  type ColorMode, type DesignConfig, type EmbroideryLayer, type FringeId, type FringePart, type HardwareId, type HardwareItem,
+  type PartCfg, type PartId, type Surface,
 } from "@/lib/designer/schema";
 import type { JacketScene, PickInfo, View } from "./scene";
 import { Icon } from "@/components/Icon";
 
 type Row = { id: number; name: string; preview: string | null; updatedAt: string };
-type Section = "variants" | "colors" | "parts" | "tape" | "fringe" | "embroidery" | "lining" | "details";
+type Section = "variants" | "colors" | "parts" | "tape" | "fringe" | "embroidery" | "lining" | "hardware";
 
 async function upload(file: File, kind?: "preview"): Promise<string> {
   const fd = new FormData();
@@ -115,6 +117,7 @@ export function JacketDesigner() {
   const history = useRef<{ list: DesignConfig[]; at: number; t: number }>({ list: [], at: -1, t: 0 });
   const [open, setOpen] = useState<Section>("parts");
   const [part, setPart] = useState<PartId | null>("back");
+  const [fringeId, setFringeId] = useState<FringeId>("back");
   const [layer, setLayer] = useState<string | null>("horse");
   const [mode, setMode] = useState<"part" | "place">("part");
   const [spin, setSpin] = useState(false);
@@ -176,7 +179,8 @@ export function JacketDesigner() {
     }
     if (p.pick.kind === "part") { setPart(p.pick.part); setOpen("parts"); }
     else if (p.pick.kind === "tape") setOpen("tape");
-    else if (p.pick.kind === "fringe") setOpen("fringe");
+    else if (p.pick.kind === "fringe") { setFringeId(p.pick.id); setOpen("fringe"); }
+    else if (p.pick.kind === "hardware") setOpen("hardware");
     else if (p.pick.kind === "embroidery") { setLayer(p.pick.id); setOpen("embroidery"); }
   }, [mode, layer, setCfg]);
   useEffect(() => { if (scene.current) scene.current.onPick = onPick; }, [onPick, ready]);
@@ -198,6 +202,20 @@ export function JacketDesigner() {
       const pair = PART_META[id].pair;
       if (c.symmetric && pair) parts[pair] = { ...parts[pair], ...patch };
       return { ...c, parts };
+    });
+  const setFringePart = (id: FringeId, patch: Partial<FringePart>) =>
+    setCfg((c) => {
+      const parts = { ...c.fringe.parts, [id]: { ...c.fringe.parts[id], ...patch } };
+      const pair = FRINGE_META[id].pair;
+      if (c.symmetric && pair) parts[pair] = { ...parts[pair], ...patch };
+      return { ...c, fringe: { ...c.fringe, parts } };
+    });
+  const setHw = (id: HardwareId, patch: Partial<HardwareItem>) =>
+    setCfg((c) => {
+      const items = { ...c.hardware.items, [id]: { ...c.hardware.items[id], ...patch } };
+      const pair = HARDWARE_META[id].pair;
+      if (c.symmetric && pair) items[pair] = { ...items[pair], ...patch };
+      return { ...c, hardware: { ...c.hardware, items } };
     });
   const setLayerCfg = (id: string, patch: Partial<EmbroideryLayer>) =>
     setCfg((c) => ({ ...c, embroidery: c.embroidery.map((l) => (l.id === id ? { ...l, ...patch } : l)) }));
@@ -331,7 +349,7 @@ export function JacketDesigner() {
                   <button type="button" onClick={() => setPart(id)} aria-pressed={part === id}
                     className={`caption flex w-full items-center gap-2 rounded-s border px-2 py-1.5 text-left ${part === id ? "border-primary bg-primary-soft" : "border-line"}`}>
                     <span className="inline-block size-3.5 shrink-0 rounded-full border border-line" style={{ background: pc.image ? "conic-gradient(#c96,#69c,#9c6,#c96)" : pc.color ?? inherit(id) }} />
-                    <span className="truncate">{PART_META[id].label}</span>
+                    <span className={`truncate ${pc.hidden ? "text-fg-subtle line-through" : ""}`}>{PART_META[id].label}</span>
                   </button>
                 </li>
               );
@@ -340,6 +358,7 @@ export function JacketDesigner() {
           {part && p && (
             <div className="space-y-3 rounded-s bg-surface-alt p-3">
               <p className="body-s font-bold">{PART_META[part].label}</p>
+              {HIDEABLE.includes(part) && <Check label="Прибрати деталь" checked={p.hidden} onChange={(v) => setPartCfg(part, { hidden: v })} />}
               <Check label={`Колір як у групи (${PART_META[part].group === "base" ? "основа" : "оздоблення"})`} checked={p.color === null}
                 onChange={(v) => setPartCfg(part, { color: v ? null : inherit(part) })} />
               {p.color !== null && <Color label="Колір деталі" value={p.color} onChange={(v) => setPartCfg(part, { color: v })} />}
@@ -385,16 +404,34 @@ export function JacketDesigner() {
           <Check label="Є бахрома" checked={cfg.fringe.on} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, on: v } }))} />
           {cfg.fringe.on && (
             <>
-              <Color label="Колір бахроми" value={cfg.fringe.color} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, color: v } }))} />
-              <Check label="Другий колір (через три нитки)" checked={cfg.fringe.color2 !== null} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, color2: v ? "#b8613c" : null } }))} />
-              {cfg.fringe.color2 !== null && <Color label="Другий колір бахроми" value={cfg.fringe.color2} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, color2: v } }))} />}
-              <Range label="Довжина" unit=" см" value={cfg.fringe.length} min={3} max={30} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, length: v } }))} />
-              <Range label="Густота, ниток на 10 см" value={cfg.fringe.density} min={10} max={140} step={5} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, density: v } }))} />
-              <div className="flex flex-wrap gap-x-4 gap-y-2">
-                <Check label="Спинка" checked={cfg.fringe.back} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, back: v } }))} />
-                <Check label="Перед" checked={cfg.fringe.front} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, front: v } }))} />
-                <Check label="Рукави" checked={cfg.fringe.sleeves} onChange={(v) => setCfg((c) => ({ ...c, fringe: { ...c.fringe, sleeves: v } }))} />
+              <ul className="grid grid-cols-2 gap-1.5">
+                {FRINGE_IDS.map((id) => {
+                  const f = cfg.fringe.parts[id];
+                  return (
+                    <li key={id} className="flex items-center gap-1.5">
+                      <input type="checkbox" aria-label={`Бахрома: ${FRINGE_META[id].label}`} checked={f.on} onChange={(e) => setFringePart(id, { on: e.target.checked })} className="size-4 shrink-0 accent-[var(--ws-primary)]" />
+                      <button type="button" onClick={() => setFringeId(id)} aria-pressed={fringeId === id}
+                        className={`caption flex min-w-0 flex-1 items-center gap-2 rounded-s border px-2 py-1.5 text-left ${fringeId === id ? "border-primary bg-primary-soft" : "border-line"}`}>
+                        <span className="inline-block size-3.5 shrink-0 rounded-full border border-line" style={{ background: f.color2 ? `linear-gradient(90deg, ${f.color} 50%, ${f.color2} 50%)` : f.color }} />
+                        <span className={`truncate ${f.on ? "" : "text-fg-subtle line-through"}`}>{FRINGE_META[id].label}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="space-y-3 rounded-s bg-surface-alt p-3">
+                <p className="body-s font-bold">Бахрома: {FRINGE_META[fringeId].label.toLowerCase()}</p>
+                <Check label="Є на цьому шматку" checked={cfg.fringe.parts[fringeId].on} onChange={(v) => setFringePart(fringeId, { on: v })} />
+                <Color label="Колір бахроми" value={cfg.fringe.parts[fringeId].color} onChange={(v) => setFringePart(fringeId, { color: v })} />
+                <Check label="Другий колір (через три нитки)" checked={cfg.fringe.parts[fringeId].color2 !== null} onChange={(v) => setFringePart(fringeId, { color2: v ? "#b8613c" : null })} />
+                {cfg.fringe.parts[fringeId].color2 !== null && <Color label="Другий колір бахроми" value={cfg.fringe.parts[fringeId].color2} onChange={(v) => setFringePart(fringeId, { color2: v })} />}
+                <Range label="Довжина" unit=" см" value={cfg.fringe.parts[fringeId].length} min={3} max={30} onChange={(v) => setFringePart(fringeId, { length: v })} />
+                <Range label="Густота, ниток на 10 см" value={cfg.fringe.parts[fringeId].density} min={10} max={140} step={5} onChange={(v) => setFringePart(fringeId, { density: v })} />
+                <button type="button" className="btn btn-s" onClick={() => setCfg((c) => ({ ...c, fringe: { ...c.fringe, parts: Object.fromEntries(FRINGE_IDS.map((id) => [id, { ...c.fringe.parts[fringeId], on: c.fringe.parts[id].on }])) as Record<FringeId, FringePart> } }))}>
+                  Такі ж на всіх шматках
+                </button>
               </div>
+              <p className="caption text-fg-subtle">Клікніть по бахромі на куртці — відкриється її шматок. «Симетрично» з «Деталей» зв'язує лівий і правий.</p>
             </>
           )}
         </Block>
@@ -485,12 +522,44 @@ export function JacketDesigner() {
           <p className="caption text-fg-subtle">Підкладку видно знизу й у рукавах — нахиліть куртку мишкою.</p>
         </Block>
 
-        <Block id="details" title="Строчка й ґудзики" open={open === "details"} onToggle={toggle}>
-          <Check label="Контрастна строчка" checked={cfg.stitch.on} onChange={(v) => setCfg((c) => ({ ...c, stitch: { ...c.stitch, on: v } }))} />
-          {cfg.stitch.on && <Color label="Колір строчки" value={cfg.stitch.color} onChange={(v) => setCfg((c) => ({ ...c, stitch: { ...c.stitch, color: v } }))} />}
+        <Block id="hardware" title="Фурнітура й строчка" open={open === "hardware"} onToggle={toggle}>
           <div className="space-y-1.5">
-            <p className="caption text-fg-muted">Ґудзики й кнопки</p>
-            <Color label="Колір ґудзиків" value={cfg.buttons} onChange={(v) => setCfg((c) => ({ ...c, buttons: v }))} />
+            <p className="caption text-fg-muted">Застібка</p>
+            <div className="flex flex-wrap gap-1.5">
+              {([["buttons", "Ґудзики"], ["zipper", "Блискавка"]] as const).map(([v, l]) => (
+                <button key={v} type="button" className="chip" aria-pressed={cfg.hardware.closure === v} onClick={() => setCfg((c) => ({ ...c, hardware: { ...c.hardware, closure: v } }))}>{l}</button>
+              ))}
+            </div>
+            {cfg.hardware.closure === "zipper" && (
+              <Color label="Колір тасьми блискавки" value={cfg.hardware.zipperColor} onChange={(v) => setCfg((c) => ({ ...c, hardware: { ...c.hardware, zipperColor: v } }))} />
+            )}
+          </div>
+          <label className="block">
+            <span className="caption mb-1 block text-fg-muted">Тип ґудзиків</span>
+            <select className="input w-full" value={cfg.hardware.style}
+              onChange={(e) => {
+                const style = e.target.value as DesignConfig["hardware"]["style"], color = BUTTON_DEFAULT_COLOR[style];
+                setCfg((c) => ({ ...c, hardware: { ...c.hardware, style, items: Object.fromEntries(HARDWARE_IDS.map((id) => [id, { ...c.hardware.items[id], color }])) as Record<HardwareId, HardwareItem> } }));
+              }}>
+              {BUTTON_STYLES.map((b) => <option key={b} value={b}>{BUTTON_LABELS[b]}</option>)}
+            </select>
+          </label>
+          <ul className="space-y-2">
+            {HARDWARE_IDS.map((id) => {
+              const it = cfg.hardware.items[id];
+              const host = id === "placket" ? null : cfg.parts[id];
+              const label = id === "placket" ? (cfg.hardware.closure === "zipper" ? "Блискавка" : "Ґудзики планки") : HARDWARE_META[id].label;
+              return (
+                <li key={id} className="flex flex-wrap items-center justify-between gap-2">
+                  <Check label={host?.hidden ? `${label} (деталь прибрана)` : label} checked={it.on} onChange={(v) => setHw(id, { on: v })} />
+                  {it.on && <Color label={`Колір: ${label}`} value={it.color} onChange={(v) => setHw(id, { color: v })} />}
+                </li>
+              );
+            })}
+          </ul>
+          <div className="space-y-1.5 border-t border-line pt-3">
+            <Check label="Контрастна строчка" checked={cfg.stitch.on} onChange={(v) => setCfg((c) => ({ ...c, stitch: { ...c.stitch, on: v } }))} />
+            {cfg.stitch.on && <Color label="Колір строчки" value={cfg.stitch.color} onChange={(v) => setCfg((c) => ({ ...c, stitch: { ...c.stitch, color: v } }))} />}
           </div>
         </Block>
         <p className="caption py-4 text-fg-subtle">Це прикидка, а не викрійка: пропорції умовні, вишивка й тканини — для оцінки кольорів і розкладки.</p>

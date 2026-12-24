@@ -5,13 +5,16 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
-import { PART_IDS, PART_META, type DesignConfig, type EmbroideryLayer, type PartId } from "@/lib/designer/schema";
+import {
+  FRINGE_IDS, HARDWARE_IDS, HIDEABLE, PART_IDS, PART_META,
+  type ButtonStyle, type DesignConfig, type EmbroideryLayer, type FringeId, type HardwareId, type PartId,
+} from "@/lib/designer/schema";
 import { denimCanvas, embroideryCanvas, furCanvas, tapeCanvas } from "./textures";
 
 // ——— Форма тулуба: напівширина a і напівглибина b перерізу на висоті y (суперееліпс, n = 2.6 — трохи «коробкою»).
 const PROFILE: [number, number, number][] = [
-  [0.0, 0.265, 0.165], [0.06, 0.262, 0.163], [0.2, 0.256, 0.158], [0.36, 0.268, 0.166], [0.46, 0.262, 0.158],
-  [0.525, 0.25, 0.148], [0.565, 0.232, 0.132], [0.598, 0.175, 0.105], [0.616, 0.115, 0.085], [0.625, 0.09, 0.077],
+  [0.0, 0.265, 0.165], [0.06, 0.262, 0.163], [0.2, 0.256, 0.158], [0.36, 0.268, 0.166], [0.46, 0.264, 0.158],
+  [0.525, 0.254, 0.146], [0.565, 0.24, 0.128], [0.594, 0.21, 0.104], [0.612, 0.158, 0.086], [0.625, 0.092, 0.076],
 ];
 export const NECK_Y = 0.625;
 const SE = 2.6;
@@ -68,7 +71,7 @@ export function yokeY(th: number) {
 const SLEEVE_L = 0.6, ALPHA = 0.42;
 type SleeveFrame = { S: THREE.Vector3; d: THREE.Vector3; e1: THREE.Vector3; e2: THREE.Vector3 };
 function sleeveFrame(side: 1 | -1): SleeveFrame {
-  const S = new THREE.Vector3(0.205 * side, 0.515, 0);
+  const S = new THREE.Vector3(0.2 * side, 0.535, 0);
   const d = new THREE.Vector3(Math.sin(ALPHA) * side, -Math.cos(ALPHA), 0).normalize();
   const e1 = new THREE.Vector3(0, 0, 1);
   const e2 = new THREE.Vector3().crossVectors(d, e1).normalize();
@@ -76,9 +79,22 @@ function sleeveFrame(side: 1 | -1): SleeveFrame {
 }
 const FR = { L: sleeveFrame(1), R: sleeveFrame(-1) };
 const sleeveR = (s: number) => (s < 0.1 ? 0.082 - (0.004 * (s + 0.03)) / 0.13 : 0.078 - (0.023 * (s - 0.1)) / (SLEEVE_L - 0.1));
-export function sleevePoint(f: SleeveFrame, s: number, phi: number, extra = 0, out = new THREE.Vector3()) {
+function tubePoint(f: SleeveFrame, s: number, phi: number, extra: number, out: THREE.Vector3) {
   const r = sleeveR(s) + extra;
   return out.copy(f.S).addScaledVector(f.d, s).addScaledVector(f.e2, Math.cos(phi) * r).addScaledVector(f.e1, Math.sin(phi) * r * 0.94);
+}
+// Посадка рукава: від початку рукава (S0) до SB труба плавно «прилипає» до тулуба — шов пройми лежить на тілі.
+const S0 = -0.03, SB = 0.15;
+const _bp = new THREE.Vector3(), _bn = new THREE.Vector3();
+export function sleevePoint(f: SleeveFrame, s: number, phi: number, extra = 0, out = new THREE.Vector3()) {
+  tubePoint(f, s, phi, extra, out);
+  if (s >= SB) return out;
+  const t = Math.max(0, (s - S0) / (SB - S0));
+  const w = t * t * (3 - 2 * t);
+  const y = Math.min(out.y, NECK_Y - 0.012);
+  const { th } = bodyCoords(_bp.set(out.x, y, out.z));
+  bodyPoint(th, y, _bp).addScaledVector(bodyNormal(th, y, _bn), extra + 0.0015);
+  return out.lerpVectors(_bp, out, w);
 }
 const sleeveNormal = (f: SleeveFrame, phi: number, out = new THREE.Vector3()) => out.copy(f.e2).multiplyScalar(Math.cos(phi)).addScaledVector(f.e1, Math.sin(phi)).normalize();
 
@@ -130,13 +146,15 @@ function bodyPatch(th0: number, th1: number, y0: (th: number) => number, y1: (th
   });
 }
 function sleevePatch(f: SleeveFrame, s0: number, s1: number, extra: number, flip: boolean) {
-  return gridGeometry(40, 16, (fu, fv, p, n) => {
+  const g = gridGeometry(48, s0 < SB ? 28 : 16, (fu, fv, p, n) => {
     const phi = fu * Math.PI * 2;
     const s = s0 + (s1 - s0) * fv;
     sleevePoint(f, s, phi, extra, p);
     sleeveNormal(f, phi, n);
     return [(flip ? 1 - fu : fu) * 0.45, -s];
   });
+  if (s0 < SB) g.computeVertexNormals();
+  return g;
 }
 
 // Комір: стійка вгору й відворот назовні; спереду розрив і два кути.
@@ -146,16 +164,16 @@ function collarGeometry() {
     const th = gap + (Math.PI * 2 - gap * 2) * fu;
     const base = bodyPoint(th, NECK_Y - 0.006, new THREE.Vector3());
     const out = new THREE.Vector3(base.x, 0, base.z).normalize();
-    const front = Math.pow(Math.max(0, Math.cos(th)), 6);
-    const fold = 0.045 + 0.035 * front;
+    const front = Math.pow(Math.max(0, Math.cos(th)), 8);
+    const fold = 0.03 + 0.03 * front;
     if (fv < 0.35) {
       const k = fv / 0.35;
-      p.copy(base).addScaledVector(out, 0.004 + 0.004 * k).add(new THREE.Vector3(0, 0.028 * k, 0));
+      p.copy(base).addScaledVector(out, 0.003 + 0.002 * k).add(new THREE.Vector3(0, 0.026 * k, 0));
       n.copy(out);
     } else {
       const k = (fv - 0.35) / 0.65;
-      p.copy(base).add(new THREE.Vector3(0, 0.028 - 0.04 * k * (0.8 + front * 0.6), 0)).addScaledVector(out, 0.008 + fold * Math.sin(k * HALF));
-      n.copy(out).add(new THREE.Vector3(0, 0.6, 0)).normalize();
+      p.copy(base).add(new THREE.Vector3(0, 0.026 + 0.004 * Math.sin(k * Math.PI) - 0.036 * k * (0.75 + front * 0.9), 0)).addScaledVector(out, 0.006 + fold * Math.sin(k * HALF));
+      n.copy(out).add(new THREE.Vector3(0, 0.9, 0)).normalize();
     }
     return [th * R_UV * 0.6, fv * 0.08];
   });
@@ -176,7 +194,7 @@ function pocketGeometry(side: 1 | -1) {
   });
 }
 
-type Pick = { kind: "part"; part: PartId } | { kind: "tape" } | { kind: "fringe" } | { kind: "embroidery"; id: string };
+type Pick = { kind: "part"; part: PartId } | { kind: "tape" } | { kind: "fringe"; id: FringeId } | { kind: "hardware"; id: HardwareId } | { kind: "embroidery"; id: string };
 export type PickInfo = { pick: Pick; surface: { surface: "body"; a: number; b: number } | { surface: "sleeveL" | "sleeveR"; a: number; b: number } | null };
 export type View = "front" | "back" | "side";
 
@@ -192,18 +210,22 @@ export class JacketScene {
   private parts = {} as Record<PartId, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>>;
   private lining: THREE.Mesh[] = [];
   private liningMat = new THREE.MeshStandardMaterial({ side: THREE.BackSide, roughness: 0.95 });
-  private buttonMat = new THREE.MeshStandardMaterial({ metalness: 0.85, roughness: 0.32 });
+  private hw = {} as Record<HardwareId, THREE.Group>;
+  private hwAt = {} as Record<HardwareId, { p: THREE.Vector3; n: THREE.Vector3; up: THREE.Vector3 }[]>;
+  private hwMat = {} as Record<HardwareId, { main: THREE.MeshPhysicalMaterial; accent: THREE.MeshPhysicalMaterial }>;
+  private zipper = new THREE.Group();
+  private zipTapeMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
   private stitchMat = new THREE.LineDashedMaterial({ dashSize: 0.006, gapSize: 0.004 });
   private stitches = new THREE.Group();
   private tape = new THREE.Group();
   private tapeMat = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
-  private fringe: THREE.InstancedMesh | null = null;
+  private fringe = new Map<FringeId, THREE.InstancedMesh>();
   private fringeMat = new THREE.MeshStandardMaterial({ roughness: 0.9 });
   private decals = new Map<string, { key: string; meshes: THREE.Mesh[]; tex: THREE.Texture | null }>();
   private denim: THREE.CanvasTexture;
   private fur: THREE.CanvasTexture;
   private texCache = new Map<string, Promise<THREE.Texture>>();
-  private keys = { tape: "", fringe: "" };
+  private keys = { tape: "", hw: "", fringe: {} as Record<string, string> };
   private raf = 0;
   private gen = 0;
   private selected: PartId | null = null;
@@ -300,17 +322,21 @@ export class JacketScene {
     this.lining.push(innerBody);
     this.jacket.add(innerBody);
 
-    // Ґудзики: планка, клапани, манжети.
-    const bg = new THREE.CylinderGeometry(0.0075, 0.0075, 0.005, 20).rotateX(HALF);
-    const put = (p: THREE.Vector3, n: THREE.Vector3) => {
-      const b = new THREE.Mesh(bg, this.buttonMat);
-      b.position.copy(p).addScaledVector(n, 0.004);
-      b.lookAt(b.position.clone().add(n));
-      this.jacket.add(b);
-    };
-    for (const y of [0.11, 0.21, 0.31, 0.41, 0.53]) put(bodyPoint(0, y), bodyNormal(0, y));
-    for (const s of [1, -1]) put(bodyPoint(0.6 * s, 0.345), bodyNormal(0.6 * s, 0.345));
-    for (const f of [FR.L, FR.R]) put(sleevePoint(f, SLEEVE_L - 0.032, -HALF + 0.3, 0.004), sleeveNormal(f, -HALF + 0.3));
+    // Фурнітура: кожна група — окремий предмет зі своїм матеріалом (сітки — за стилем, у buildHardware).
+    const up = new THREE.Vector3(0, 1, 0);
+    const at = (p: THREE.Vector3, n: THREE.Vector3, u = up) => ({ p: p.clone().addScaledVector(n, 0.004), n: n.clone(), up: u.clone() });
+    this.hwAt.placket = [0.11, 0.21, 0.31, 0.41, 0.53].map((y) => at(bodyPoint(0, y), bodyNormal(0, y)));
+    this.hwAt.pocketL = [at(bodyPoint(0.6, 0.345), bodyNormal(0.6, 0.345))];
+    this.hwAt.pocketR = [at(bodyPoint(-0.6, 0.345), bodyNormal(-0.6, 0.345))];
+    this.hwAt.cuffL = [at(sleevePoint(FR.L, SLEEVE_L - 0.032, -HALF + 0.3, 0.004), sleeveNormal(FR.L, -HALF + 0.3), FR.L.d.clone().negate())];
+    this.hwAt.cuffR = [at(sleevePoint(FR.R, SLEEVE_L - 0.032, -HALF + 0.3, 0.004), sleeveNormal(FR.R, -HALF + 0.3), FR.R.d.clone().negate())];
+    for (const id of HARDWARE_IDS) {
+      const g = new THREE.Group();
+      this.hw[id] = g;
+      this.hwMat[id] = { main: new THREE.MeshPhysicalMaterial(), accent: new THREE.MeshPhysicalMaterial() };
+      this.jacket.add(g);
+    }
+    this.jacket.add(this.zipper);
 
     // Строчка: подвійні пунктири вздовж швів.
     const line = (pts: THREE.Vector3[]) => {
@@ -369,6 +395,7 @@ export class JacketScene {
 
     for (const id of PART_IDS) {
       const m = this.parts[id], p = c.parts[id], mat = m.material;
+      m.visible = !p.hidden;
       const color = p.color ?? (PART_META[id].group === "base" ? c.base : c.trim);
       const fur = id === "collar" && c.lining.type === "fur" && c.lining.furCollar;
       let map: THREE.Texture = fur ? this.fur : this.denim;
@@ -404,7 +431,7 @@ export class JacketScene {
     this.liningMat.color.copy(lt === "none" ? liningTint : new THREE.Color(c.lining.color));
     this.liningMat.needsUpdate = true;
 
-    this.buttonMat.color.set(c.buttons);
+    this.applyHardware(c);
     this.stitchMat.color.set(c.stitch.color);
     this.stitches.visible = c.stitch.on;
 
@@ -414,10 +441,11 @@ export class JacketScene {
       await this.buildTape(c);
       if (stale()) return;
     }
-    const fringeKey = JSON.stringify([c.fringe, c.tape.on, c.tape.width]);
-    if (fringeKey !== this.keys.fringe) {
-      this.keys.fringe = fringeKey;
-      this.buildFringe(c);
+    for (const id of FRINGE_IDS) {
+      const key = JSON.stringify([c.fringe.on, c.fringe.parts[id], c.tape.on, c.tape.width]);
+      if (key === this.keys.fringe[id]) continue;
+      this.keys.fringe[id] = key;
+      this.buildFringe(c, id);
     }
     await this.buildEmbroidery(c, stale);
   }
@@ -477,18 +505,20 @@ export class JacketScene {
     }
   }
 
-  private buildFringe(c: DesignConfig) {
-    if (this.fringe) {
-      this.jacket.remove(this.fringe);
-      this.fringe.geometry.dispose();
-      this.fringe = null;
+  private buildFringe(c: DesignConfig, id: FringeId) {
+    const old = this.fringe.get(id);
+    if (old) {
+      this.jacket.remove(old);
+      old.geometry.dispose();
+      old.dispose();
+      this.fringe.delete(id);
     }
-    const f = c.fringe;
-    if (!f.on || !(f.back || f.front || f.sleeves)) return;
+    const f = c.fringe.parts[id];
+    if (!c.fringe.on || !f.on) return;
     const L = f.length / 100, step = 0.1 / f.density;
     const drop = c.tape.on ? c.tape.width / 100 + 0.002 : 0.003;
     const tops: [THREE.Vector3, THREE.Vector3][] = [];
-    let seed = 3;
+    let seed = 3 + FRINGE_IDS.indexOf(id) * 7919;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const onLine = (th0: number, th1: number) => {
       let th = th0;
@@ -504,10 +534,12 @@ export class JacketScene {
         th += step / a;
       }
     };
-    if (f.back) onLine(HALF + 0.22, Math.PI * 1.5 - 0.22);
-    if (f.front) { onLine(0.1, HALF - 0.2); onLine(-HALF + 0.2, -0.1); }
-    if (f.sleeves) for (const fr of [FR.L, FR.R]) {
-      for (let s = 0.04; s < SLEEVE_L - 0.09; s += step) {
+    if (id === "back") onLine(HALF + 0.22, Math.PI * 1.5 - 0.22);
+    else if (id === "frontL") onLine(0.1, HALF - 0.2);
+    else if (id === "frontR") onLine(-HALF + 0.2, -0.1);
+    else {
+      const fr = id === "sleeveL" ? FR.L : FR.R;
+      for (let s = SB + 0.01; s < SLEEVE_L - 0.09; s += step) {
         const top = sleevePoint(fr, s, -HALF, 0.003);
         tops.push([top, top.clone().add(new THREE.Vector3(0, -L * 0.75 * (0.92 + rnd() * 0.16), -0.01))]);
       }
@@ -525,9 +557,130 @@ export class JacketScene {
       im.setColorAt(i, Math.floor(i / 3) % 2 ? c2 : c1);
     });
     this.fringeMat.color.set("#ffffff");
-    im.userData.pick = { kind: "fringe" } satisfies Pick;
-    this.fringe = im;
+    im.userData.pick = { kind: "fringe", id } satisfies Pick;
+    this.fringe.set(id, im);
     this.jacket.add(im);
+  }
+
+  // Сітки ґудзика за стилем; лицьова сторона дивиться в +Z.
+  private buttonMeshes(style: ButtonStyle, mats: { main: THREE.Material; accent: THREE.Material }) {
+    const lathe = (pts: [number, number][]) => new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), 28).rotateX(HALF);
+    const out: THREE.Mesh[] = [];
+    const add = (g: THREE.BufferGeometry, m: THREE.Material) => out.push(new THREE.Mesh(g, m));
+    const holes = (r: number, z: number) => {
+      const hg = new THREE.CylinderGeometry(0.0011, 0.0011, 0.0012, 10).rotateX(HALF);
+      for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) add(hg.clone().translate(x * r, y * r, z), mats.accent);
+    };
+    if (style === "metal") {
+      add(lathe([[0, 0], [0.0088, 0], [0.0088, 0.0026], [0.0078, 0.0042], [0.006, 0.0046], [0.0045, 0.0041], [0.003, 0.0046], [0, 0.0048]]), mats.main);
+      add(new THREE.TorusGeometry(0.0072, 0.0007, 8, 32).translate(0, 0, 0.0043), mats.main);
+    } else if (style === "snap") {
+      add(lathe([[0, 0], [0.0072, 0], [0.0072, 0.0012], [0.0062, 0.0026], [0.004, 0.0037], [0, 0.004]]), mats.main);
+      add(new THREE.TorusGeometry(0.0068, 0.0008, 8, 32).translate(0, 0, 0.0012), mats.main);
+    } else if (style === "pearl") {
+      add(lathe([[0, 0], [0.0062, 0], [0.0058, 0.0022], [0.0042, 0.0036], [0, 0.0041]]), mats.main);
+      add(new THREE.TorusGeometry(0.0066, 0.0009, 8, 32).translate(0, 0, 0.0012), mats.accent);
+    } else if (style === "wood" || style === "horn") {
+      add(lathe([[0, 0], [0.0088, 0], [0.009, 0.0022], [0.0078, 0.003], [0.006, 0.0024], [0, 0.0022]]), mats.main);
+      holes(0.0019, 0.0024);
+    } else {
+      // конхо: зубчастий диск із куполом
+      const sh = new THREE.Shape(), R = 0.0125, N = 12;
+      for (let i = 0; i <= N * 8; i++) {
+        const a = (i / (N * 8)) * Math.PI * 2, r = R * (0.9 + 0.1 * Math.abs(Math.cos((a * N) / 2)));
+        if (i === 0) sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); else sh.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      add(new THREE.ExtrudeGeometry(sh, { depth: 0.0012, bevelEnabled: true, bevelThickness: 0.0005, bevelSize: 0.0005, bevelSegments: 2, curveSegments: 4 }), mats.main);
+      add(lathe([[0, 0.0012], [0.0055, 0.0012], [0.0045, 0.0032], [0, 0.0042]]), mats.main);
+      add(new THREE.TorusGeometry(0.0085, 0.0005, 6, 48).translate(0, 0, 0.0017), mats.accent);
+    }
+    return out;
+  }
+
+  private applyHardware(c: DesignConfig) {
+    const h = c.hardware;
+    const key = JSON.stringify([h.style, h.closure]);
+    if (key !== this.keys.hw) {
+      this.keys.hw = key;
+      for (const id of HARDWARE_IDS) {
+        const g = this.hw[id];
+        g.traverse((o) => (o as THREE.Mesh).geometry?.dispose());
+        g.clear();
+        if (id === "placket" && h.closure === "zipper") continue;
+        for (const a of this.hwAt[id]) {
+          const b = new THREE.Group();
+          for (const m of this.buttonMeshes(h.style, this.hwMat[id])) b.add(m);
+          b.position.copy(a.p);
+          b.up.copy(a.up);
+          b.lookAt(a.p.clone().add(a.n));
+          b.traverse((o) => { o.userData.pick = { kind: "hardware", id } satisfies Pick; });
+          g.add(b);
+        }
+      }
+      this.buildZipper(h.closure === "zipper");
+    }
+    for (const id of HARDWARE_IDS) {
+      const it = h.items[id], { main, accent } = this.hwMat[id];
+      const metal = h.style === "metal" || h.style === "snap" || h.style === "concho";
+      main.color.set(it.color);
+      main.metalness = metal ? 0.9 : 0;
+      main.roughness = metal ? 0.3 : h.style === "pearl" ? 0.22 : h.style === "horn" ? 0.3 : 0.7;
+      main.clearcoat = h.style === "pearl" || h.style === "horn" ? 1 : 0;
+      main.iridescence = h.style === "pearl" ? 1 : 0;
+      main.iridescenceIOR = 1.6;
+      if (h.style === "pearl" || h.style === "concho") {
+        accent.color.set(h.style === "pearl" ? "#cfcac2" : it.color).multiplyScalar(h.style === "concho" ? 0.6 : 1);
+        accent.metalness = 0.9; accent.roughness = 0.3;
+      } else {
+        accent.color.set(it.color).multiplyScalar(0.3);
+        accent.metalness = 0; accent.roughness = 0.9;
+      }
+      // ґудзик зникає разом із деталлю, на якій сидить
+      const host = id === "placket" ? null : c.parts[id];
+      this.hw[id].visible = it.on && !host?.hidden;
+    }
+    this.zipper.visible = h.closure === "zipper" && h.items.placket.on;
+    this.zipTapeMat.color.set(h.zipperColor);
+  }
+
+  // Блискавка по центру переду: тасьма, зубці й бігунок із язичком.
+  private buildZipper(on: boolean) {
+    this.zipper.children.forEach((o) => (o as THREE.Mesh).geometry.dispose());
+    this.zipper.clear();
+    if (!on) return;
+    const mat = this.hwMat.placket.main;
+    const y0 = 0.065, y1 = NECK_Y - 0.03;
+    const tape = gridGeometry(2, 60, (fu, fv, p, n) => {
+      const y = y0 + (y1 - y0) * fv, th = (fu - 0.5) * 0.11;
+      bodyPoint(th, y, p);
+      bodyNormal(th, y, n);
+      p.addScaledVector(n, 0.0034);
+      return [fu, fv];
+    });
+    const tm = new THREE.Mesh(tape, this.zipTapeMat);
+    const step = 0.0032, count = Math.floor((y1 - y0) / step);
+    const teeth = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0042, 0.0019, 0.0016), mat, count);
+    const m = new THREE.Matrix4(), dummy = new THREE.Object3D();
+    for (let i = 0; i < count; i++) {
+      const y = y0 + i * step, n = bodyNormal(0, y);
+      dummy.position.copy(bodyPoint(0, y)).addScaledVector(n, 0.0042).add(new THREE.Vector3(i % 2 ? 0.0011 : -0.0011, 0, 0));
+      dummy.up.set(0, 1, 0);
+      dummy.lookAt(dummy.position.clone().add(n));
+      dummy.updateMatrix();
+      m.copy(dummy.matrix);
+      teeth.setMatrixAt(i, m);
+    }
+    const n1 = bodyNormal(0, y1), p1 = bodyPoint(0, y1 - 0.008).addScaledVector(n1, 0.0055);
+    const slider = new THREE.Mesh(new THREE.BoxGeometry(0.009, 0.014, 0.003), mat);
+    slider.position.copy(p1);
+    slider.lookAt(p1.clone().add(n1));
+    const pull = new THREE.Mesh(new THREE.BoxGeometry(0.0065, 0.022, 0.0012), mat);
+    pull.position.copy(bodyPoint(0, y1 - 0.026).addScaledVector(n1, 0.0075));
+    pull.lookAt(pull.position.clone().add(n1));
+    for (const o of [tm, teeth, slider, pull]) {
+      o.userData.pick = { kind: "hardware", id: "placket" } satisfies Pick;
+      this.zipper.add(o);
+    }
   }
 
   private placement(l: EmbroideryLayer) {
@@ -544,7 +697,7 @@ export class JacketScene {
     const seen = new Set<string>();
     for (const l of c.embroidery) {
       seen.add(l.id);
-      const key = JSON.stringify(l);
+      const key = JSON.stringify([l, HIDEABLE.map((id) => c.parts[id].hidden)]);
       const old = this.decals.get(l.id);
       if (old?.key === key) continue;
       const cv = await embroideryCanvas(l);
@@ -568,6 +721,7 @@ export class JacketScene {
       const wq = new THREE.Quaternion().setFromRotationMatrix(this.jacket.matrixWorld).multiply(dummy.quaternion);
       const euler = new THREE.Euler().setFromQuaternion(wq);
       for (const id of targets) {
+        if (c.parts[id].hidden) continue;
         const target = this.parts[id];
         const g = new DecalGeometry(target, wp, euler, size);
         if (!g.getAttribute("position")?.count) { g.dispose(); continue; }
@@ -629,8 +783,12 @@ export class JacketScene {
     const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     const ray = new THREE.Raycaster();
     ray.setFromCamera(ndc, this.camera);
-    const objs = [...Object.values(this.parts), ...this.tape.children, ...[...this.decals.values()].flatMap((d) => d.meshes), ...(this.fringe ? [this.fringe] : [])];
-    const hit = ray.intersectObjects(objs, false)[0];
+    const shown = (o: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (!x.visible) return false; return true; };
+    const objs = [
+      ...Object.values(this.parts), ...this.tape.children, ...[...this.decals.values()].flatMap((d) => d.meshes), ...this.fringe.values(),
+      ...HARDWARE_IDS.flatMap((id) => this.hw[id].children), ...this.zipper.children,
+    ].filter(shown);
+    const hit = ray.intersectObjects(objs, true)[0];
     if (!hit || !this.onPick) return;
     const pick = hit.object.userData.pick as Pick;
     const local = this.jacket.worldToLocal(hit.point.clone());
@@ -643,7 +801,7 @@ export class JacketScene {
       const s = q.dot(f.d);
       const rad = q.addScaledVector(f.d, -s);
       surface = { surface: sleeveSide === "L" ? "sleeveL" : "sleeveR", a: Math.max(0, Math.min(0.6, s)), b: Math.atan2(rad.dot(f.e1), rad.dot(f.e2)) };
-    } else if (pick.kind !== "fringe") {
+    } else if (pick.kind !== "fringe" && pick.kind !== "hardware") {
       const bc = bodyCoords(local);
       surface = { surface: "body", a: bc.th, b: Math.max(0.02, Math.min(0.62, bc.y)) };
     }
