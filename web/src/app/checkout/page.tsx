@@ -4,7 +4,7 @@ import Link from "next/link";
 import { COMPANY } from "@/lib/company";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { FREE_SHIPPING_FROM, formatPrice, getProduct } from "@/lib/catalog";
+import { COD_FEE, COD_PREPAY, FREE_SHIPPING_FROM, SHIP_ESTIMATE, formatPrice, getProduct } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { getAttribution } from "@/lib/attribution";
 import { trackPixel } from "@/components/Consent";
@@ -116,7 +116,7 @@ export default function CheckoutPage() {
               {([["np-branch", "Нова пошта: відділення або поштомат", "1–3 дні"], ["np-courier", "Нова пошта: курʼєр", "1–3 дні"], ["up-branch", "Укрпошта: відділення", "3–5 днів"]] as const).map(([k, t, d]) => (
                 <label key={k} className={`flex cursor-pointer gap-3 rounded-s border p-4 ${delivery === k ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
                   <input type="radio" name="delivery" checked={delivery === k} onChange={() => setDelivery(k)} className="mt-1 accent-[var(--ws-primary)]" />
-                  <span><span className="body-s block font-semibold">{t}</span><span className="caption text-fg-subtle">{d} · {subtotal >= FREE_SHIPPING_FROM ? "безкоштовно" : "за тарифом перевізника"}</span></span>
+                  <span><span className="body-s block font-semibold">{t}</span><span className="caption text-fg-subtle">{d} · {subtotal >= FREE_SHIPPING_FROM ? "безкоштовно" : `за тарифом перевізника (${SHIP_ESTIMATE[k]})`}</span></span>
                 </label>
               ))}
             </div>
@@ -125,7 +125,7 @@ export default function CheckoutPage() {
 
           <fieldset className="space-y-3">
             <legend className="h5 mb-4">3. Оплата</legend>
-            {([["card", "Карткою онлайн", "Apple Pay, Google Pay, Visa, Mastercard — після підтвердження менеджером"], ["cod", "При отриманні", delivery === "up-branch" ? "Післяплата Укрпошти, комісія перевізника" : "Накладений платіж Нової пошти, комісія перевізника"]] as const).map(([k, t, d]) => (
+            {([["card", "Карткою онлайн", "Apple Pay, Google Pay, Visa, Mastercard — після підтвердження менеджером"], ["cod", "При отриманні", `Передоплата ${formatPrice(COD_PREPAY)} на картку, решта — ${delivery === "up-branch" ? `післяплатою Укрпошти (комісія ${COD_FEE.up})` : `накладеним платежем Нової пошти (комісія ${COD_FEE.np})`}. Передоплата покриває доставку туди й назад, якщо посилку не заберете`]] as const).map(([k, t, d]) => (
               <label key={k} className={`flex cursor-pointer gap-3 rounded-s border p-4 ${payment === k ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
                 <input type="radio" name="payment" checked={payment === k} onChange={() => setPayment(k)} className="mt-1 accent-[var(--ws-primary)]" />
                 <span><span className="body-s block font-semibold">{t}</span><span className="caption text-fg-subtle">{d}</span></span>
@@ -179,7 +179,9 @@ export default function CheckoutPage() {
           <div className="space-y-2 border-t border-line pt-4 body-s">
             <div className="flex justify-between"><span>Товари</span><span>{formatPrice(subtotal)}</span></div>
             {discount > 0 && <div className="flex justify-between text-success"><span>Знижка</span><span>−{formatPrice(discount)}</span></div>}
-            <div className="flex justify-between"><span>Доставка</span><span className="text-fg-muted">{subtotal >= FREE_SHIPPING_FROM ? "безкоштовно" : "за тарифом"}</span></div>
+            <div className="flex justify-between"><span>Доставка</span><span className="text-fg-muted">{subtotal >= FREE_SHIPPING_FROM ? "безкоштовно" : `за тарифом (${SHIP_ESTIMATE[delivery]})`}</span></div>
+            {payment === "cod" && <div className="flex justify-between"><span>Передоплата зараз</span><span>{formatPrice(COD_PREPAY)}</span></div>}
+            {payment === "cod" && <div className="flex justify-between"><span>При отриманні</span><span>{formatPrice(Math.max(0, total - COD_PREPAY))} + комісія</span></div>}
           </div>
           <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-semibold">До сплати</span><span className="h4">{formatPrice(total)}</span></div>
           <label className="flex gap-3 caption text-fg-muted">

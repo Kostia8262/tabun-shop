@@ -51,7 +51,8 @@ export function Header() {
           <div className="flex items-center gap-6">
             <LangSwitch />
             <span>10:00 – 19:00</span>
-            <a href={COMPANY.phoneHref} className="font-semibold text-fg">{COMPANY.phone.replace("+38 ", "")}</a>
+            <a href={COMPANY.phoneHref} className="font-semibold tabular-nums text-fg">{COMPANY.phone}</a>
+            <a href={COMPANY.phone2Href} className="font-semibold tabular-nums text-fg">{COMPANY.phone2}</a>
           </div>
         </div>
       </div>
@@ -221,7 +222,10 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
             <LangSwitch />
-            <a href={COMPANY.phoneHref} className="body-s font-semibold">{COMPANY.phone.replace("+38 ", "")}</a>
+            <span className="flex flex-col items-end gap-1">
+              <a href={COMPANY.phoneHref} className="body-s font-semibold tabular-nums">{COMPANY.phone}</a>
+              <a href={COMPANY.phone2Href} className="body-s font-semibold tabular-nums">{COMPANY.phone2}</a>
+            </span>
           </div>
         </nav>
       </div>

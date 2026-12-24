@@ -105,6 +105,7 @@ export async function saveOrder(_: ActionState, fd: FormData): Promise<ActionSta
       external_id: s(fd, "external_id", 60) || null,
       shipping_cost: n(fd, "shipping_cost") ?? 0,
       fees: n(fd, "fees") ?? 0,
+      prepaid: n(fd, "prepaid") ?? 0,
       manager_note: s(fd, "manager_note", 2000) || null,
       paid: fd.get("paid") === "on",
     }, by);

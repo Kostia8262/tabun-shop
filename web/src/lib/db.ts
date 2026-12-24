@@ -112,6 +112,7 @@ const ADD_COLUMNS: [string, string, string][] = [
   ["orders", "np_status", "TEXT"],       // останній статус посилки текстом
   ["orders", "np_status_code", "TEXT"],
   ["orders", "np_checked_at", "TEXT"],
+  ["orders", "prepaid", "INTEGER NOT NULL DEFAULT 0"], // отримана передоплата, ₴ (для накладеного платежу — 300)
 ];
 function migrate(d: DatabaseSync) {
   for (const [table, col, type] of ADD_COLUMNS) {

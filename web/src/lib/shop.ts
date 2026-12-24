@@ -167,7 +167,7 @@ export function createOrder(input: OrderInput) {
 export type OrderRow = {
   id: number; number: string; channel: string; external_id: string | null; status: string; payment: string; paid: number;
   customer_name: string; customer_phone: string; customer_email: string | null; carrier: string; delivery_type: string; city: string; branch: string; ttn: string | null;
-  np_city_ref: string | null; np_wh_ref: string | null; np_doc_ref: string | null; np_status: string | null; np_status_code: string | null; np_checked_at: string | null;
+  np_city_ref: string | null; np_wh_ref: string | null; np_doc_ref: string | null; np_status: string | null; np_status_code: string | null; np_checked_at: string | null; prepaid: number;
   subtotal: number; discount: number; promo: string | null; total: number; currency: string; shipping_cost: number; fees: number; cogs: number;
   comment: string | null; manager_note: string | null; attribution: string; created_at: string; updated_at: string;
 };
@@ -220,7 +220,7 @@ export function setOrderStatus(number: string, to: string, by: string) {
   });
 }
 
-export function updateOrderFields(number: string, f: Partial<Pick<OrderRow, "ttn" | "carrier" | "delivery_type" | "city" | "branch" | "np_city_ref" | "np_wh_ref" | "np_doc_ref" | "np_status" | "np_status_code" | "np_checked_at" | "shipping_cost" | "fees" | "manager_note" | "customer_name" | "customer_phone" | "customer_email" | "external_id">> & { paid?: boolean }, by: string) {
+export function updateOrderFields(number: string, f: Partial<Pick<OrderRow, "ttn" | "carrier" | "delivery_type" | "city" | "branch" | "np_city_ref" | "np_wh_ref" | "np_doc_ref" | "np_status" | "np_status_code" | "np_checked_at" | "shipping_cost" | "fees" | "prepaid" | "manager_note" | "customer_name" | "customer_phone" | "customer_email" | "external_id">> & { paid?: boolean }, by: string) {
   return tx((d) => {
     const o = d.prepare("SELECT * FROM orders WHERE number = ?").get(number) as OrderRow | undefined;
     if (!o) throw new ShopError("Замовлення не знайдено", 404);
@@ -233,6 +233,7 @@ export function updateOrderFields(number: string, f: Partial<Pick<OrderRow, "ttn
       args.push(val);
       if (k === "ttn") notes.push(`ТТН: ${val || "—"}`);
       else if (k === "paid") notes.push(val ? "Оплачено" : "Оплату знято");
+      else if (k === "prepaid") notes.push(`Передоплата: ${val} ₴`);
       else if (k !== "manager_note" && !k.startsWith("np_")) notes.push(`${k}: ${val ?? "—"}`);
     }
     if (!sets.length) return;

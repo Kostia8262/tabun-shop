@@ -1,4 +1,5 @@
 import "server-only";
+import { COD_PREPAY } from "./catalog";
 import { getDb, getSetting, setSetting, now } from "./db";
 import { getOrder, setOrderStatus, updateOrderFields, ShopError } from "./shop";
 import { broadcast } from "./notify";
@@ -171,7 +172,11 @@ export async function createTtn(number: string, by: string) {
     CityRecipient: o.np_city_ref, Recipient: recRef, RecipientAddress: o.np_wh_ref, ContactRecipient: contactRef, RecipientsPhone: phone,
   };
   // Накладений платіж: гроші за товар повертаються зворотною доставкою, комісію платить одержувач.
-  if (o.payment === "cod" && !o.paid) props.BackwardDeliveryData = [{ PayerType: "Recipient", CargoType: "Money", RedeliveryString: String(Math.round(o.total)) }];
+  // Без передоплати (COD_PREPAY) ТТН з накладеним платежем не створюємо: вона покриває доставку, якщо посилку не заберуть.
+  if (o.payment === "cod" && !o.paid) {
+    if ((o.prepaid || 0) < COD_PREPAY) throw new NpError(`Спершу отримайте передоплату ${COD_PREPAY} ₴ і впишіть її в замовлення`);
+    props.BackwardDeliveryData = [{ PayerType: "Recipient", CargoType: "Money", RedeliveryString: String(Math.round(o.total - o.prepaid)) }];
+  }
 
   const doc = await npCall<{ Ref: string; IntDocNumber: string; CostOnSite?: number }>("InternetDocument", "save", props);
   if (!doc[0]?.IntDocNumber) throw new NpError("Нова пошта не повернула номер ТТН");

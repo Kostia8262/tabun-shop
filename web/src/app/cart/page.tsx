@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { formatPrice } from "@/lib/catalog";
+import { FREE_SHIPPING_FROM, SHIP_ESTIMATE, formatPrice } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { CartLineRow, FreeShippingBar } from "@/components/MiniCart";
 import { Icon } from "@/components/Icon";
@@ -31,7 +31,7 @@ export default function CartPage() {
           <aside className="h-fit space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-[140px]">
             <FreeShippingBar subtotal={subtotal} />
             <div className="flex justify-between body-s"><span>Товари ({count})</span><span>{formatPrice(subtotal)}</span></div>
-            <div className="flex justify-between body-s"><span>Доставка</span><span className="text-fg-muted">{subtotal >= 3000 ? "безкоштовно" : "за тарифом Нової пошти"}</span></div>
+            <div className="flex justify-between body-s"><span>Доставка</span><span className="text-fg-muted">{subtotal >= FREE_SHIPPING_FROM ? "безкоштовно" : `за тарифом (${SHIP_ESTIMATE["np-branch"]})`}</span></div>
             <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-semibold">Разом</span><span className="h4">{formatPrice(subtotal)}</span></div>
             <Link href="/checkout" className="btn btn-primary btn-l w-full">Оформити замовлення</Link>
             <Link href="/catalog" className="body-s block text-center text-fg-muted underline underline-offset-4">Продовжити покупки</Link>

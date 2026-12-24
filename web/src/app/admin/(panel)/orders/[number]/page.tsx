@@ -24,7 +24,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
     o.customer_name,
     o.customer_phone,
     `${carrierLabel(o.carrier)}: ${o.city}, ${o.branch}`,
-    o.payment === "cod" && !o.paid ? `Накладений платіж: ${o.total} грн` : "Оплачено, без накладеного платежу",
+    o.payment === "cod" && !o.paid ? `Накладений платіж: ${o.total - (o.prepaid || 0)} грн${o.prepaid ? ` (передоплата ${o.prepaid} грн)` : ""}` : "Оплачено, без накладеного платежу",
     `Опис: ${items.map((i) => `куртка джинсова ${i.size}`).join(", ")}; оголошена вартість ${o.total} грн`,
   ].filter(Boolean).join("\n");
   const track = trackingUrl(o.carrier, o.ttn || "");

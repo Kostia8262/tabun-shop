@@ -118,7 +118,13 @@ export function formatPrice(n: number) {
   return n.toLocaleString("uk-UA").replace(/\u00a0/g, " ") + " ₴";
 }
 
-export const FREE_SHIPPING_FROM = 3000;
+export const FREE_SHIPPING_FROM = 8000;
+// Оплата при отриманні — лише з передоплатою: покриває доставку туди й назад, якщо посилку не заберуть (рішення власника 24.12.2026).
+export const COD_PREPAY = 300;
+// Орієнтовна вартість доставки куртки (1–1,5 кг). Нова пошта — розрахунок їхнього API 24.12.2026
+// для оголошеної вартості 2 500–8 000 ₴; Укрпошта — «від 50 ₴» з їхнього сайту + плата за оголошену цінність.
+export const SHIP_ESTIMATE = { "np-branch": "≈ 85–130 ₴", "np-courier": "≈ 145–190 ₴", "up-branch": "від 50 ₴" } as const;
+export const COD_FEE = { np: "20 ₴ + 2 % суми", up: "15 ₴ + 2 % суми" } as const;
 
 export type SortKey = "new" | "price-asc" | "price-desc";
 export const SORTS: Record<SortKey, string> = {

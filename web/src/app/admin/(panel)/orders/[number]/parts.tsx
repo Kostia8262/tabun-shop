@@ -1,4 +1,5 @@
 "use client";
+import { COD_PREPAY } from "@/lib/catalog";
 
 import { useState } from "react";
 import { changeStatus, npTtnAction, saveOrder } from "@/app/admin/actions";
@@ -66,6 +67,7 @@ export function OrderEditForm({ o }: { o: OrderRow }) {
         <Field label="№ у каналі (Etsy тощо)"><input name="external_id" defaultValue={o.external_id ?? ""} className="input" /></Field>
         <Field label="Доставка нам коштувала, ₴" hint="Для маржі: фактичний тариф перевізника"><input name="shipping_cost" defaultValue={o.shipping_cost || ""} inputMode="numeric" className="input" /></Field>
         <Field label="Комісії, ₴" hint="Еквайринг, накладений платіж, Etsy"><input name="fees" defaultValue={o.fees || ""} inputMode="numeric" className="input" /></Field>
+        <Field label="Передоплату отримано, ₴" hint={o.payment === "cod" ? `Для накладеного платежу — ${COD_PREPAY} ₴; ТТН зменшить суму на неї` : "Частина суми, сплачена наперед"}><input name="prepaid" defaultValue={o.prepaid || ""} inputMode="numeric" className="input" /></Field>
       </div>
       <Field label="Нотатка менеджера"><textarea name="manager_note" defaultValue={o.manager_note ?? ""} rows={3} className="input !h-auto py-2" /></Field>
       <label className="body-s flex min-h-11 items-center gap-3">

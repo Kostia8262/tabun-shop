@@ -54,7 +54,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <div className="mt-4"><SizeTable /></div>
               </Acc>
               <Acc title="Догляд">Прати навиворіт при 30 °C, без віджиму. Не відбілювати. Прасувати з виворіту, вишивку — через тканину.</Acc>
-              <Acc title="Доставка та оплата">Нова пошта по Україні, відправка за 1–2 дні. Безкоштовно від 3 000 ₴. Оплата карткою онлайн або при отриманні. <Link href="/delivery" className="underline">Детальніше</Link></Acc>
+              <Acc title="Доставка та оплата">Нова пошта по Україні, відправка за 1–2 дні. Безкоштовно від 8 000 ₴. Оплата карткою онлайн або при отриманні з передоплатою 300 ₴. <Link href="/delivery" className="underline">Детальніше</Link></Acc>
             </div>
           </div>
         </div>

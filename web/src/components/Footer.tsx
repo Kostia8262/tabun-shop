@@ -65,7 +65,15 @@ export function Footer() {
         </div>
       </div>
       <div className="container-ws flex flex-col gap-2 border-t border-line py-6 caption text-fg-subtle sm:flex-row sm:justify-between">
-        <span>© 2026 TABUN · тестовий стенд</span>
+        <span className="flex flex-col gap-1">
+          <span>© 2026 {COMPANY.brand}. Всі права захищені.</span>
+          <span>
+            {COMPANY.seller}, ІПН {COMPANY.taxId}, м. Дніпро, пр. О. Поля 28а,{" "}
+            <a href={COMPANY.phoneHref} className="tabular-nums">{COMPANY.phone}</a>,{" "}
+            <a href={COMPANY.phone2Href} className="tabular-nums">{COMPANY.phone2}</a>,{" "}
+            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          </span>
+        </span>
         <span className="flex gap-4">
           <Link href="/legal/offer">Публічна оферта</Link>
           <Link href="/legal/privacy">Конфіденційність</Link>
