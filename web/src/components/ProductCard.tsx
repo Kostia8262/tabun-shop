@@ -54,7 +54,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="relative aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
         <ProductImage product={product} className="transition duration-500 group-hover:scale-[1.03]" sizes="(min-width:1024px) 25vw, 50vw" />
         <div className="absolute left-2 right-12 top-2 flex sm:left-3 sm:top-3">
-          {soldOut ? <Badge tone="muted">Немає в наявності</Badge> : discount ? <Badge tone="sale">−{discount}%</Badge> : <Badge>Ручна вишивка</Badge>}
+          {soldOut ? <Badge tone="muted">Немає в наявності</Badge> : discount ? <Badge tone="sale">−{discount}%</Badge> : <Badge>Вишивка гладдю</Badge>}
         </div>
       </div>
       <div className="mt-3 space-y-1">

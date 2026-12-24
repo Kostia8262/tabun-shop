@@ -8,8 +8,8 @@ const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", 
 const playfair = Playfair_Display({ subsets: ["latin", "cyrillic"], weight: ["500"], style: ["normal", "italic"], variable: "--font-playfair", display: "swap" });
 
 export const metadata: Metadata = {
-  title: { default: "TABUN — джинсові куртки з ручною вишивкою", template: "%s · TABUN" },
-  description: "Джинсові куртки з ручною вишивкою: коні, вовки, птахи й гори. Готові моделі S–XXL і вишивка на замовлення.",
+  title: { default: "TABUN — джинсові куртки з вишивкою", template: "%s · TABUN" },
+  description: "Джинсові куртки з вишивкою: коні, вовки, птахи й гори. Готові моделі S–XXL і вишивка на замовлення.",
   robots: { index: false, follow: false }, // тестовий стенд
 };
 

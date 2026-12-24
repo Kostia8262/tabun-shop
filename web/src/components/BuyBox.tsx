@@ -48,7 +48,7 @@ export function BuyBox({ slug }: { slug: string }) {
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        <Badge>Ручна вишивка</Badge>
+        <Badge>Вишивка гладдю</Badge>
         <Badge tone="muted">{soldOut ? "Немає в наявності" : "В наявності"}</Badge>
       </div>
       <h1 className="h3 mt-4">{p.name}</h1>
@@ -104,7 +104,7 @@ export function BuyBox({ slug }: { slug: string }) {
       <ul className="mt-6 space-y-2 body-s text-fg-muted">
         {!soldOut && <li className="flex items-center gap-2"><Icon name="truck" size={18} /> Відправка завтра · Нова пошта по Україні</li>}
         <li className="flex items-center gap-2"><Icon name="return" size={18} /> Обмін і повернення 14 днів</li>
-        <li className="flex items-center gap-2"><Icon name="needle" size={18} /> Вишито вручну, 12–20 годин роботи майстрині</li>
+        <li className="flex items-center gap-2"><Icon name="needle" size={18} /> Машинна вишивка гладдю, кожну куртку перевіряємо вручну</li>
       </ul>
 
       {guide && (

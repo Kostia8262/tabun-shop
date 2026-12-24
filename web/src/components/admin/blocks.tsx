@@ -1,8 +1,10 @@
-import { statusLabel, statusTone } from "@/lib/shop-meta";
+import { STATUS_COLOR, statusLabel, statusTone } from "@/lib/shop-meta";
 import { toneClass } from "./format";
 
 export function StatusBadge({ status }: { status: string }) {
-  return <span className={`caption inline-block whitespace-nowrap rounded-xs px-1.5 py-0.5 ${toneClass(statusTone(status))}`}>{statusLabel(status)}</span>;
+  const c = STATUS_COLOR[status];
+  if (!c) return <span className={`caption inline-block whitespace-nowrap rounded-xs px-1.5 py-0.5 ${toneClass(statusTone(status))}`}>{statusLabel(status)}</span>;
+  return <span className="caption inline-block whitespace-nowrap rounded-xs px-1.5 py-0.5 font-medium" style={{ background: `${c}1f`, color: c }}>{statusLabel(status)}</span>;
 }
 
 export function PageTitle({ title, children }: { title: string; children?: React.ReactNode }) {

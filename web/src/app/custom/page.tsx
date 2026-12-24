@@ -10,7 +10,7 @@ import { Icon } from "@/components/Icon";
 const STEPS = [
   ["Ідея", "Надішліть фото або опис: ваш кінь, собака, гори з дитинства."],
   ["Ескіз за 2 дні", "Малюємо ескіз на вашій куртці й погоджуємо кольори ниток."],
-  ["Вишивка 2–3 тижні", "Майстриня вишиває вручну. Показуємо фото процесу."],
+  ["Вишивка 2–3 тижні", "Готуємо програму під ваш ескіз і вишиваємо на машині. Показуємо фото процесу."],
   ["Доставка", "Відправляємо Новою поштою, оплата — після погодження ескізу."],
 ];
 
@@ -82,7 +82,7 @@ export default function CustomPage() {
             <div className="py-10 text-center">
               <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-success/10 text-success"><Icon name="check" size={28} /></span>
               <p className="h4 mt-4">Заявку прийнято</p>
-              <p className="body-s mt-2 text-fg-muted">Номер {done}. Майстриня напише вам протягом дня, щоб уточнити деталі й надіслати ескіз.</p>
+              <p className="body-s mt-2 text-fg-muted">Номер {done}. Ми напишемо вам протягом дня, щоб уточнити деталі й надіслати ескіз.</p>
               <Link href="/catalog" className="btn btn-secondary mt-6">До каталогу</Link>
             </div>
           ) : (

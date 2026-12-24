@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, useTransition } from "react";
 import { changeStatus } from "@/app/admin/actions";
-import { NEXT_STATUS, channelLabel, statusLabel, stockState } from "@/lib/shop-meta";
+import { NEXT_STATUS, STATUS_COLOR, channelLabel, statusLabel, stockState } from "@/lib/shop-meta";
 import { dt, money } from "@/components/admin/format";
 import { Icon } from "@/components/Icon";
 
@@ -14,6 +14,8 @@ export type BoardOrder = {
 
 // Робочі етапи. Скасовані й повернення на дошку не потрапляють — вони в списку.
 const COLUMNS = ["new", "confirmed", "packed", "shipped", "delivered"] as const;
+// Колір етапу (STATUS_COLOR): напівпрозорий фон колонки, крапка в заголовку й смужка зліва на картці.
+const TINT = STATUS_COLOR;
 const DONE_LIMIT = 20; // «Отримане» росте безкінечно — показуємо останні
 
 export function Board({ orders: initial }: { orders: BoardOrder[] }) {
@@ -62,14 +64,15 @@ export function Board({ orders: initial }: { orders: BoardOrder[] }) {
               onDragOver={(e) => { if (drag) { e.preventDefault(); setOver(col); } }}
               onDragLeave={() => setOver((c) => (c === col ? null : c))}
               onDrop={(e) => { e.preventDefault(); if (drag) move(drag, col); setDrag(null); setOver(null); }}
-              className={`flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col rounded-m border bg-surface-alt/60 sm:w-[300px] xl:w-auto xl:max-w-none ${over === col ? "border-primary bg-primary-soft/60" : "border-line"}`}
+              style={{ backgroundColor: `${TINT[col]}${over === col ? "29" : "12"}`, borderColor: over === col ? TINT[col] : `${TINT[col]}33` }}
+              className="flex w-[82vw] max-w-[320px] shrink-0 snap-start flex-col rounded-m border transition-colors sm:w-[300px] xl:w-auto xl:max-w-none"
             >
-              <header className="flex items-baseline justify-between gap-2 px-3 pb-2 pt-3">
-                <h2 className="body-s font-semibold">{statusLabel(col)} <span className="caption ml-1 rounded-full bg-surface px-1.5 py-0.5 text-fg-subtle">{total}</span></h2>
-                {sum > 0 && <span className="caption tabular-nums text-fg-subtle">{money(sum)}</span>}
+              <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 px-3 pb-2 pt-3">
+                <h2 className="body-s flex items-center gap-2 font-semibold"><span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: TINT[col] }} />{statusLabel(col)} <span className="caption ml-1 rounded-full bg-surface px-1.5 py-0.5 text-fg-subtle">{total}</span></h2>
+                {sum > 0 && <span className="caption shrink-0 whitespace-nowrap tabular-nums text-fg-subtle">{money(sum)}</span>}
               </header>
               <ul className="flex min-h-[120px] flex-1 flex-col gap-2 px-2 pb-2">
-                {items.length === 0 && <li className="caption grid flex-1 place-items-center rounded-s border border-dashed border-line text-fg-subtle">Порожньо</li>}
+                {items.length === 0 && <li className="caption grid flex-1 place-items-center rounded-s border border-dashed text-fg-subtle" style={{ borderColor: `${TINT[col]}40` }}>Порожньо</li>}
                 {items.map((o) => {
                   const next = NEXT_STATUS[o.status];
                   return (
@@ -78,7 +81,8 @@ export function Board({ orders: initial }: { orders: BoardOrder[] }) {
                       draggable
                       onDragStart={(e) => { setDrag(o.number); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", o.number); }}
                       onDragEnd={() => { setDrag(null); setOver(null); }}
-                      className={`rounded-s border border-line bg-surface p-3 shadow-[0_1px_2px_#1f1b160d] transition-opacity [@media(pointer:fine)]:cursor-grab ${drag === o.number ? "opacity-40" : ""}`}
+                      style={{ borderLeftColor: TINT[o.status] ?? TINT[col] }}
+                      className={`rounded-s border border-l-[3px] border-line bg-surface p-3 shadow-[0_1px_2px_#1f1b160d] transition-opacity [@media(pointer:fine)]:cursor-grab ${drag === o.number ? "opacity-40" : ""}`}
                     >
                       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
                         <Link href={`/admin/orders/${o.number}`} className="body-s whitespace-nowrap font-semibold underline-offset-2 hover:underline">{o.number}</Link>

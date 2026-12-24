@@ -12,6 +12,8 @@ export const ORDER_STATUSES = [
 export type OrderStatus = (typeof ORDER_STATUSES)[number]["id"];
 export const statusLabel = (s: string) => ORDER_STATUSES.find((x) => x.id === s)?.label ?? s;
 export const statusTone = (s: string) => ORDER_STATUSES.find((x) => x.id === s)?.tone ?? "muted";
+// Колір етапу — один для дошки, бейджів і списку: теракота → індиго → охра → бірюза → зелений; закриті — сірі.
+export const STATUS_COLOR: Record<string, string> = { new: "#974225", confirmed: "#2b3a55", packed: "#b07a1f", shipped: "#2f7180", delivered: "#3f6b3a", cancelled: "#7a716a", returned: "#7a716a" };
 export const isStatus = (s: string): s is OrderStatus => ORDER_STATUSES.some((x) => x.id === s);
 
 // Як статус впливає на склад: reserved — товар відкладено (on_hand не змінюється), sold — товар пішов зі складу.

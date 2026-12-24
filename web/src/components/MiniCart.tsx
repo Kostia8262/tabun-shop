@@ -90,7 +90,7 @@ export function MiniCart() {
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
             <Icon name="bag" size={40} className="text-line-strong" />
             <p className="h5">Кошик порожній</p>
-            <p className="body-s text-fg-muted">Подивіться нові вишивки — кожну куртку вишито вручну.</p>
+            <p className="body-s text-fg-muted">Подивіться нові вишивки — коні, вовки, птахи й гори.</p>
             <Link href="/catalog" onClick={() => setCartOpen(false)} className="btn btn-primary">Перейти в каталог</Link>
           </div>
         ) : (

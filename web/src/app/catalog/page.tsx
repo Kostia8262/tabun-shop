@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Каталог курток з ви�
 export default function CatalogPage() {
   return (
     <Suspense>
-      <CatalogView title="Куртки з вишивкою" subtitle="Кожна вишита вручну · розміри S–XXL" />
+      <CatalogView title="Куртки з вишивкою" subtitle="Машинна вишивка гладдю · розміри S–XXL" />
     </Suspense>
   );
 }

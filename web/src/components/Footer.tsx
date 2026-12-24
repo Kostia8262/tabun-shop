@@ -5,12 +5,12 @@ import { COMPANY } from "@/lib/company";
 const COLS = [
   { title: "Магазин", links: [["/catalog", "Усі куртки"], ["/catalog?sort=new", "Нові вишивки"], ["/custom", "Вишивка на замовлення"], ["/favorites", "Обране"]] },
   { title: "Допомога", links: [["/delivery", "Доставка та оплата"], ["/returns", "Обмін і повернення"], ["/sizes", "Таблиця розмірів"], ["/care", "Догляд за вишивкою"]] },
-  { title: "Про майстерню", links: [["/about#masters", "Наші майстрині"], ["/about#how", "Як ми вишиваємо"], ["/contacts", "Контакти"]] },
+  { title: "Про майстерню", links: [["/about#masters", "Майстерня"], ["/about#how", "Як ми вишиваємо"], ["/contacts", "Контакти"]] },
 ];
 
 export function Benefits() {
   const items = [
-    ["needle", "Вишито вручну", "Кожен візерунок — 12–20 годин роботи майстрині. Двох однакових курток немає."],
+    ["needle", "Щільна вишивка", "Машинна гладь за нашими ескізами. Кожну куртку перевіряємо перед відправкою."],
     ["truck", "Відправка за 1–2 дні", "Нова пошта по всій Україні. Готові куртки — зі складу."],
     ["return", "Обмін і повернення", "14 днів, якщо куртка не підійшла. Крім вишивки на замовлення."],
     ["heart", "Вишивка на замовлення", "Ваш кінь, пес чи рідні гори — за фото. Від 21 дня."],
@@ -38,7 +38,7 @@ export function Footer() {
       <div className="container-ws grid gap-10 py-12 lg:grid-cols-[1.2fr_repeat(3,1fr)_1.6fr]">
         <div>
           <Logo />
-          <p className="body-s mt-4 max-w-[260px] text-fg-muted">Джинсові куртки з ручною вишивкою. Шиємо та вишиваємо в Україні — кожну окремо.</p>
+          <p className="body-s mt-4 max-w-[260px] text-fg-muted">Джинсові куртки з вишивкою. Вишиваємо в Україні малими серіями.</p>
           <div className="mt-4 flex gap-2">
             {COMPANY.socials.map((s) => (
               <a key={s.name} href={s.href} aria-label={s.name} title={s.name} className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-fg-muted transition-colors hover:border-primary hover:text-primary"><Icon name={s.icon} size={18} /></a>
@@ -57,7 +57,7 @@ export function Footer() {
         ))}
         <div>
           <p className="body-s font-semibold">Нові вишивки — першими</p>
-          <p className="caption mt-1 text-fg-muted">Раз на місяць: свіжі куртки й історії майстринь.</p>
+          <p className="caption mt-1 text-fg-muted">Раз на місяць: свіжі куртки й історії створення.</p>
           <form className="mt-4 flex gap-2" action="/api/subscribe" method="post">
             <input className="input" type="email" name="email" required placeholder="Ваш e-mail" aria-label="E-mail для розсилки" />
             <button className="btn btn-primary shrink-0">Підписатися</button>

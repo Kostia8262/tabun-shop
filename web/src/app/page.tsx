@@ -20,9 +20,9 @@ export default function Home() {
     <>
       <section className="grid lg:grid-cols-2">
         <div className="container-ws flex flex-col justify-center py-14 lg:py-24 lg:pr-16 lg:pl-[var(--ws-page-margin)]">
-          <span className="label-s w-fit rounded-xs bg-accent-soft px-2 py-1.5 text-accent">Ручна вишивка</span>
-          <h1 className="h1 mt-6 max-w-[560px]">Джинсові куртки з ручною вишивкою</h1>
-          <p className="body-l mt-6 max-w-[480px] text-fg-muted">Коні, вовки, птахи й гори — готові моделі S–XXL, вишиті вручну. Відправка за 1–2 дні.</p>
+          <span className="label-s w-fit rounded-xs bg-accent-soft px-2 py-1.5 text-accent">Вишивка гладдю</span>
+          <h1 className="h1 mt-6 max-w-[560px]">Джинсові куртки з вишивкою</h1>
+          <p className="body-l mt-6 max-w-[480px] text-fg-muted">Коні, вовки, птахи й гори — готові моделі S–XXL зі щільною вишивкою гладдю. Відправка за 1–2 дні.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/catalog" className="btn btn-primary btn-l">Перейти в каталог</Link>
             <Link href="/custom" className="btn btn-secondary btn-l">Вишивка на замовлення</Link>
@@ -79,7 +79,7 @@ export default function Home() {
               {[
                 ["01", "Ескіз", "Малюємо візерунок під конкретну куртку: розмір спинки, кишені, комір."],
                 ["02", "Нитки", "Підбираємо до 20 відтінків на одну вишивку й переносимо малюнок на денім."],
-                ["03", "Вишивка", "Майстриня вишиває гладдю вручну: 12–20 годин на спинку."],
+                ["03", "Вишивка", "Вишиваємо гладдю на машині за нашою програмою, людина стежить за кожним проходом."],
                 ["04", "Перевірка", "Закріплюємо шви з виворіту, перевіряємо кожен стібок і пакуємо."],
               ].map(([n, t, d]) => (
                 <div key={n} className="border-t border-line-strong pt-4">
