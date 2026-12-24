@@ -243,6 +243,15 @@ export async function tgLoginConnect(): Promise<ActionState> {
   try {
     const site = process.env.SITE_URL || "https://tabun.mycomputer.education";
     await tg("setWebhook", { url: `${site}/api/tg/webhook`, secret_token: process.env.TG_WEBHOOK_SECRET, allowed_updates: ["message"], drop_pending_updates: true });
+    // Опис бота (видно до натискання Start) — українською за замовчуванням і англійською для Telegram англійською.
+    const about = {
+      uk: ["Бот магазину TABUN надсилає коди для входу в кабінет на сайті.", "Коди входу на сайт TABUN"],
+      en: ["The TABUN shop bot sends sign-in codes for your account on the website.", "Sign-in codes for TABUN"],
+    };
+    for (const [lc, [description, short_description]] of [["", about.uk], ["uk", about.uk], ["en", about.en]] as const) {
+      await tg("setMyDescription", { description, language_code: lc }).catch(() => {});
+      await tg("setMyShortDescription", { short_description, language_code: lc }).catch(() => {});
+    }
     const info = (await tg("getWebhookInfo", {})) as { url?: string; last_error_message?: string };
     return { ok: `Бот підключено: ${info.url}${info.last_error_message ? ` (остання помилка: ${info.last_error_message})` : ""}` };
   } catch (e) {

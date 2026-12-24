@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto
 import { cookies } from "next/headers";
 import { getDb, now } from "./db";
 import { getProduct, SIZES, type Size } from "./catalog";
+import { type Lang } from "./i18n";
 
 // Кабінет покупця. Вхід — за номером телефону, код приходить у Telegram-бот магазину:
 //  1) перший вхід: сайт дає посилання t.me/<бот>?start=<nonce>, людина тисне Start і ділиться номером
@@ -46,19 +47,46 @@ export async function tg(method: string, body: Record<string, unknown>) {
   return j.result;
 }
 
-type Req = { id: number; nonce: string; phone: string; chat_id: string | null; code_hash: string | null; attempts: number; expires_at: string; used_at: string | null };
+type Req = { id: number; nonce: string; phone: string; chat_id: string | null; code_hash: string | null; attempts: number; expires_at: string; used_at: string | null; lang?: string | null };
+
+// Тексти бота двома мовами. Мова — тієї сторінки, з якої почали вхід (login_requests.lang);
+// коли спроби входу немає — мова інтерфейсу Telegram (uk/ru → українська, решта → англійська).
+const BOT = {
+  uk: {
+    code: (c: string) => `Код для входу на сайт TABUN: ${c}\nДіє ${REQUEST_MIN} хвилин. Нікому його не повідомляйте.`,
+    hello: "Це бот магазину TABUN. Щоб увійти в кабінет, почніть вхід на сайті — посилання діє 15 хвилин.",
+    share: "Щоб увійти на сайт TABUN, поділіться номером телефону кнопкою нижче — так ми переконаємося, що номер ваш.",
+    button: "📱 Поділитися номером",
+    own: "Надішліть, будь ласка, свій номер — кнопкою «Поділитися номером».",
+    stale: "Спроба входу застаріла. Почніть вхід на сайті ще раз.",
+    mismatch: (p: string) => `Номер у Telegram не збігається з указаним на сайті (${p}). Почніть вхід на сайті з номером, привʼязаним до Telegram.`,
+    idle: "Я надсилаю коди для входу на сайт TABUN. Почніть вхід у кабінеті на сайті.",
+  },
+  en: {
+    code: (c: string) => `Your TABUN sign-in code: ${c}\nValid for ${REQUEST_MIN} minutes. Don't share it with anyone.`,
+    hello: "This is the TABUN shop bot. To sign in, start on the website — the link is valid for 15 minutes.",
+    share: "To sign in to TABUN, share your phone number with the button below — this confirms the number is yours.",
+    button: "📱 Share my number",
+    own: "Please send your own number using the “Share my number” button.",
+    stale: "This sign-in attempt has expired. Please start again on the website.",
+    mismatch: (p: string) => `Your Telegram number doesn't match the one entered on the website (${p}). Please start again with the number linked to your Telegram.`,
+    idle: "I send sign-in codes for the TABUN website. Start signing in from your account page on the site.",
+  },
+} satisfies Record<Lang, unknown>;
+const botLang = (v: unknown): Lang => (v === "en" ? "en" : "uk");
+const tgLang = (code?: string): Lang => (/^(uk|ru|be)/i.test(code || "") ? "uk" : "en");
 
 async function sendCode(r: Req, chatId: string) {
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
   getDb().prepare("UPDATE login_requests SET chat_id = ?, code_hash = ?, attempts = 0 WHERE id = ?").run(chatId, sha(r.nonce + code), r.id);
   await tg("sendMessage", {
     chat_id: chatId,
-    text: `Код для входу на сайт TABUN: ${code}\nДіє ${REQUEST_MIN} хвилин. Нікому його не повідомляйте.`,
+    text: BOT[botLang(r.lang)].code(code),
     reply_markup: { remove_keyboard: true },
   });
 }
 
-export async function startLogin(phoneRaw: unknown, ip: string) {
+export async function startLogin(phoneRaw: unknown, ip: string, lang: Lang = "uk") {
   if (!loginEnabled()) throw new AccountError("Вхід тимчасово недоступний. Замовлення можна оформити без кабінету.", 503);
   const phone = normPhone(phoneRaw);
   if (!phone) throw new AccountError("Вкажіть український номер: +38 0XX XXX XX XX");
@@ -71,13 +99,13 @@ export async function startLogin(phoneRaw: unknown, ip: string) {
 
   const nonce = randomBytes(16).toString("base64url");
   const exp = new Date(Date.now() + REQUEST_MIN * 60_000).toISOString();
-  const id = Number(d.prepare("INSERT INTO login_requests (nonce, phone, ip, created_at, expires_at) VALUES (?, ?, ?, ?, ?)").run(nonce, phone, ip, now(), exp).lastInsertRowid);
+  const id = Number(d.prepare("INSERT INTO login_requests (nonce, phone, ip, created_at, expires_at, lang) VALUES (?, ?, ?, ?, ?, ?)").run(nonce, phone, ip, now(), exp, lang).lastInsertRowid);
   const link = `https://t.me/${process.env.TG_BOT_USERNAME}?start=${nonce}`;
 
   const known = d.prepare("SELECT tg_chat_id FROM customers WHERE phone = ? AND tg_chat_id IS NOT NULL").get(phone) as { tg_chat_id: string } | undefined;
   if (known) {
     try {
-      await sendCode({ id, nonce, phone, chat_id: null, code_hash: null, attempts: 0, expires_at: exp, used_at: null }, known.tg_chat_id);
+      await sendCode({ id, nonce, phone, chat_id: null, code_hash: null, attempts: 0, expires_at: exp, used_at: null, lang }, known.tg_chat_id);
       return { mode: "code" as const, rid: nonce, link };
     } catch {
       // бота заблокували або чат зник — підтверджуємо номер заново через посилання
@@ -89,7 +117,7 @@ export async function startLogin(phoneRaw: unknown, ip: string) {
 const liveReq = (where: string, arg: string) =>
   getDb().prepare(`SELECT * FROM login_requests WHERE ${where} AND used_at IS NULL AND expires_at > ? ORDER BY id DESC LIMIT 1`).get(arg, now()) as Req | undefined;
 
-type TgUpdate = { message?: { chat: { id: number; type: string }; from?: { id: number }; text?: string; contact?: { phone_number: string; user_id?: number } } };
+type TgUpdate = { message?: { chat: { id: number; type: string }; from?: { id: number; language_code?: string }; text?: string; contact?: { phone_number: string; user_id?: number } } };
 
 // Вебхук бота. Нічого не кидає назовні: Telegram повторює запит, якщо відповідь не 200.
 export async function handleUpdate(u: TgUpdate) {
@@ -101,23 +129,25 @@ export async function handleUpdate(u: TgUpdate) {
   const start = /^\/start(?:\s+([A-Za-z0-9_-]{10,64}))?$/.exec(m.text?.trim() || "");
   if (start) {
     const r = start[1] ? liveReq("nonce = ?", start[1]) : undefined;
-    if (!r) return say("Це бот магазину TABUN. Щоб увійти в кабінет, почніть вхід на сайті — посилання діє 15 хвилин.");
+    if (!r) return say(BOT[tgLang(m.from?.language_code)].hello);
+    const t = BOT[botLang(r.lang)];
     getDb().prepare("UPDATE login_requests SET chat_id = ? WHERE id = ?").run(chat, r.id);
-    return say("Щоб увійти на сайт TABUN, поділіться номером телефону кнопкою нижче — так ми переконаємося, що номер ваш.", {
-      reply_markup: { keyboard: [[{ text: "📱 Поділитися номером", request_contact: true }]], one_time_keyboard: true, resize_keyboard: true },
+    return say(t.share, {
+      reply_markup: { keyboard: [[{ text: t.button, request_contact: true }]], one_time_keyboard: true, resize_keyboard: true },
     });
   }
 
+  const r = liveReq("chat_id = ?", chat);
+  const t = BOT[r ? botLang(r.lang) : tgLang(m.from?.language_code)];
   if (m.contact) {
-    if (!m.from || m.contact.user_id !== m.from.id) return say("Надішліть, будь ласка, свій номер — кнопкою «Поділитися номером».");
-    const r = liveReq("chat_id = ?", chat);
-    if (!r) return say("Спроба входу застаріла. Почніть вхід на сайті ще раз.", { reply_markup: { remove_keyboard: true } });
+    if (!m.from || m.contact.user_id !== m.from.id) return say(t.own);
+    if (!r) return say(t.stale, { reply_markup: { remove_keyboard: true } });
     if (normPhone(m.contact.phone_number) !== r.phone)
-      return say(`Номер у Telegram не збігається з указаним на сайті (${prettyPhone(r.phone)}). Почніть вхід на сайті з номером, привʼязаним до Telegram.`, { reply_markup: { remove_keyboard: true } });
+      return say(t.mismatch(prettyPhone(r.phone)), { reply_markup: { remove_keyboard: true } });
     await sendCode(r, chat).catch(() => {});
     return;
   }
-  return say("Я надсилаю коди для входу на сайт TABUN. Почніть вхід у кабінеті на сайті.");
+  return say(t.idle);
 }
 
 export async function verifyCode(rid: unknown, codeRaw: unknown) {
