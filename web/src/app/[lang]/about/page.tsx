@@ -17,7 +17,7 @@ export default async function About({ params }: P) {
         lang={lang}
         title="About the TABUN workshop"
         crumb="About us"
-        lead="Tabun means a herd — wild horses running together. We make western-cut denim jackets and embroider them with horses, wolves, birds and mountains: things you’ll want to live with for more than one season."
+        lead="Tabun means a herd — wild horses running together. We make western-cut denim jackets and embroider them with horses, wolves, birds and mountains."
         toc={[
           { id: "idea", title: "What we do" },
           { id: "how", title: "How we embroider" },
@@ -26,7 +26,7 @@ export default async function About({ params }: P) {
         ]}
       >
         <Section id="idea" title="What we do">
-          <p>We take heavy denim and sew jackets in a classic western cut — with a yoke, metal buttons and flap pockets — then turn the back, collar or front panels into a canvas for embroidery.</p>
+          <p>We take heavy denim and sew jackets in a classic western cut — with a yoke, metal buttons and flap pockets — then embroider the back, collar or front panels.</p>
           <p>Runs are small: each motif comes out as a limited series, and then we move on to the next one.</p>
         </Section>
         <Section id="how" title="How we embroider">
@@ -54,7 +54,7 @@ export default async function About({ params }: P) {
       lang={lang}
       title="Про майстерню TABUN"
       crumb="Про майстерню"
-      lead="Табун — це вільні коні, що біжать разом. Ми робимо джинсові куртки вестерн-крою і вишиваємо на них коней, вовків, птахів і гори — те, з чим хочеться прожити не один сезон."
+      lead="Табун — це вільні коні, що біжать разом. Ми робимо джинсові куртки вестерн-крою і вишиваємо на них коней, вовків, птахів і гори."
       toc={[
         { id: "idea", title: "Що ми робимо" },
         { id: "how", title: "Як ми вишиваємо" },
@@ -63,7 +63,7 @@ export default async function About({ params }: P) {
       ]}
     >
       <Section id="idea" title="Що ми робимо">
-        <p>Беремо щільний денім, шиємо куртки класичного вестерн-крою — з кокеткою, металевими ґудзиками й кишенями з клапанами — і перетворюємо спинку, комір чи пілочки на полотно для вишивки.</p>
+        <p>Беремо щільний денім, шиємо куртки класичного вестерн-крою — з кокеткою, металевими ґудзиками й кишенями з клапанами — і вишиваємо на спинці, комірі чи пілочках.</p>
         <p>Тиражі маленькі: кожен мотив виходить обмеженою серією, а потім ми переходимо до нового.</p>
       </Section>
       <Section id="how" title="Як ми вишиваємо">

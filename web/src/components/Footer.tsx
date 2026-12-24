@@ -65,7 +65,7 @@ export function Footer() {
         ))}
         <div>
           <p className="body-s font-semibold">{t({ uk: "Нові вишивки — першими", en: "Be first to see new designs" })}</p>
-          <p className="caption mt-1 text-fg-muted">{t({ uk: "Раз на місяць: свіжі куртки й історії створення.", en: "Once a month: new jackets and the stories behind them." })}</p>
+          <p className="caption mt-1 text-fg-muted">{t({ uk: "Раз на місяць: нові куртки й знижки.", en: "Once a month: new jackets and discounts." })}</p>
           <SubscribeForm />
         </div>
       </div>

@@ -16,7 +16,7 @@ export default async function Care({ params }: P) {
         lang={lang}
         title="Caring for your embroidery"
         crumb="Care"
-        lead="Denim only gets better with time, and the embroidery will last for years if you follow a few simple rules."
+        lead="How to wash, dry, iron and store a jacket so the embroidery lasts for years."
       >
         <Section id="wash" title="Washing">
           <ul>
@@ -44,7 +44,7 @@ export default async function Care({ params }: P) {
       lang={lang}
       title="Догляд за вишивкою"
       crumb="Догляд"
-      lead="Денім з часом стає тільки кращим, а вишивка служить роками, якщо дотримуватися кількох простих правил."
+      lead="Як прати, сушити, прасувати й зберігати куртку, щоб вишивка трималася роками."
     >
       <Section id="wash" title="Прання">
         <ul>

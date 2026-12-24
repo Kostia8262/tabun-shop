@@ -28,7 +28,7 @@ export default async function Sizes({ params }: P) {
         lang={lang}
         title="Size guide"
         crumb="Size guide"
-        lead="Our western-cut jackets have a relaxed fit without being baggy. Compare your measurements with the chart — and if you’re still unsure, ask us in a messenger."
+        lead="Our western-cut jackets have a relaxed fit without being baggy. Compare your measurements with the chart. Not sure which size to pick? Message us."
       >
         <Section id="table" title="Jacket sizes">
           <Table head={["Size", "UA size", "Chest, cm", "Back length, cm", "Sleeve length, cm"]} />
@@ -56,7 +56,7 @@ export default async function Sizes({ params }: P) {
       lang={lang}
       title="Таблиця розмірів"
       crumb="Таблиця розмірів"
-      lead="Куртки вестерн-крою сідають вільно, але не мішкувато. Порівняйте свої мірки з таблицею — а сумніви розвіємо в месенджері."
+      lead="Куртки вестерн-крою сідають вільно, але не мішкувато. Порівняйте свої мірки з таблицею. Не знаєте, який розмір обрати, — напишіть нам у месенджер."
     >
       <Section id="table" title="Розміри курток">
         <Table head={["Розмір", "UA", "Обхват грудей, см", "Довжина спинки, см", "Довжина рукава, см"]} />

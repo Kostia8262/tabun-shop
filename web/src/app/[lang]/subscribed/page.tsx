@@ -12,7 +12,7 @@ const T = {
     fail: { invalid_email: "Схоже, в адресі помилка. Перевірте її й спробуйте ще раз.", too_many: "Забагато спроб. Спробуйте за годину." } as Record<string, string>,
     typo: (m: string) => `Можливо, ви мали на увазі ${m}? Підпишіться ще раз із правильною адресою.`,
     failTitle: "Не вдалося підписатися", okTitle: "Дякуємо за підписку",
-    okText: "Раз на місяць — нові вишивки й історії створення. Перевірте пошту: ми надіслали вітального листа.",
+    okText: "Раз на місяць — нові куртки й знижки. Перевірте пошту: ми надіслали вітального листа.",
     retry: "Спробувати ще раз", toCatalog: "До каталогу",
   },
   en: {
@@ -20,7 +20,7 @@ const T = {
     fail: { invalid_email: "Looks like there's a typo in the address. Check it and try again.", too_many: "Too many attempts. Try again in an hour." } as Record<string, string>,
     typo: (m: string) => `Did you mean ${m}? Subscribe again with the correct address.`,
     failTitle: "Couldn't subscribe", okTitle: "Thanks for subscribing",
-    okText: "Once a month: new embroidery and the stories behind it. Check your inbox, we've sent you a welcome email.",
+    okText: "Once a month: new jackets and discounts. Check your inbox, we've sent you a welcome email.",
     retry: "Try again", toCatalog: "To the catalogue",
   },
 };
