@@ -5,12 +5,14 @@ import { listOrders, listVariants, salesSummary, statusCounts, yearRevenue } fro
 import { channelLabel, ORDER_STATUSES, statusLabel, statusTone } from "@/lib/shop-meta";
 import { dt, money, toneClass } from "@/components/admin/format";
 import { Card, Kpi, Table } from "@/components/admin/blocks";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: { absolute: "Огляд · Адмінка TABUN" } };
 
 const PERIODS = { "7": "7 днів", "30": "30 днів", "90": "90 днів" } as const;
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+  await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const p = ((await searchParams).p ?? "30") as keyof typeof PERIODS;
   const days = PERIODS[p] ? Number(p) : 30;
   const since = new Date(Date.now() - days * 864e5).toISOString();

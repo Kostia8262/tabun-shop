@@ -3,10 +3,12 @@ import { PRODUCTS } from "@/lib/catalog";
 import { availability } from "@/lib/shop";
 import { Icon } from "@/components/Icon";
 import { NewOrderForm } from "./NewOrderForm";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Нове замовлення" };
 
 export default async function NewOrder({ searchParams }: { searchParams: Promise<{ channel?: string }> }) {
+  await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const products = PRODUCTS.map((p) => ({ slug: p.slug, name: p.name, price: p.price }));
   return (
     <div className="max-w-[760px]">

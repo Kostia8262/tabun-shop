@@ -6,10 +6,12 @@ import { ChannelSelect } from "./ChannelSelect";
 import { dt, money } from "@/components/admin/format";
 import { PageTitle, StatusBadge } from "@/components/admin/blocks";
 import { Icon } from "@/components/Icon";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Замовлення" };
 
 export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; channel?: string; q?: string; view?: string }> }) {
+  await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const f = await searchParams;
   const view = f.view === "list" ? "list" : "board";
   const status = view === "list" ? f.status ?? "" : "", channel = f.channel ?? "", q = (f.q ?? "").slice(0, 60);

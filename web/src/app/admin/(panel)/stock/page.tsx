@@ -3,10 +3,12 @@ import { listVariants } from "@/lib/shop";
 import { Kpi, PageTitle } from "@/components/admin/blocks";
 import { money } from "@/components/admin/format";
 import { StockBoard } from "./StockBoard";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Склад" };
 
-export default function Stock() {
+export default async function Stock() {
+  await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const variants = listVariants();
   const bySku = Object.fromEntries(variants.map((v) => [v.sku, v]));
   const rows = PRODUCTS.map((p) => ({

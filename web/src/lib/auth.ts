@@ -57,11 +57,17 @@ export async function requireAdmin() {
 export async function adminApiGuard(req: Request) {
   if (!(await isAdmin())) return Response.json({ error: "Потрібен вхід" }, { status: 401 });
   if (req.method !== "GET" && req.method !== "HEAD") {
-    const origin = req.headers.get("origin");
-    const host = (await headers()).get("x-forwarded-host") || (await headers()).get("host");
-    if (!origin || (new URL(origin).host !== host && !allowedOrigins().includes(new URL(origin).host)))
-      return Response.json({ error: "Чужий запит" }, { status: 403 });
+    if (!(await sameOrigin(req))) return Response.json({ error: "Чужий запит" }, { status: 403 });
   }
   return null;
+}
+
+// Запит зі своєї сторінки: Origin = справжній Host або домен зі списку. X-Forwarded-Host не враховуємо — його підставить будь-хто.
+export async function sameOrigin(req: Request) {
+  const origin = req.headers.get("origin");
+  if (!origin) return false;
+  let o: string;
+  try { o = new URL(origin).host; } catch { return false; }
+  return o === (await headers()).get("host") || allowedOrigins().includes(o);
 }
 export const allowedOrigins = () => (process.env.ALLOWED_ORIGINS || "tabun.mycomputer.education").split(",").map((s) => s.trim());

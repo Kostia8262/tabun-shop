@@ -7,12 +7,14 @@ import { Card, StatusBadge } from "@/components/admin/blocks";
 import { Icon } from "@/components/Icon";
 import { CopyButton, NpPanel, OrderEditForm, StatusControls } from "./parts";
 import { npEnabled } from "@/lib/np";
+import { requireAdmin } from "@/lib/auth";
 
 export async function generateMetadata({ params }: { params: Promise<{ number: string }> }) {
   return { title: `Замовлення ${(await params).number}` };
 }
 
 export default async function OrderPage({ params }: { params: Promise<{ number: string }> }) {
+  await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const data = getOrder(decodeURIComponent((await params).number));
   if (!data) notFound();
   const { order: o, items, events } = data;

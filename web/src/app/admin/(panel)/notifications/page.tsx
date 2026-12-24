@@ -4,12 +4,14 @@ import { markAllRead } from "@/app/admin/actions";
 import { PageTitle } from "@/components/admin/blocks";
 import { dtFull } from "@/components/admin/format";
 import { BrowserNotify } from "./BrowserNotify";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Сповіщення" };
 
 type N = { id: number; at: string; kind: string; title: string; body: string | null; link: string | null; read_at: string | null };
 
-export default function Notifications() {
+export default async function Notifications() {
+  await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const rows = getDb().prepare("SELECT * FROM notifications ORDER BY id DESC LIMIT 100").all() as N[];
   const unread = rows.filter((r) => !r.read_at).length;
   return (

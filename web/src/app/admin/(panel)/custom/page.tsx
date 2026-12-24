@@ -3,12 +3,14 @@ import { CUSTOM_STATUSES, customStatusLabel } from "@/lib/shop-meta";
 import { PageTitle } from "@/components/admin/blocks";
 import { dtFull } from "@/components/admin/format";
 import { CustomEdit } from "./CustomEdit";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Вишивка на замовлення" };
 
 type Req = { id: number; number: string; status: string; name: string; phone: string; contact: string; size: string; base: string; motif: string; idea: string; photo_link: string; manager_note: string | null; created_at: string };
 
 export default async function Custom({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const status = (await searchParams).status ?? "";
   const rows = (status
     ? getDb().prepare("SELECT * FROM custom_requests WHERE status = ? ORDER BY id DESC LIMIT 200").all(status)

@@ -3,10 +3,12 @@ import { logout } from "@/app/admin/actions";
 import { Card, PageTitle } from "@/components/admin/blocks";
 import { NpCheckButton, NpSettingsForm, SettingsForm, TestButton } from "./SettingsForm";
 import { npEnabled, npSettings } from "@/lib/np";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Налаштування" };
 
-export default function Settings() {
+export default async function Settings() {
+  await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const tg = !!(process.env.TG_BOT_TOKEN && process.env.TG_CHAT_ID);
   const smtp = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
   const np = npEnabled(), npSt = npSettings();

@@ -43,7 +43,9 @@ export async function login(_: ActionState, fd: FormData): Promise<ActionState> 
 }
 
 export async function logout(fd: FormData) {
-  await endSession(fd.get("all") === "1");
+  const all = fd.get("all") === "1";
+  if (all) await requireAdmin(); // «вийти на всіх пристроях» — лише з чинною сесією
+  await endSession(all);
   redirect("/admin/login");
 }
 
