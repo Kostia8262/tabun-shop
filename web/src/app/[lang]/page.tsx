@@ -41,7 +41,7 @@ const T = {
     pickMotif: "Обери свій мотив",
     motifsHint: "Гортайте вбік — чотири мотиви",
     models: ukModels,
-    sureTitle: "Розмір і доставка без сюрпризів",
+    sureTitle: "Розмір і доставка",
     sizesTitle: `Розміри ${sizeRange}`,
     sizeHead: ["Розмір", "UA", "Груди, см"],
     sizesTip: "Між двома розмірами? Носитимете на светр чи худі — беріть більший.",
@@ -54,12 +54,12 @@ const T = {
     returns: `Обмін і повернення — ${RETURN_DAYS} днів з дня отримання, якщо куртку не носили й не прали.`,
     codLink: "Обмін і повернення",
     howLabel: "Як ми вишиваємо",
-    howTitle: "Як народжується вишивка",
+    howTitle: "Як ми вишиваємо",
     steps: [
       ["01", "Ескіз", "Малюємо візерунок під конкретну куртку: розмір спинки, кишені, комір."],
       ["02", "Нитки", "Підбираємо до 20 відтінків на одну вишивку й переносимо малюнок на денім."],
       ["03", "Вишивка", "Вишиваємо гладдю на машині за нашою програмою, людина стежить за кожним проходом."],
-      ["04", "Перевірка", "Закріплюємо шви з виворіту, перевіряємо кожен стібок і пакуємо."],
+      ["04", "Перевірка", "Закріплюємо шви з виворіту, перевіряємо вишивку й пакуємо."],
     ],
     customLabel: "Вишивка на замовлення",
     customTitle: "Ваш кінь, пес чи рідні гори — на вашій куртці",
@@ -83,7 +83,7 @@ const T = {
     faqLead: "Розмір, строки, доставка, передоплата, повернення й вишивка — коротко. Подробиці — за посиланнями у відповідях.",
     faqAll: "Усі питання",
     subTitle: "Нові вишивки — першими",
-    subLead: "Раз на місяць: свіжі куртки й історії створення.",
+    subLead: "Раз на місяць: нові куртки й знижки.",
   },
   en: {
     h1: "Embroidered denim jackets",
@@ -95,7 +95,7 @@ const T = {
     pickMotif: "Pick your motif",
     motifsHint: "Swipe to see all four motifs",
     models: (n: number) => `${n} ${n === 1 ? "style" : "styles"}`,
-    sureTitle: "Sizing and delivery, no surprises",
+    sureTitle: "Sizing and delivery",
     sizesTitle: `Sizes ${sizeRange}`,
     sizeHead: ["Size", "UA", "Chest, cm"],
     sizesTip: "Between two sizes? Planning to wear it over a jumper or hoodie — size up.",
@@ -137,7 +137,7 @@ const T = {
     faqLead: "Size, timing, delivery, prepayment, returns and the embroidery itself, in short. The details are behind the links in the answers.",
     faqAll: "All questions",
     subTitle: "Be first to see new designs",
-    subLead: "Once a month: new jackets and the stories behind them.",
+    subLead: "Once a month: new jackets and discounts.",
   },
 };
 
@@ -271,7 +271,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      {/* 5. Як народжується вишивка. */}
+      {/* 5. Як ми вишиваємо. */}
       <section className="bg-surface-alt section-y" id="how">
         <div className="container-ws grid items-center gap-10 lg:grid-cols-2">
           <div className="fade-up aspect-square overflow-hidden rounded-m bg-surface">
