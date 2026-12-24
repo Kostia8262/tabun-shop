@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useDialog } from "@/lib/useDialog";
 import { FREE_SHIPPING_FROM, formatPrice, getProduct, type Size } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
@@ -65,17 +65,7 @@ export function FreeShippingBar({ subtotal }: { subtotal: number }) {
 
 export function MiniCart() {
   const { cartOpen, setCartOpen, cart, subtotal, lastAdded } = useStore();
-
-  useEffect(() => {
-    if (!cartOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setCartOpen(false);
-    document.addEventListener("keydown", onKey);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
-  }, [cartOpen, setCartOpen]);
+  const ref = useDialog<HTMLElement>(cartOpen, () => setCartOpen(false));
 
   if (!cartOpen) return null;
   const added = lastAdded && getProduct(lastAdded.slug);
@@ -83,7 +73,7 @@ export function MiniCart() {
   return (
     <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Кошик">
       <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setCartOpen(false)} />
-      <aside className="absolute inset-y-0 right-0 flex w-full flex-col bg-surface sm:w-[440px]">
+      <aside ref={ref} tabIndex={-1} className="absolute inset-y-0 right-0 flex w-full flex-col bg-surface outline-none sm:w-[440px]">
         <div className="flex h-16 items-center justify-between border-b border-line px-5">
           <h2 className="h5">Кошик{cart.length ? ` · ${cart.reduce((n, l) => n + l.qty, 0)}` : ""}</h2>
           <button className="grid h-10 w-10 place-items-center" aria-label="Закрити кошик" onClick={() => setCartOpen(false)}>

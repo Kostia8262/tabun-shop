@@ -118,7 +118,8 @@ body {
   .btn-accent:hover { background: var(--ws-accent-hover); }
   .btn:disabled { background: var(--ws-disabled-bg); color: var(--ws-disabled-fg); border-color: transparent; cursor: not-allowed; }
 
-  .input { height: 44px; width: 100%; border: 1px solid var(--ws-border); background: var(--ws-surface); border-radius: var(--radius-s); padding-inline: 12px; font-size: 15px; color: var(--ws-fg); }
+  .input { height: 44px; width: 100%; border: 1px solid var(--ws-border); background: var(--ws-surface); border-radius: var(--radius-s); padding-inline: 12px; font-size: 16px; color: var(--ws-fg); }
+  @media (min-width: 1024px) { .input { font-size: 15px; } }
   .input:hover { border-color: var(--ws-border-strong); }
   .input:focus { outline: none; border-color: var(--ws-focus); box-shadow: 0 0 0 3px #5f75a033; }
   .input[aria-invalid="true"] { border-color: var(--ws-error); }

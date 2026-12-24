@@ -166,7 +166,8 @@ export function matchesQuery(p: Product, q: string) {
     .every((w) => {
       const t = w.replace(/[«»"]/g, "");
       // грубе відсікання закінчень: «кінь» → «кон», «вовки» → «вовк», «птах» → «птах»
-      const stems = [t, t.length > 4 ? t.slice(0, -1) : t, t.replace(/^кін/, "кон"), t.replace(/^кон/, "кін")];
+      const stems = [t, t.length > 4 ? t.slice(0, -1) : t];
+      if (/^(кін|кон)/.test(t)) stems.push("кон", "кін");
       return stems.some((x) => x && hay.includes(x));
     });
 }

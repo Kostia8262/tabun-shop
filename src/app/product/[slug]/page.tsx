@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { DENIMS, MODELS, MOTIFS, PRODUCTS, getProduct } from "@/lib/catalog";
+import { DENIMS, MODELS, MOTIFS, PRODUCTS, getProduct, totalStock } from "@/lib/catalog";
 import { BuyBox, SizeTable } from "@/components/BuyBox";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductGrid } from "@/components/ProductCard";
@@ -32,7 +32,8 @@ function Acc({ title, children, open }: { title: string; children: React.ReactNo
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const p = getProduct((await params).slug);
   if (!p) notFound();
-  const similar = PRODUCTS.filter((x) => x.slug !== p.slug && (x.motif === p.motif || x.model === p.model)).slice(0, 4);
+  const others = PRODUCTS.filter((x) => x.slug !== p.slug && totalStock(x) > 0);
+  const similar = [...others.filter((x) => x.motif === p.motif), ...others.filter((x) => x.motif !== p.motif && x.model === p.model)].slice(0, 4);
 
   return (
     <>

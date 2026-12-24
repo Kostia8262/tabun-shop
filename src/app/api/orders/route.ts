@@ -1,5 +1,5 @@
 import { SIZES, getProduct, type Size, FREE_SHIPPING_FROM } from "@/lib/catalog";
-import { appendRecord, cleanAttribution, clientIp, json, newNumber, notify, promoPercent, rateLimited, readBody, str } from "@/lib/server";
+import { appendRecord, cleanAttribution, clientIp, dedupe, json, newNumber, notify, promoPercent, rateLimited, readBody, remember, str } from "@/lib/server";
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -7,6 +7,9 @@ export async function POST(req: Request) {
   const b = await readBody(req);
   if (!b) return json({ error: "Неправильний запит" }, 400);
   if (str(b.website)) return json({ ok: true, number: "T-0", total: 0 }); // бот заповнив пастку
+  const eventId = str(b.eventId, 64);
+  const prev = dedupe(eventId);
+  if (prev) return json(prev);
 
   const c = (b.customer || {}) as Record<string, unknown>;
   const d = (b.delivery || {}) as Record<string, unknown>;
@@ -19,14 +22,20 @@ export async function POST(req: Request) {
 
   // Позиції перераховуємо з каталогу: ціни й залишки з браузера не беремо.
   if (!Array.isArray(b.items) || b.items.length === 0 || b.items.length > 20) return json({ error: "Кошик порожній" }, 422);
+  // Однакові рядки (товар + розмір) складаємо, і лише потім звіряємо із залишком.
   const items: { slug: string; name: string; size: Size; qty: number; price: number }[] = [];
   for (const raw of b.items as Record<string, unknown>[]) {
     const p = getProduct(str(raw?.slug, 60));
     const size = str(raw?.size, 4) as Size;
     const qty = Math.floor(Number(raw?.qty));
-    if (!p || !SIZES.includes(size) || !(qty >= 1 && qty <= 5)) return json({ error: "У кошику є недоступний товар" }, 422);
-    if (p.stock[size] < qty) return json({ error: `«${p.name}» розміру ${size} лишилось ${p.stock[size]} шт.` }, 409);
-    items.push({ slug: p.slug, name: p.name, size, qty, price: p.price });
+    if (!p || !SIZES.includes(size) || !(qty >= 1 && qty <= 5)) return json({ error: "У кошику є недоступний товар — оновіть сторінку" }, 422);
+    const same = items.find((i) => i.slug === p.slug && i.size === size);
+    if (same) same.qty += qty;
+    else items.push({ slug: p.slug, name: p.name, size, qty, price: p.price });
+  }
+  for (const i of items) {
+    const left = getProduct(i.slug)!.stock[i.size];
+    if (i.qty > Math.min(5, left)) return json({ error: left ? `«${i.name}» розміру ${i.size} лишилось ${left} шт.` : `«${i.name}» розміру ${i.size} вже немає` }, 409);
   }
   const subtotal = items.reduce((n, i) => n + i.price * i.qty, 0);
   const promo = str(b.promo, 30).toUpperCase();
@@ -50,10 +59,12 @@ export async function POST(req: Request) {
     payment,
     comment: str(b.comment, 1000),
     attribution: cleanAttribution(b.attribution),
-    event_id: str(b.eventId, 64),
+    event_id: eventId,
     ip,
     ua: str(req.headers.get("user-agent"), 200),
   });
   await notify(`🛒 TABUN ${number}: ${total} ₴\n${items.map((i) => `${i.name} ${i.size}×${i.qty}`).join("\n")}\n${name}, ${phone}\n${city}, ${branch}`);
-  return json({ ok: true, number, total });
+  const result = { ok: true, number, total };
+  remember(eventId, result);
+  return json(result);
 }

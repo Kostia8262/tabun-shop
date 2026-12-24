@@ -28,8 +28,26 @@ export function rateLimited(key: string, max = 5, windowMs = 60_000) {
   return arr.length > max;
 }
 
+// LiteSpeed дописує справжню адресу клієнта В КІНЕЦЬ X-Forwarded-For; перші значення може підставити сам клієнт.
 export function clientIp(req: Request) {
-  return (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "local";
+  const parts = (req.headers.get("x-forwarded-for") || "").split(",").map((s) => s.trim()).filter(Boolean);
+  return parts[parts.length - 1] || "local";
+}
+
+// Захист від повторної відправки: той самий eventId протягом 10 хвилин повертає вже створене замовлення.
+const seen = new Map<string, { at: number; result: Record<string, unknown> }>();
+export function dedupe(eventId: string) {
+  const now = Date.now();
+  for (const [k, v] of seen) if (now - v.at > 600_000) seen.delete(k);
+  return eventId ? seen.get(eventId)?.result : undefined;
+}
+export function remember(eventId: string, result: Record<string, unknown>) {
+  if (eventId) seen.set(eventId, { at: Date.now(), result });
+}
+
+export function safeUrl(v: unknown) {
+  const s = str(v, 400);
+  return /^https?:\/\/[^\s]+$/i.test(s) ? s : "";
 }
 
 export function str(v: unknown, max = 200) {

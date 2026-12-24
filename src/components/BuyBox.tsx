@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useDialog } from "@/lib/useDialog";
 import { SIZES, formatPrice, getProduct, totalStock, type Size } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
@@ -39,6 +40,7 @@ export function BuyBox({ slug }: { slug: string }) {
   const [size, setSize] = useState<Size | null>(null);
   const [err, setErr] = useState(false);
   const [guide, setGuide] = useState(false);
+  const guideRef = useDialog<HTMLDivElement>(guide, () => setGuide(false));
   const soldOut = totalStock(p) === 0;
 
   const onAdd = () => {
@@ -106,7 +108,7 @@ export function BuyBox({ slug }: { slug: string }) {
       )}
 
       <ul className="mt-6 space-y-2 body-s text-fg-muted">
-        <li className="flex items-center gap-2"><Icon name="truck" size={18} /> Відправка завтра · Нова пошта по Україні</li>
+        {!soldOut && <li className="flex items-center gap-2"><Icon name="truck" size={18} /> Відправка завтра · Нова пошта по Україні</li>}
         <li className="flex items-center gap-2"><Icon name="return" size={18} /> Обмін і повернення 14 днів</li>
         <li className="flex items-center gap-2"><Icon name="needle" size={18} /> Вишито вручну, 12–20 годин роботи майстрині</li>
       </ul>
@@ -114,7 +116,7 @@ export function BuyBox({ slug }: { slug: string }) {
       {guide && (
         <div className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center" role="dialog" aria-modal="true" aria-label="Таблиця розмірів">
           <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setGuide(false)} />
-          <div className="relative w-full rounded-t-m bg-surface p-6 sm:max-w-[560px] sm:rounded-m">
+          <div ref={guideRef} className="relative w-full rounded-t-m bg-surface p-6 sm:max-w-[560px] sm:rounded-m">
             <div className="mb-4 flex items-center justify-between">
               <p className="h4">Таблиця розмірів</p>
               <button className="grid h-10 w-10 place-items-center" aria-label="Закрити" onClick={() => setGuide(false)}><Icon name="close" size={22} /></button>

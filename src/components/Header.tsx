@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useDialog } from "@/lib/useDialog";
 import { FREE_SHIPPING_FROM, GENDERS, MODELS, MOTIFS, PRODUCTS, applyFilters, formatPrice, matchesQuery, parseFilters, type MotifKey } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon, Logo } from "./Icon";
@@ -96,19 +97,24 @@ export function Header() {
 
       {menu && <CatalogMenu onClose={() => setMenu(false)} />}
       {mobile && <MobileMenu onClose={() => setMobile(false)} />}
-      {searchOpen && (
-        <div className="fixed inset-0 z-50 bg-bg p-4 lg:hidden">
+      {searchOpen && <MobileSearch onClose={() => setSearchOpen(false)} />}
+    </header>
+  );
+}
+
+function MobileSearch({ onClose }: { onClose: () => void }) {
+  const ref = useDialog<HTMLDivElement>(true, onClose);
+  return (
+        <div ref={ref} role="dialog" aria-modal="true" aria-label="Пошук" className="fixed inset-0 z-50 bg-bg p-4 lg:hidden">
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <SearchBox autoFocus />
             </div>
-            <button className="grid h-11 w-11 place-items-center" aria-label="Закрити пошук" onClick={() => setSearchOpen(false)}>
+            <button className="grid h-11 w-11 place-items-center" aria-label="Закрити пошук" onClick={onClose}>
               <Icon name="close" size={22} />
             </button>
           </div>
         </div>
-      )}
-    </header>
   );
 }
 
@@ -123,11 +129,12 @@ function LangSwitch() {
 }
 
 function CatalogMenu({ onClose }: { onClose: () => void }) {
+  const ref = useDialog<HTMLDivElement>(true, onClose, { lockScroll: false });
   const women = PRODUCTS.filter((p) => p.gender === "zhinochi");
   return (
     <>
       <div className="fixed inset-0 top-[calc(var(--ws-header-h)+72px)] z-30 bg-[var(--ws-overlay)]" onClick={onClose} />
-      <div className="absolute inset-x-0 z-40 border-b border-line bg-surface shadow-[0_12px_32px_#1f1b1614]">
+      <div ref={ref} role="dialog" aria-label="Меню каталогу" className="absolute inset-x-0 z-40 border-b border-line bg-surface shadow-[0_12px_32px_#1f1b1614]">
         <div className="container-ws grid grid-cols-[260px_1fr_1fr] gap-10 py-8">
           <nav className="flex flex-col border-r border-line pr-6">
             {(Object.keys(GENDERS) as (keyof typeof GENDERS)[]).map((g, i) => (
@@ -175,10 +182,11 @@ function CatalogMenu({ onClose }: { onClose: () => void }) {
 }
 
 function MobileMenu({ onClose }: { onClose: () => void }) {
+  const ref = useDialog<HTMLDivElement>(true, onClose);
   return (
     <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Меню">
       <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={onClose} />
-      <div className="absolute inset-y-0 left-0 flex w-[88%] max-w-[360px] flex-col overflow-y-auto bg-surface">
+      <div ref={ref} className="absolute inset-y-0 left-0 flex w-[88%] max-w-[360px] flex-col overflow-y-auto bg-surface">
         <div className="flex h-14 items-center justify-between border-b border-line px-4">
           <Logo />
           <button className="grid h-10 w-10 place-items-center" aria-label="Закрити меню" onClick={onClose}>

@@ -163,6 +163,12 @@ export default function CheckoutPage() {
                   setPromoState(null);
                 }}
                 placeholder="Промокод"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    checkPromo();
+                  }
+                }}
                 aria-label="Промокод"
                 aria-invalid={promoState === "bad"}
                 maxLength={30}

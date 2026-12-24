@@ -41,20 +41,20 @@ export function FavoriteButton({ slug, className = "" }: { slug: string; classNa
 export function Badge({ children, tone = "accent" }: { children: React.ReactNode; tone?: "accent" | "sale" | "muted" }) {
   const cls =
     tone === "sale" ? "bg-accent text-surface" : tone === "muted" ? "bg-surface-alt text-fg-subtle" : "bg-accent-soft text-accent";
-  return <span className={`label-s inline-flex h-6 items-center rounded-xs px-2 ${cls}`}>{children}</span>;
+  return <span className={`label-s inline-block h-6 max-w-full truncate rounded-xs px-2 leading-6 ${cls}`}>{children}</span>;
 }
 
 export function ProductCard({ product }: { product: Product }) {
   const soldOut = totalStock(product) === 0;
   const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
   return (
-    <Link href={`/product/${product.slug}`} className="group block">
+    <div className="group relative">
+      <Link href={`/product/${product.slug}`} className="block">
       <div className="relative aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
         <ProductImage product={product} className="transition duration-500 group-hover:scale-[1.03]" sizes="(min-width:1024px) 25vw, 50vw" />
-        <div className="absolute left-3 top-3 flex gap-2">
+        <div className="absolute left-2 right-12 top-2 flex sm:left-3 sm:top-3">
           {soldOut ? <Badge tone="muted">Немає в наявності</Badge> : discount ? <Badge tone="sale">−{discount}%</Badge> : <Badge>Ручна вишивка</Badge>}
         </div>
-        <FavoriteButton slug={product.slug} className="absolute right-3 top-3" />
       </div>
       <div className="mt-3 space-y-1">
         <p className="body-s font-medium text-fg">{product.name}</p>
@@ -64,7 +64,9 @@ export function ProductCard({ product }: { product: Product }) {
           {product.oldPrice && <s className="caption ml-2 font-normal text-fg-subtle">{formatPrice(product.oldPrice)}</s>}
         </p>
       </div>
-    </Link>
+      </Link>
+      <FavoriteButton slug={product.slug} className="absolute right-2 top-2 sm:right-3 sm:top-3" />
+    </div>
   );
 }
 

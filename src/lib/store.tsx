@@ -44,7 +44,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [lastAdded, setLastAdded] = useState<LastAdded>(null);
 
   useEffect(() => {
-    const saved = read<CartLine[]>(CART_KEY, []).filter((l) => getProduct(l.slug));
+    const saved = read<CartLine[]>(CART_KEY, [])
+      .map((l) => {
+        const p = getProduct(l?.slug);
+        const left = p && p.stock[l.size as Size] ? p.stock[l.size as Size] : 0;
+        return p && left > 0 ? { slug: l.slug, size: l.size, qty: Math.max(1, Math.min(Math.floor(Number(l.qty)) || 1, MAX_QTY, left)) } : null;
+      })
+      .filter((l): l is CartLine => !!l);
     setCart(saved);
     setFavorites(read<string[]>(FAV_KEY, []).filter((s) => getProduct(s)));
     setReady(true);

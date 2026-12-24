@@ -5,7 +5,8 @@ import { useEffect, useState } from "react";
 import { captureFirstTouch } from "@/lib/attribution";
 
 // Згода на cookie. Піксель Meta вантажиться ТІЛЬКИ після згоди і тільки якщо задано NEXT_PUBLIC_META_PIXEL_ID.
-// Подія Lead/Purchase з event_id — у lib/pixel.ts; серверна половина (CAPI) — у api/orders.
+// Події: Purchase (оформлення) і Lead (вишивка на замовлення) з event_id — trackPixel нижче.
+// Серверної половини (Conversions API) ще НЕМАЄ: потрібні ID пікселя й токен — додати в api/orders і api/custom перед рекламою.
 const KEY = "tabun_consent_v1";
 const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 

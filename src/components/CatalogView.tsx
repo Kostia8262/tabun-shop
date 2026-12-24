@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useDialog } from "@/lib/useDialog";
 import {
   DENIMS, GENDERS, MODELS, MOTIFS, SIZES, SORTS,
   applyFilters, countBy, countSize, parseFilters,
@@ -87,6 +88,12 @@ function FilterPanel() {
   const [max, setMax] = useState(f.max ? String(f.max) : "");
   const applyPrice = () => {
     const n = (v: string) => (v && Number(v) > 0 ? String(Math.round(Number(v))) : undefined);
+    if (min && max && Number(min) > Number(max)) {
+      setMin(max);
+      setMax(min);
+      setMany({ min: n(max), max: n(min) });
+      return;
+    }
     if (n(min) !== (f.min ? String(f.min) : undefined) || n(max) !== (f.max ? String(f.max) : undefined)) setMany({ min: n(min), max: n(max) });
   };
   return (
@@ -163,6 +170,7 @@ function FilterPanel() {
 export function CatalogView({ title, subtitle, searchMode }: { title: string; subtitle?: string; searchMode?: boolean }) {
   const { f, page, set, reset, sp } = useFilters();
   const [sheet, setSheet] = useState(false);
+  const sheetRef = useDialog<HTMLDivElement>(sheet, () => setSheet(false));
   const all = applyFilters(f);
   const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
   const cur = Math.min(page, pages);
@@ -184,7 +192,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
       <h1 className="h2">{title}</h1>
       {subtitle && <p className="body-m mt-2 text-fg-muted">{subtitle}</p>}
 
-      <div className="mt-8 flex items-center justify-between gap-3 border-b border-line pb-4 lg:border-0">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 lg:border-0">
         <p className="body-s text-fg-muted">{all.length} {plural(all.length, "товар", "товари", "товарів")}</p>
         <div className="flex items-center gap-2">
           <button className="btn btn-secondary btn-s lg:hidden" onClick={() => setSheet(true)}>
@@ -192,7 +200,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
           </button>
           <label className="body-s flex items-center gap-2">
             <span className="hidden text-fg-muted sm:inline">Сортування:</span>
-            <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} className="h-9 rounded-s border border-line bg-surface px-2 font-semibold">
+            <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label="Сортування" className="h-9 max-w-[160px] rounded-s border border-line bg-surface px-2 font-semibold sm:max-w-none">
               {(Object.keys(SORTS) as SortKey[]).map((k) => (
                 <option key={k} value={k}>{SORTS[k]}</option>
               ))}
@@ -234,7 +242,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
       {sheet && (
         <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Фільтри">
           <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setSheet(false)} />
-          <div className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-m bg-surface">
+          <div ref={sheetRef} className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-m bg-surface">
             <div className="flex h-14 items-center justify-between border-b border-line px-4">
               <p className="h5">Фільтри</p>
               <button className="grid h-10 w-10 place-items-center" aria-label="Закрити" onClick={() => setSheet(false)}><Icon name="close" size={22} /></button>
