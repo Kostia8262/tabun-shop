@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { Icon, Logo } from "./Icon";
 import { COMPANY, COMPANY_EN } from "@/lib/company";
-import { CONSENT } from "@/lib/consent";
-import { AttrField } from "./AttrField";
+import { SubscribeForm } from "./SubscribeForm";
 import { useLang } from "./LangProvider";
 
 const COLS = [
@@ -67,14 +66,7 @@ export function Footer() {
         <div>
           <p className="body-s font-semibold">{t({ uk: "Нові вишивки — першими", en: "Be first to see new designs" })}</p>
           <p className="caption mt-1 text-fg-muted">{t({ uk: "Раз на місяць: свіжі куртки й історії створення.", en: "Once a month: new jackets and the stories behind them." })}</p>
-          <form id="subscribe" className="mt-4 flex gap-2" action="/api/subscribe" method="post">
-            <AttrField />
-            <input type="hidden" name="lang" value={lang} />
-            <input className="input" type="email" name="email" required placeholder={t({ uk: "Ваш e-mail", en: "Your e-mail" })} aria-label={t({ uk: "E-mail для розсилки", en: "E-mail for the newsletter" })} />
-            <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
-            <button className="btn btn-primary shrink-0">{t({ uk: "Підписатися", en: "Subscribe" })}</button>
-          </form>
-          <p className="caption mt-2 text-fg-subtle">{CONSENT[lang].text} <Link href={href("/legal/privacy")} className="underline">{t({ uk: "Конфіденційність", en: "Privacy" })}</Link></p>
+          <SubscribeForm />
         </div>
       </div>
       <div className="container-ws flex flex-col gap-2 border-t border-line py-6 caption text-fg-subtle sm:flex-row sm:justify-between">

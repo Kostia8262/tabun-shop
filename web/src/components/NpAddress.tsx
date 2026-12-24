@@ -50,7 +50,7 @@ function Combo<T>({
         }}
       />
       {show && (
-        <ul id={id + "-list"} role="listbox" className="anim-dropdown absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-s border border-line bg-surface py-1 shadow-[0_8px_24px_#1f1b1626]">
+        <ul id={id + "-list"} role="listbox" className="anim-dropdown absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-s border border-line bg-surface py-1 shadow-(--ws-shadow-m)">
           {loading && items.length === 0 ? (
             <li className="px-3 py-2" aria-busy="true">
               <span className="sr-only">{t({ uk: "Шукаємо…", en: "Searching…" })}</span>

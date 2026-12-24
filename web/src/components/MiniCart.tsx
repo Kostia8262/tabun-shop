@@ -105,9 +105,9 @@ export function MiniCart() {
   const added = lastAdded && getProduct(lastAdded.slug);
 
   return (
-    <div className={`fixed inset-0 z-[60] ${state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t({ uk: "Кошик", en: "Bag" })}>
+    <div className={`fixed inset-0 z-(--z-drawer) ${state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t({ uk: "Кошик", en: "Bag" })}>
       <div data-state={state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setCartOpen(false)} />
-      <aside ref={ref} tabIndex={-1} data-state={state} className="anim-drawer-right absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-[-12px_0_32px_#1f1b161f] outline-none sm:w-[440px]">
+      <aside ref={ref} tabIndex={-1} data-state={state} className="anim-drawer-right absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-(--ws-shadow-drawer) outline-none sm:w-[440px]">
         <div className="flex h-16 items-center justify-between border-b border-line px-5">
           <h2 className="h5">{t({ uk: "Кошик", en: "Your bag" })}{cart.length ? ` · ${cart.reduce((n, l) => n + l.qty, 0)}` : ""}</h2>
           <button className="grid h-10 w-10 place-items-center" aria-label={t({ uk: "Закрити кошик", en: "Close bag" })} onClick={() => setCartOpen(false)}>

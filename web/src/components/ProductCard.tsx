@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { formatPrice, ptext, totalStock, type Product } from "@/lib/catalog";
+import { formatPrice, ptext, type Product } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { JacketArt } from "./JacketArt";
+import { Badge, productBadges } from "./Badge";
 import { useLang } from "./LangProvider";
 
 export function ProductImage({ product, index = 0, className = "", sizes }: { product: Product; index?: number; className?: string; sizes?: string }) {
@@ -44,18 +45,13 @@ export function FavoriteButton({ slug, className = "" }: { slug: string; classNa
   );
 }
 
-export function Badge({ children, tone = "accent" }: { children: React.ReactNode; tone?: "accent" | "sale" | "muted" }) {
-  const cls =
-    tone === "sale" ? "bg-accent text-surface" : tone === "muted" ? "bg-surface-alt text-fg-subtle" : "bg-accent-soft text-accent";
-  return <span className={`label-s inline-block h-6 max-w-full truncate rounded-xs px-2 leading-6 ${cls}`}>{children}</span>;
-}
-
 export function ProductCard({ product }: { product: Product }) {
   useStore(); // підписка на живі залишки
   const { lang, href, t } = useLang();
   const txt = ptext(product, lang);
-  const soldOut = totalStock(product) === 0;
-  const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
+  const discount = product.oldPrice && product.oldPrice > product.price;
+  // Лише плашки, що відрізняють куртку: немає / знижка / остання / новинка. На фото — не більше двох.
+  const badges = productBadges(product, lang).slice(0, 2);
   return (
     // Обгортка .fade-up — поява при прокрутці (translate); підйом на hover — на внутрішньому блоці, щоб не сваритись за transition.
     <div className="fade-up">
@@ -63,9 +59,11 @@ export function ProductCard({ product }: { product: Product }) {
       <Link href={href(`/product/${product.slug}`)} className="block">
       <div className="relative aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
         <ProductImage product={product} className="transition-[scale] duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]" sizes="(min-width:1024px) 25vw, 50vw" />
-        <div className="absolute left-2 right-12 top-2 flex sm:left-3 sm:top-3">
-          {soldOut ? <Badge tone="muted">{t({ uk: "Немає в наявності", en: "Out of stock" })}</Badge> : discount ? <Badge tone="sale">−{discount}%</Badge> : <Badge>{t({ uk: "Вишивка гладдю", en: "Satin-stitch embroidery" })}</Badge>}
-        </div>
+        {badges.length > 0 && (
+          <div className="absolute left-2 right-12 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3">
+            {badges.map((b) => <Badge key={b.tone} tone={b.tone}>{b.label}</Badge>)}
+          </div>
+        )}
       </div>
       <div className="mt-3 space-y-1">
         <p className="body-s font-medium text-fg">{txt.name}</p>

@@ -19,7 +19,7 @@ const T = {
     pickMotif: "Обери свій мотив",
     models: (n: number) => `${n} моделей`,
     howLabel: "Як ми вишиваємо",
-    howTitle: "Від ескізу до останнього стібка — 3 тижні",
+    howTitle: "Як народжується вишивка",
     steps: [
       ["01", "Ескіз", "Малюємо візерунок під конкретну куртку: розмір спинки, кишені, комір."],
       ["02", "Нитки", "Підбираємо до 20 відтінків на одну вишивку й переносимо малюнок на денім."],
@@ -47,7 +47,7 @@ const T = {
     pickMotif: "Pick your motif",
     models: (n: number) => `${n} ${n === 1 ? "design" : "designs"}`,
     howLabel: "How we embroider",
-    howTitle: "From sketch to the last stitch — 3 weeks",
+    howTitle: "How the embroidery is made",
     steps: [
       ["01", "Sketch", "We draw the design for a specific jacket: the size of the back, the pockets, the collar."],
       ["02", "Thread", "We pick up to 20 shades for one piece and transfer the drawing onto the denim."],

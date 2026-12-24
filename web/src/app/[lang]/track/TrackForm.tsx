@@ -74,13 +74,13 @@ export function TrackForm() {
   };
 
   if (res) {
-    const color = STATUS_COLOR[res.status] ?? "#7a716a";
+    const color = STATUS_COLOR[res.status] ?? "var(--ws-fg-subtle)";
     return (
       <div className="mt-8 motion-safe:animate-[tabun-rise_.35s_ease-out]">
         <article className="rounded-m border border-line bg-surface p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 ref={head} tabIndex={-1} className="h5 outline-none">{t.order} {res.number}</h2>
-            <span className="caption rounded-xs px-2 py-0.5 font-semibold" style={{ color, background: `${color}1f` }}>{res.statusLabel}</span>
+            <span className="caption rounded-xs px-2 py-0.5 font-semibold" style={{ color, background: `color-mix(in srgb, ${color} 12%, transparent)` }}>{res.statusLabel}</span>
           </div>
           <p className="caption mt-1 text-fg-subtle">{t.from} {new Date(res.createdAt).toLocaleDateString(LOCALE[lang])}</p>
 

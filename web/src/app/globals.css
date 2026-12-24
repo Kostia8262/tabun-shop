@@ -22,19 +22,46 @@
   --ws-focus: #5f75a0;
   --ws-error: #b3261e;
   --ws-success: #3f6b3a;
+  --ws-success-soft: #e4e7dd; /* success 12 % поверх surface */
   --ws-disabled-bg: #ede5d8;
   --ws-disabled-fg: #9c8e79;
   --ws-overlay: #1f1b1680;
 
   --ws-page-margin: 16px;
   --ws-section-y: 56px;
-  --ws-header-h: 56px;
+  /* Шапка: --ws-header-bar-h — рядок з логотипом і кнопками; --ws-header-h — уся липка шапка
+     (стрічка «Безкоштовна доставка…» у два рядки на телефоні + рядок; на lg — стрічка + сервісний рядок 36 + рядок).
+     Заміряно за Header.tsx: 99 / 139 px. Змінили шапку — переміряйте. */
+  --ws-header-bar-h: 56px;
+  --ws-header-h: 99px;
+  --ws-sticky-top: calc(var(--ws-header-h) + 24px);
+
+  /* Шар (z-index): шапка < затемнення й плаваючі кнопки < шухляди й модалки < сповіщення. */
+  --z-header: 40;
+  --z-overlay: 50;
+  --z-drawer: 60;
+  --z-toast: 70;
+
+  /* Тіні. drawer — для правої шухляди (тінь ліворуч), drawer-l — для лівої. */
+  --ws-shadow-s: 0 4px 12px #1f1b1614;
+  --ws-shadow-m: 0 12px 32px #1f1b161f;
+  --ws-shadow-drawer: -12px 0 32px #1f1b161f;
+  --ws-shadow-drawer-l: 12px 0 32px #1f1b161f;
+
+  /* Ширина рядка тексту: підказки, ліди, довгі абзаци. */
+  --measure-s: 420px;
+  --measure-m: 560px;
+  --measure-l: 720px;
+
+  /* Легке підсвічування на наведенні (прозорі кнопки, іконки). */
+  --ws-hover-tint: #1f1b160f;
 }
 @media (min-width: 1024px) {
   :root {
     --ws-page-margin: 64px;
     --ws-section-y: 96px;
-    --ws-header-h: 72px;
+    --ws-header-bar-h: 72px;
+    --ws-header-h: 139px;
   }
 }
 
@@ -58,6 +85,7 @@
   --color-focus: var(--ws-focus);
   --color-error: var(--ws-error);
   --color-success: var(--ws-success);
+  --color-success-soft: var(--ws-success-soft);
   --color-disabled-bg: var(--ws-disabled-bg);
   --color-disabled-fg: var(--ws-disabled-fg);
 
@@ -113,7 +141,7 @@ body {
   .btn-primary:hover { background: var(--ws-primary-hover); }
   .btn-primary:active { background: var(--ws-primary-pressed); }
   .btn-secondary { background: transparent; color: var(--ws-fg); border: 1px solid var(--ws-border-strong); }
-  .btn-secondary:hover { background: #1f1b160f; }
+  .btn-secondary:hover { background: var(--ws-hover-tint); }
   .btn-accent { background: var(--ws-accent); color: var(--ws-on-accent); }
   .btn-accent:hover { background: var(--ws-accent-hover); }
   .btn:disabled { background: var(--ws-disabled-bg); color: var(--ws-disabled-fg); border-color: transparent; cursor: not-allowed; }
@@ -126,6 +154,25 @@ body {
   textarea.input { height: auto; padding-block: 10px; }
 
   .link-arrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+
+  /* Середня кнопка: 40 px — між .btn-s (36) і .btn (44), для рядків з іконками й чипами. */
+  .btn-m { height: 40px; padding-inline: 20px; }
+
+  /* Чип розміру або фільтра. Вибраний — aria-checked (radio) або aria-pressed (toggle). */
+  .chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; min-width: 44px; padding-inline: 12px; border: 1px solid var(--ws-border); border-radius: var(--radius-s); background: var(--ws-surface); color: var(--ws-fg); font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast) var(--ease-out); }
+  .chip:hover:not(:disabled) { border-color: var(--ws-border-strong); }
+  .chip:not(:disabled):active { transform: scale(.97); }
+  .chip[aria-checked="true"], .chip[aria-pressed="true"] { background: var(--ws-primary); border-color: var(--ws-primary); color: var(--ws-on-primary); }
+  .chip:disabled, .chip[aria-disabled="true"] { color: var(--ws-disabled-fg); text-decoration: line-through; border-color: var(--ws-border); background: transparent; cursor: not-allowed; }
+  .chip:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
+
+  /* Кругла кнопка-іконка 40×40 (шапка, закриття шухляд і модалок). */
+  .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; color: inherit; flex-shrink: 0; transition: background-color var(--dur-fast); }
+  .icon-btn:hover { background: var(--ws-surface-alt); }
+  .icon-btn:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
+
+  /* Лічильник на іконці в шапці (кошик, обране). Колір — класом bg-*. */
+  .counter { display: grid; place-items: center; height: 18px; min-width: 18px; padding-inline: 4px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; color: var(--ws-surface); }
 }
 
 /* Довгі тексти: оферта, політики, доставка, догляд. */

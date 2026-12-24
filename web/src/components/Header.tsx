@@ -46,7 +46,7 @@ export function Header() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-40 bg-bg">
+    <header className="sticky top-0 z-(--z-header) bg-bg">
       <div className="bg-primary py-2 text-center text-on-primary">
         <p className="label-s px-4">
           {t({ uk: `Безкоштовна доставка від ${formatPrice(FREE_SHIPPING_FROM)} · вишиваємо на замовлення від 21 дня`, en: `Free delivery over ${formatPrice(FREE_SHIPPING_FROM)} · custom embroidery from 21 days` })}
@@ -71,7 +71,7 @@ export function Header() {
       </div>
 
       <div className="border-b border-line">
-        <div className="container-ws flex h-[var(--ws-header-h)] items-center gap-3 lg:gap-6">
+        <div className="container-ws flex h-(--ws-header-bar-h) items-center gap-3 lg:gap-6">
           <button className="grid h-10 w-10 place-items-center lg:hidden" aria-label={t({ uk: "Меню", en: "Menu" })} onClick={() => setMobile(true)}>
             <Icon name="menu" size={24} />
           </button>
@@ -99,13 +99,13 @@ export function Header() {
             <Link href={href("/favorites")} className="relative grid h-10 w-10 place-items-center" aria-label={t({ uk: "Обране", en: "Favourites" }) + (favorites.length ? t({ uk: `, товарів: ${favorites.length}`, en: `, items: ${favorites.length}` }) : "")}>
               <Icon name="heart" size={22} />
               {favorites.length > 0 && (
-                <span key={favBump} className={`absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1 text-[11px] font-semibold text-surface ${favBump ? "anim-bump" : ""}`}>{favorites.length}</span>
+                <span key={favBump} className={`counter absolute right-0.5 top-0.5 bg-primary ${favBump ? "anim-bump" : ""}`}>{favorites.length}</span>
               )}
             </Link>
             <button className="relative grid h-10 w-10 place-items-center" aria-label={t({ uk: `Кошик, товарів: ${count}`, en: `Bag, items: ${count}` })} onClick={() => setCartOpen(true)}>
               <Icon name="bag" size={22} />
               {count > 0 && (
-                <span key={cartBump} className={`absolute right-0.5 top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[11px] font-semibold text-surface ${cartBump ? "anim-bump" : ""}`}>
+                <span key={cartBump} className={`counter absolute right-0.5 top-0.5 bg-accent ${cartBump ? "anim-bump" : ""}`}>
                   {count}
                 </span>
               )}
@@ -127,7 +127,7 @@ function MobileSearch({ onClose, state }: { onClose: () => void; state: PanelSta
   const ref = useDialog<HTMLDivElement>(state === "open", onClose);
   const { t } = useLang();
   return (
-        <div ref={ref} role="dialog" aria-modal="true" aria-label={t({ uk: "Пошук", en: "Search" })} data-state={state} className="anim-dropdown fixed inset-0 z-50 bg-bg p-4 lg:hidden">
+        <div ref={ref} role="dialog" aria-modal="true" aria-label={t({ uk: "Пошук", en: "Search" })} data-state={state} className="anim-dropdown fixed inset-0 z-(--z-drawer) bg-bg p-4 lg:hidden">
           <div className="flex items-center gap-2">
             <div className="flex-1">
               <SearchBox autoFocus />
@@ -167,8 +167,8 @@ function CatalogMenu({ onClose, state }: { onClose: () => void; state: PanelStat
   const women = PRODUCTS.filter((p) => p.gender === "zhinochi");
   return (
     <>
-      <div data-state={state} className="anim-overlay fixed inset-0 top-[calc(var(--ws-header-h)+72px)] z-30 bg-[var(--ws-overlay)]" onClick={onClose} />
-      <div ref={ref} role="dialog" aria-label={t({ uk: "Меню каталогу", en: "Shop menu" })} data-state={state} className={`anim-dropdown absolute inset-x-0 z-40 border-b border-line bg-surface shadow-[0_12px_32px_#1f1b1614] ${state === "closing" ? "pointer-events-none" : ""}`}>
+      <div data-state={state} className="anim-overlay fixed inset-0 top-(--ws-header-h) z-30 bg-[var(--ws-overlay)]" onClick={onClose} />
+      <div ref={ref} role="dialog" aria-label={t({ uk: "Меню каталогу", en: "Shop menu" })} data-state={state} className={`anim-dropdown absolute inset-x-0 z-40 border-b border-line bg-surface shadow-(--ws-shadow-m) ${state === "closing" ? "pointer-events-none" : ""}`}>
         <div className="container-ws grid grid-cols-[260px_1fr_1fr] gap-10 py-8">
           <nav className="flex flex-col border-r border-line pr-6">
             {(Object.keys(GENDERS) as GenderKey[]).map((g, i) => (
@@ -219,9 +219,9 @@ function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState
   const ref = useDialog<HTMLDivElement>(state === "open", onClose);
   const { lang, href, t } = useLang();
   return (
-    <div className={`fixed inset-0 z-50 lg:hidden ${state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t({ uk: "Меню", en: "Menu" })}>
+    <div className={`fixed inset-0 z-(--z-drawer) lg:hidden ${state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t({ uk: "Меню", en: "Menu" })}>
       <div data-state={state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={onClose} />
-      <div ref={ref} data-state={state} className="anim-drawer-left absolute inset-y-0 left-0 flex w-[88%] max-w-[360px] flex-col overflow-y-auto bg-surface shadow-[12px_0_32px_#1f1b161f]">
+      <div ref={ref} data-state={state} className="anim-drawer-left absolute inset-y-0 left-0 flex w-[88%] max-w-[360px] flex-col overflow-y-auto bg-surface shadow-(--ws-shadow-drawer-l)">
         <div className="flex h-14 items-center justify-between border-b border-line px-4">
           <Logo />
           <button className="grid h-10 w-10 place-items-center" aria-label={t({ uk: "Закрити меню", en: "Close menu" })} onClick={onClose}>
@@ -313,7 +313,7 @@ function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
         <button className="btn btn-primary btn-s h-9 rounded-full">{t({ uk: "Знайти", en: "Search" })}</button>
       </form>
       {open && term && (
-        <div className="anim-dropdown absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1614]">
+        <div className="anim-dropdown absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-m border border-line bg-surface p-4 shadow-(--ws-shadow-m)">
           {motifs.length > 0 && (
             <>
               <p className="label-s mb-2 text-fg-subtle">{t({ uk: "Мотиви", en: "Motifs" })}</p>

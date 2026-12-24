@@ -41,7 +41,7 @@ export function MessengerWidget() {
   // При відкритому кошику кнопка ховається: інакше лягає поверх «Продовжити покупки».
   if (!ready || cartOpen) return null;
   return (
-    <div ref={box} className="anim-pop fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+    <div ref={box} className="anim-pop fixed bottom-4 right-4 z-(--z-overlay) flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
       {open && (
         <ul id="messenger-list" className="anim-stagger flex flex-col gap-2" aria-label={t({ uk: "Месенджери", en: "Messengers" })}>
           {ITEMS.map((m) => (
@@ -50,7 +50,7 @@ export function MessengerWidget() {
                 href={m.href}
                 {...(m.blank ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-full border border-line bg-surface py-2 pl-2 pr-4 shadow-[0_8px_24px_#1f1b1626] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[.97]"
+                className="flex items-center gap-3 rounded-full border border-line bg-surface py-2 pl-2 pr-4 shadow-(--ws-shadow-m) transition-transform duration-150 hover:-translate-y-0.5 active:scale-[.97]"
               >
                 <span className="grid h-9 w-9 place-items-center rounded-full text-white" style={{ background: m.color }}>
                   <Icon name={m.key} size={18} strokeWidth={1.8} />
@@ -68,7 +68,7 @@ export function MessengerWidget() {
         aria-controls="messenger-list"
         aria-label={open ? t({ uk: "Закрити", en: "Close" }) : t({ uk: "Написати нам у месенджер", en: "Message us" })}
         title={t({ uk: "Написати нам", en: "Message us" })}
-        className="relative grid h-[52px] w-[52px] place-items-center rounded-full bg-primary text-on-primary shadow-[0_10px_30px_#2b3a5566] transition-transform hover:-translate-y-0.5 hover:scale-105 active:scale-95 sm:h-[60px] sm:w-[60px]"
+        className="relative grid h-[52px] w-[52px] place-items-center rounded-full bg-primary text-on-primary shadow-(--ws-shadow-m) transition-transform hover:-translate-y-0.5 hover:scale-105 active:scale-95 sm:h-[60px] sm:w-[60px]"
       >
         {!open && <span className="pointer-events-none absolute inset-0 animate-[tabun-ping_2.4s_cubic-bezier(0,0,.2,1)_infinite] rounded-full bg-primary opacity-50 motion-reduce:hidden" />}
         <Icon key={open ? "close" : "chat"} name={open ? "close" : "chat"} size={24} className="anim-fade relative" />

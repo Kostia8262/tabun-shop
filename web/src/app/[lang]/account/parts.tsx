@@ -185,7 +185,7 @@ export function Profile({ phone, initial, orders }: { phone: string; initial: In
                   <li key={o.number} className="rounded-m border border-line bg-surface p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="body-s font-semibold">{lang === "en" ? "No." : "№"} {o.number}</span>
-                      <span className="caption rounded-xs px-2 py-0.5 font-semibold" style={{ color: STATUS_COLOR[o.status], background: `${STATUS_COLOR[o.status] ?? "#7a716a"}1f` }}>{statusLabel(o.status, lang)}</span>
+                      <span className="caption rounded-xs px-2 py-0.5 font-semibold" style={{ color: STATUS_COLOR[o.status] ?? "var(--ws-fg-subtle)", background: `color-mix(in srgb, ${STATUS_COLOR[o.status] ?? "var(--ws-fg-subtle)"} 12%, transparent)` }}>{statusLabel(o.status, lang)}</span>
                     </div>
                     <p className="caption mt-1 text-fg-subtle">{new Date(o.created_at).toLocaleDateString(LOCALE[lang])} · {carrierLabel(o.carrier, lang)}: {o.city}, {o.branch}</p>
                     <ul className="body-s mt-3 space-y-1">

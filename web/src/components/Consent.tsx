@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLang } from "./LangProvider";
 import { useEffect, useState } from "react";
 import { captureFirstTouch } from "@/lib/attribution";
+import { useStore } from "@/lib/store";
 
 // Банер cookie. Рішення власника 24.12.2026: поки налагоджується статистика, піксель Meta вантажиться ВСІМ
 // (якщо задано NEXT_PUBLIC_META_PIXEL_ID), банер лише повідомляє. Повернути згоду — умова в useEffect нижче.
@@ -36,6 +37,7 @@ export function Consent() {
   const { t, href } = useLang();
   const [state, setState] = useState<"unknown" | "yes" | "no" | "loading">("loading");
   const [leaving, setLeaving] = useState(false);
+  const { cartOpen } = useStore();
 
   useEffect(() => {
     captureFirstTouch();
@@ -55,8 +57,10 @@ export function Consent() {
       window.dispatchEvent(new Event("tabun:consent-seen")); // MessengerWidget чекає, поки банер зникне
     }, reduce ? 0 : 250);
   };
+  // Шар — під шапкою (--z-header − 1): плашка не лягає ні на шухляди й модалки, ні на мобільне меню всередині шапки.
+  // Поки відкрито кошик — схована зовсім (стан зберігається, без повторної анімації появи).
   return (
-    <div data-state={leaving ? "closing" : "open"} className="anim-cookie fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1626] sm:p-5" role="region" aria-label={t({ uk: "Згода на cookie", en: "Cookie notice" })}>
+    <div data-state={leaving ? "closing" : "open"} className={`anim-cookie fixed inset-x-3 bottom-3 z-[calc(var(--z-header)-1)] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-(--ws-shadow-m) sm:p-5 ${cartOpen ? "invisible" : ""}`} role="region" aria-label={t({ uk: "Згода на cookie", en: "Cookie notice" })}>
       <p className="body-s">
         {t({ uk: "Ми використовуємо cookie, щоб працював кошик і щоб рахувати, яка реклама приводить покупців.", en: "We use cookies to keep your bag working and to see which ads bring us customers." })}{" "}
         <Link href={href("/legal/cookies")} className="underline">{t({ uk: "Детальніше", en: "Learn more" })}</Link>

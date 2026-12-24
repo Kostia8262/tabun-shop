@@ -129,7 +129,7 @@ function FilterPanel() {
   return (
     <div>
       <div className="flex items-center justify-between pb-3">
-        <p className="body-s flex items-center gap-2 font-semibold"><Icon name="filter" size={16} /> {t.filters} {chips.length ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] text-on-primary">{chips.length}</span> : null}</p>
+        <p className="body-s flex items-center gap-2 font-semibold"><Icon name="filter" size={16} /> {t.filters} {chips.length ? <span className="counter bg-primary">{chips.length}</span> : null}</p>
         {chips.length > 0 && <button onClick={reset} className="link-arrow">{t.resetAll}</button>}
       </div>
       {chips.length > 0 && (
@@ -275,7 +275,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
       </div>
 
       {sheetP.mounted && (
-        <div className={`fixed inset-0 z-[60] lg:hidden ${sheetP.state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t.filters}>
+        <div className={`fixed inset-0 z-(--z-drawer) lg:hidden ${sheetP.state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t.filters}>
           <div data-state={sheetP.state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setSheet(false)} />
           <div ref={sheetRef} data-state={sheetP.state} className="anim-sheet absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-m bg-surface">
             <div className="flex h-14 items-center justify-between border-b border-line px-4">

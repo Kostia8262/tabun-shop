@@ -7,28 +7,29 @@ import { SIZES, SIZE_TABLE, formatPrice, getProduct, ptext, totalStock, type Siz
 import { useStore } from "@/lib/store";
 import { useLang } from "./LangProvider";
 import { Icon } from "./Icon";
-import { Badge, FavoriteButton } from "./ProductCard";
+import { FavoriteButton } from "./ProductCard";
+import { Badge, badgeLabel, productBadges } from "./Badge";
 
 export { SIZE_TABLE };
 
 const T = {
   uk: {
     size: "Розмір", chest: "Груди, см", length: "Довжина, см", sleeve: "Рукав, см",
-    satin: "Вишивка гладдю", soldOut: "Немає в наявності", inStock: "В наявності", embroidery: "Вишивка",
+    soldOut: "Немає в наявності", embroidery: "Вишивка",
     sizeGuide: "Таблиця розмірів", lastOne: "Остання", chooseSize: "Оберіть розмір",
     lastLeft: "Залишилась остання куртка в цьому розмірі", add: "Додати в кошик", added: "Додано",
     customPre: "Цю вишивку можна замовити під ваш розмір — ", customLink: "вишивка на замовлення", customPost: ", від 21 дня.",
-    ship: "Відправка завтра · Нова пошта по Україні", returns: "Обмін і повернення 14 днів",
+    ship: "Відправка за 1–2 робочі дні · Нова пошта по Україні", returns: "Обмін і повернення 14 днів",
     machine: "Машинна вишивка гладдю, кожну куртку перевіряємо вручну", close: "Закрити",
     measure: "Міряйте по найширшій частині грудей. Між розмірами — беріть більший: денім не тягнеться.",
   },
   en: {
     size: "Size", chest: "Chest, cm", length: "Length, cm", sleeve: "Sleeve, cm",
-    satin: "Satin-stitch embroidery", soldOut: "Out of stock", inStock: "In stock", embroidery: "Embroidery",
+    soldOut: "Out of stock", embroidery: "Embroidery",
     sizeGuide: "Size guide", lastOne: "Last one", chooseSize: "Choose a size",
     lastLeft: "Only one jacket left in this size", add: "Add to cart", added: "Added",
     customPre: "We can embroider this design in your size — ", customLink: "custom embroidery", customPost: ", from 21 days.",
-    ship: "Ships tomorrow · Nova Poshta within Ukraine", returns: "14-day exchanges and returns",
+    ship: "Ships in 1–2 working days · Nova Poshta within Ukraine", returns: "14-day exchanges and returns",
     machine: "Machine satin-stitch embroidery, every jacket checked by hand", close: "Close",
     measure: "Measure around the fullest part of your chest. Between sizes? Go up one: denim doesn't stretch.",
   },
@@ -88,8 +89,8 @@ export function BuyBox({ slug }: { slug: string }) {
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        <Badge>{t.satin}</Badge>
-        <Badge tone="muted">{soldOut ? t.soldOut : t.inStock}</Badge>
+        {productBadges(p, lang).map((b) => <Badge key={b.tone} tone={b.tone}>{b.label}</Badge>)}
+        {!soldOut && <Badge tone="instock">{badgeLabel("instock", lang)}</Badge>}
       </div>
       <h1 className="h3 mt-4">{txt.name}</h1>
       <p className="body-s mt-2 text-fg-muted">{t.embroidery}: {txt.embroidery}</p>
@@ -152,7 +153,7 @@ export function BuyBox({ slug }: { slug: string }) {
       </ul>
 
       {guideP.mounted && (
-        <div className={`fixed inset-0 z-[60] grid place-items-end sm:place-items-center ${guideP.state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t.sizeGuide}>
+        <div className={`fixed inset-0 z-(--z-drawer) grid place-items-end sm:place-items-center ${guideP.state === "closing" ? "pointer-events-none" : ""}`} role="dialog" aria-modal="true" aria-label={t.sizeGuide}>
           <div data-state={guideP.state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setGuide(false)} />
           <div ref={guideRef} data-state={guideP.state} className="anim-sheet anim-sheet-pop relative w-full rounded-t-m bg-surface p-6 sm:max-w-[560px] sm:rounded-m">
             <div className="mb-4 flex items-center justify-between">
