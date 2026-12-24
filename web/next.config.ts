@@ -4,6 +4,8 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   images: { unoptimized: true },
+  // За проксі LiteSpeed Host = 127.0.0.1:3021, тому домен стенду дозволяємо явно (перевірка Origin у server actions).
+  experimental: { serverActions: { allowedOrigins: ["tabun.mycomputer.education"], bodySizeLimit: "64kb" } },
   async headers() {
     return [
       {

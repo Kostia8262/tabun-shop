@@ -45,6 +45,7 @@ export function Badge({ children, tone = "accent" }: { children: React.ReactNode
 }
 
 export function ProductCard({ product }: { product: Product }) {
+  useStore(); // підписка на живі залишки
   const soldOut = totalStock(product) === 0;
   const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
   return (

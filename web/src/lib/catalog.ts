@@ -101,6 +101,15 @@ export function getProduct(slug: string) {
   return PRODUCTS.find((p) => p.slug === slug);
 }
 
+// Живі залишки зі складу (GET /api/stock) замінюють стартові числа з каталогу. Викликає StoreProvider у браузері.
+export function applyLiveStock(map: Record<string, number>) {
+  for (const p of PRODUCTS)
+    for (const sz of SIZES) {
+      const v = map[`${p.slug}-${sz}`];
+      if (typeof v === "number" && Number.isFinite(v)) p.stock[sz] = Math.max(0, v);
+    }
+}
+
 export function totalStock(p: Product) {
   return SIZES.reduce((n, sz) => n + p.stock[sz], 0);
 }
@@ -198,3 +207,12 @@ export function countBy<K extends string>(f: Filters, key: "motif" | "model" | "
 export function countSize(f: Filters, sz: Size) {
   return applyFilters(f, "size").filter((p) => p.stock[sz] > 0).length;
 }
+
+// Таблиця розмірів: розмір, UA, обхват грудей, довжина спинки, довжина рукава (см).
+export const SIZE_TABLE = [
+  ["S", "44", "96–100", "60", "62"],
+  ["M", "46", "100–104", "61", "63"],
+  ["L", "48", "104–108", "62", "64"],
+  ["XL", "50", "108–112", "63", "65"],
+  ["XXL", "52", "112–116", "64", "66"],
+];

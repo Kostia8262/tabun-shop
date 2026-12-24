@@ -1,0 +1,82 @@
+// Довідники для адмінки й сервера (без залежностей від бази — можна імпортувати і в клієнтський код).
+
+export const ORDER_STATUSES = [
+  { id: "new", label: "Нове", tone: "accent" },
+  { id: "confirmed", label: "Підтверджене", tone: "primary" },
+  { id: "packed", label: "Зібране", tone: "primary" },
+  { id: "shipped", label: "Відправлене", tone: "primary" },
+  { id: "delivered", label: "Отримане", tone: "success" },
+  { id: "cancelled", label: "Скасоване", tone: "muted" },
+  { id: "returned", label: "Повернення", tone: "muted" },
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number]["id"];
+export const statusLabel = (s: string) => ORDER_STATUSES.find((x) => x.id === s)?.label ?? s;
+export const statusTone = (s: string) => ORDER_STATUSES.find((x) => x.id === s)?.tone ?? "muted";
+export const isStatus = (s: string): s is OrderStatus => ORDER_STATUSES.some((x) => x.id === s);
+
+// Як статус впливає на склад: reserved — товар відкладено (on_hand не змінюється), sold — товар пішов зі складу.
+export function stockState(s: string): "reserved" | "sold" | "none" {
+  if (s === "new" || s === "confirmed" || s === "packed") return "reserved";
+  if (s === "shipped" || s === "delivered") return "sold";
+  return "none";
+}
+// Наступний крок для великої кнопки в картці замовлення.
+export const NEXT_STATUS: Record<string, OrderStatus | undefined> = { new: "confirmed", confirmed: "packed", packed: "shipped", shipped: "delivered" };
+
+export const CHANNELS = [
+  { id: "site", label: "Сайт" },
+  { id: "instagram", label: "Instagram" },
+  { id: "etsy", label: "Etsy" },
+  { id: "phone", label: "Телефон / месенджер" },
+  { id: "offline", label: "Офлайн" },
+  { id: "other", label: "Інше" },
+] as const;
+export const channelLabel = (c: string) => CHANNELS.find((x) => x.id === c)?.label ?? c;
+
+export const PAYMENTS = [
+  { id: "card", label: "Карткою онлайн" },
+  { id: "cod", label: "Накладений платіж" },
+  { id: "transfer", label: "Переказ на рахунок" },
+  { id: "etsy", label: "Через Etsy" },
+  { id: "cash", label: "Готівкою" },
+] as const;
+export const paymentLabel = (p: string) => PAYMENTS.find((x) => x.id === p)?.label ?? p;
+
+export const CARRIERS = [
+  { id: "np", label: "Нова пошта" },
+  { id: "ukrposhta", label: "Укрпошта" },
+  { id: "intl", label: "Міжнародна" },
+  { id: "pickup", label: "Самовивіз" },
+] as const;
+export const carrierLabel = (c: string) => CARRIERS.find((x) => x.id === c)?.label ?? (c || "—");
+
+export function trackingUrl(carrier: string, ttn: string) {
+  if (!ttn) return "";
+  const t = encodeURIComponent(ttn.replace(/\s/g, ""));
+  if (carrier === "np") return `https://novaposhta.ua/tracking/?cargo_number=${t}`;
+  if (carrier === "ukrposhta") return `https://track.ukrposhta.ua/tracking_UA.html?barcode=${t}`;
+  return "";
+}
+
+export const CUSTOM_STATUSES = [
+  { id: "new", label: "Нова" },
+  { id: "sketch", label: "Готуємо ескіз" },
+  { id: "agreed", label: "Погоджено" },
+  { id: "in_work", label: "Вишиваємо" },
+  { id: "done", label: "Готово" },
+  { id: "cancelled", label: "Скасовано" },
+] as const;
+export const customStatusLabel = (s: string) => CUSTOM_STATUSES.find((x) => x.id === s)?.label ?? s;
+
+export const MOVE_LABELS: Record<string, string> = {
+  init: "Стартовий залишок",
+  receive: "Прихід",
+  adjust: "Коригування",
+  writeoff: "Списання",
+  reserve: "Резерв під замовлення",
+  release: "Зняття резерву",
+  ship: "Відправлено",
+  unship: "Відправку скасовано",
+  return: "Повернення на склад",
+  sale: "Продаж",
+};

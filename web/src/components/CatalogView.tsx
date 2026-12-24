@@ -1,5 +1,7 @@
 "use client";
 
+import { useStore } from "@/lib/store";
+
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -168,6 +170,7 @@ function FilterPanel() {
 }
 
 export function CatalogView({ title, subtitle, searchMode }: { title: string; subtitle?: string; searchMode?: boolean }) {
+  useStore(); // перерахунок фільтрів, коли підтягнулись живі залишки
   const { f, page, set, reset, sp } = useFilters();
   const [sheet, setSheet] = useState(false);
   const sheetRef = useDialog<HTMLDivElement>(sheet, () => setSheet(false));

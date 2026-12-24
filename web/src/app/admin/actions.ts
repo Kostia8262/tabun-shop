@@ -1,0 +1,181 @@
+"use server";
+
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { SIZES, type Size } from "@/lib/catalog";
+import { checkPassword, endSession, requireAdmin, startSession } from "@/lib/auth";
+import { getDb, now, setSetting } from "@/lib/db";
+import { addAdminNotification, notifyEmails, sendEmail, sendTelegram } from "@/lib/notify";
+import { rateLimited } from "@/lib/server";
+import { createOrder, receiveStock, setOrderStatus, setStock, ShopError, updateOrderFields } from "@/lib/shop";
+import { CARRIERS, CHANNELS, CUSTOM_STATUSES, isStatus, PAYMENTS } from "@/lib/shop-meta";
+
+export type ActionState = { ok?: string; error?: string } | null;
+
+const s = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
+const n = (fd: FormData, k: string) => {
+  const v = s(fd, k, 20).replace(",", ".");
+  return v === "" ? null : Math.round(Number(v));
+};
+function fail(e: unknown): ActionState {
+  if (e instanceof ShopError) return { error: e.message };
+  console.error(e);
+  return { error: "Не вдалося зберегти — спробуйте ще раз" };
+}
+async function clientIp() {
+  const h = await headers();
+  const parts = (h.get("x-forwarded-for") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  return parts[parts.length - 1] || "local";
+}
+
+// ---------- Вхід ----------
+
+export async function login(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ip = await clientIp();
+  if (rateLimited(`login:${ip}`, 5, 15 * 60_000)) return { error: "Забагато спроб. Зачекайте 15 хвилин." };
+  if (!checkPassword(s(fd, "password", 200))) return { error: "Невірний пароль" };
+  await startSession(ip, (await headers()).get("user-agent") || "");
+  redirect("/admin");
+}
+
+export async function logout(fd: FormData) {
+  await endSession(fd.get("all") === "1");
+  redirect("/admin/login");
+}
+
+// ---------- Склад ----------
+
+export async function stockAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const by = await requireAdmin();
+  const sku = s(fd, "sku", 80), mode = s(fd, "mode", 10), note = s(fd, "note", 300);
+  try {
+    if (mode === "receive") {
+      const qty = n(fd, "qty") ?? 0;
+      const v = receiveStock(sku, qty, n(fd, "unit_cost"), note || "прихід", by);
+      revalidatePath("/admin/stock");
+      return { ok: `+${qty} шт. Тепер на складі ${v.on_hand}, доступно ${v.on_hand - v.reserved}` };
+    }
+    const target = n(fd, "on_hand");
+    if (target == null) return { error: "Вкажіть кількість" };
+    const v = setStock(sku, target, mode === "writeoff" ? "writeoff" : "adjust", note, by);
+    revalidatePath("/admin/stock");
+    return { ok: `Збережено: на складі ${v.on_hand}` };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ---------- Замовлення ----------
+
+export async function changeStatus(_: ActionState, fd: FormData): Promise<ActionState> {
+  const by = await requireAdmin();
+  const number = s(fd, "number", 40), to = s(fd, "status", 20);
+  if (!isStatus(to)) return { error: "Невідомий статус" };
+  try {
+    setOrderStatus(number, to, by);
+    revalidatePath(`/admin/orders/${number}`);
+    revalidatePath("/admin/orders");
+    return { ok: "Статус змінено" };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function saveOrder(_: ActionState, fd: FormData): Promise<ActionState> {
+  const by = await requireAdmin();
+  const number = s(fd, "number", 40);
+  const carrier = s(fd, "carrier", 20);
+  try {
+    updateOrderFields(number, {
+      carrier: CARRIERS.some((c) => c.id === carrier) ? carrier : undefined,
+      ttn: s(fd, "ttn", 40) || null,
+      city: s(fd, "city", 80),
+      branch: s(fd, "branch", 160),
+      customer_name: s(fd, "customer_name", 80),
+      customer_phone: s(fd, "customer_phone", 20),
+      customer_email: s(fd, "customer_email", 120) || null,
+      external_id: s(fd, "external_id", 60) || null,
+      shipping_cost: n(fd, "shipping_cost") ?? 0,
+      fees: n(fd, "fees") ?? 0,
+      manager_note: s(fd, "manager_note", 2000) || null,
+      paid: fd.get("paid") === "on",
+    }, by);
+    revalidatePath(`/admin/orders/${number}`);
+    return { ok: "Збережено" };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// Ручне замовлення з іншого каналу (Etsy, Instagram, телефон, офлайн).
+export async function createManualOrder(_: ActionState, fd: FormData): Promise<ActionState> {
+  const by = await requireAdmin();
+  const channel = s(fd, "channel", 20), payment = s(fd, "payment", 20), carrier = s(fd, "carrier", 20);
+  if (!CHANNELS.some((c) => c.id === channel)) return { error: "Оберіть канал" };
+  if (!PAYMENTS.some((p) => p.id === payment)) return { error: "Оберіть оплату" };
+  const items: { slug: string; size: Size; qty: number; price?: number }[] = [];
+  for (let i = 0; i < 10; i++) {
+    const slug = s(fd, `item_slug_${i}`, 60);
+    if (!slug) continue;
+    const size = s(fd, `item_size_${i}`, 4) as Size;
+    if (!SIZES.includes(size)) return { error: "Оберіть розмір у кожному рядку" };
+    items.push({ slug, size, qty: n(fd, `item_qty_${i}`) ?? 1, price: n(fd, `item_price_${i}`) ?? undefined });
+  }
+  if (!items.length) return { error: "Додайте хоча б один товар" };
+  const name = s(fd, "customer_name", 80);
+  if (name.length < 2) return { error: "Вкажіть імʼя покупця" };
+  let number = "";
+  try {
+    const r = createOrder({
+      channel, externalId: s(fd, "external_id", 60), status: s(fd, "status", 20) || "confirmed", payment, paid: fd.get("paid") === "on",
+      customer: { name, phone: s(fd, "customer_phone", 20), email: s(fd, "customer_email", 120) },
+      delivery: { carrier: CARRIERS.some((c) => c.id === carrier) ? carrier : "np", type: "branch", city: s(fd, "city", 80), branch: s(fd, "branch", 160) },
+      items, discountPercent: Math.min(100, Math.max(0, n(fd, "discount_percent") ?? 0)), comment: s(fd, "comment", 1000), by,
+    });
+    number = r.number;
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin/orders");
+  redirect(`/admin/orders/${number}`);
+}
+
+// ---------- Вишивка на замовлення ----------
+
+export async function saveCustom(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const number = s(fd, "number", 40), status = s(fd, "status", 20);
+  if (!CUSTOM_STATUSES.some((x) => x.id === status)) return { error: "Невідомий статус" };
+  getDb().prepare("UPDATE custom_requests SET status = ?, manager_note = ?, updated_at = ? WHERE number = ?").run(status, s(fd, "manager_note", 2000) || null, now(), number);
+  revalidatePath("/admin/custom");
+  return { ok: "Збережено" };
+}
+
+// ---------- Сповіщення й налаштування ----------
+
+export async function markAllRead() {
+  await requireAdmin();
+  getDb().prepare("UPDATE notifications SET read_at = ? WHERE read_at IS NULL").run(now());
+  revalidatePath("/admin", "layout");
+}
+
+export async function saveSettings(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const emails = s(fd, "notify_emails", 1000).split(/[\s,;]+/).filter(Boolean);
+  const bad = emails.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+  if (bad.length) return { error: `Перевірте адреси: ${bad.join(", ")}` };
+  setSetting("notify_emails", emails.join(", "));
+  setSetting("email_kinds", ["order", "custom", "stock"].filter((k) => fd.get(`kind_${k}`) === "on").join(","));
+  setSetting("fop_limit", String(n(fd, "fop_limit") ?? 0));
+  revalidatePath("/admin/settings");
+  return { ok: "Збережено" };
+}
+
+export async function testNotify(): Promise<ActionState> {
+  await requireAdmin();
+  const [tg, mail] = await Promise.all([sendTelegram("✅ TABUN: тестове сповіщення з адмінки"), sendEmail("TABUN: тестове сповіщення", "Пошта для сповіщень працює.")]);
+  addAdminNotification({ kind: "system", title: "Тестове сповіщення", body: "Так виглядатиме нове замовлення в адмінці." });
+  const label = (r: string) => ({ ok: "надіслано", off: "не налаштовано на сервері", "no-recipients": "немає адрес", error: "помилка" })[r] ?? r;
+  return { ok: `Адмінка: є. Telegram: ${label(tg)}. Пошта (${notifyEmails().length} адрес): ${label(mail)}.` };
+}

@@ -25,6 +25,14 @@ const PATHS: Record<string, React.ReactNode> = {
   telegram: <path d="m21 4-18 7.5 6 2 2 6 3.5-4.5 5 3.5L21 4Zm-12 9.5 9-6.5" />,
   alert: (<><circle cx="12" cy="12" r="9" /><path d="M12 7v6m0 3.5v.5" /></>),
   upload: <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />,
+  home: <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z" />,
+  box: (<><path d="M4 8 12 4l8 4v8l-8 4-8-4V8Z" /><path d="m4 8 8 4 8-4M12 12v8" /></>),
+  bell: (<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>),
+  settings: (<><circle cx="12" cy="12" r="3" /><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1" /></>),
+  list: <path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" />,
+  logout: <path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10" />,
+  copy: (<><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></>),
+  phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1Z" />,
 };
 
 export function Icon({ name, size = 20, className = "", strokeWidth = 1.6 }: { name: keyof typeof PATHS | string; size?: number; className?: string; strokeWidth?: number }) {

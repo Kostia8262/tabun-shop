@@ -2,18 +2,12 @@
 
 import { useState } from "react";
 import { useDialog } from "@/lib/useDialog";
-import { SIZES, formatPrice, getProduct, totalStock, type Size } from "@/lib/catalog";
+import { SIZES, SIZE_TABLE, formatPrice, getProduct, totalStock, type Size } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { Badge, FavoriteButton } from "./ProductCard";
 
-export const SIZE_TABLE = [
-  ["S", "44", "96–100", "60", "62"],
-  ["M", "46", "100–104", "61", "63"],
-  ["L", "48", "104–108", "62", "64"],
-  ["XL", "50", "108–112", "63", "65"],
-  ["XXL", "52", "112–116", "64", "66"],
-];
+export { SIZE_TABLE };
 
 export function SizeTable() {
   return (

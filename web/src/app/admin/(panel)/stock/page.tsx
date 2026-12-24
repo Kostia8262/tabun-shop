@@ -1,0 +1,39 @@
+import { PRODUCTS, SIZES } from "@/lib/catalog";
+import { listVariants } from "@/lib/shop";
+import { Kpi, PageTitle } from "@/components/admin/blocks";
+import { money } from "@/components/admin/format";
+import { StockBoard } from "./StockBoard";
+
+export const metadata = { title: "Склад" };
+
+export default function Stock() {
+  const variants = listVariants();
+  const bySku = Object.fromEntries(variants.map((v) => [v.sku, v]));
+  const rows = PRODUCTS.map((p) => ({
+    slug: p.slug,
+    name: p.name,
+    price: p.price,
+    cells: SIZES.map((s) => {
+      const v = bySku[`${p.slug}-${s}`];
+      return { sku: `${p.slug}-${s}`, size: s, onHand: v?.on_hand ?? 0, reserved: v?.reserved ?? 0, unitCost: v?.unit_cost ?? 0 };
+    }),
+  }));
+  const units = variants.reduce((n, v) => n + v.on_hand, 0);
+  const reserved = variants.reduce((n, v) => n + v.reserved, 0);
+  const costValue = variants.reduce((n, v) => n + v.on_hand * v.unit_cost, 0);
+  const retailValue = rows.reduce((n, r) => n + r.cells.reduce((m, c) => m + (c.onHand - c.reserved) * r.price, 0), 0);
+  const zero = variants.filter((v) => v.on_hand - v.reserved <= 0).length;
+
+  return (
+    <div>
+      <PageTitle title="Склад" />
+      <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi label="На складі" value={`${units} шт.`} hint={reserved ? `${reserved} у резерві` : "резервів немає"} />
+        <Kpi label="Доступно до продажу" value={`${units - reserved} шт.`} hint={`${zero} розмірів закінчились`} />
+        <Kpi label="За цінами продажу" value={money(retailValue)} />
+        <Kpi label="За собівартістю" value={costValue ? money(costValue) : "—"} hint={costValue ? undefined : "вкажіть ціну одиниці при приході"} />
+      </section>
+      <StockBoard rows={rows} />
+    </div>
+  );
+}

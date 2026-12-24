@@ -1,0 +1,37 @@
+import { getSetting } from "@/lib/db";
+import { logout } from "@/app/admin/actions";
+import { Card, PageTitle } from "@/components/admin/blocks";
+import { SettingsForm, TestButton } from "./SettingsForm";
+
+export const metadata = { title: "Налаштування" };
+
+export default function Settings() {
+  const tg = !!(process.env.TG_BOT_TOKEN && process.env.TG_CHAT_ID);
+  const smtp = !!(process.env.SMTP_USER && process.env.SMTP_PASS);
+  const kinds = getSetting("email_kinds", "order,custom,stock").split(",");
+  return (
+    <div className="max-w-[760px] space-y-5">
+      <PageTitle title="Налаштування" />
+      <Card title="Сповіщення">
+        <ul className="body-s mb-5 space-y-2">
+          <li className="flex items-center gap-2"><Dot on /> Адмінка — дзвіночок і спливне вікно, завжди</li>
+          <li className="flex items-center gap-2"><Dot on={tg} /> Telegram — {tg ? "підключено" : "не підключено: потрібні TG_BOT_TOKEN і TG_CHAT_ID у .env сервера"}</li>
+          <li className="flex items-center gap-2"><Dot on={smtp} /> Пошта — {smtp ? `надсилає з ${process.env.SMTP_USER}` : "не підключено: потрібні SMTP_USER і SMTP_PASS у .env сервера"}</li>
+        </ul>
+        <SettingsForm emails={getSetting("notify_emails")} kinds={kinds} fopLimit={getSetting("fop_limit", "0")} />
+        <div className="mt-5 border-t border-line pt-5"><TestButton /></div>
+      </Card>
+      <Card title="Сесії">
+        <p className="body-s text-fg-muted">Вхід тримається 30 днів на кожному пристрої. Загубили телефон — вийдіть на всіх пристроях.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <form action={logout}><button className="btn btn-secondary btn-s">Вийти</button></form>
+          <form action={logout}><input type="hidden" name="all" value="1" /><button className="btn btn-secondary btn-s">Вийти на всіх пристроях</button></form>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function Dot({ on }: { on?: boolean }) {
+  return <span className={`size-2.5 shrink-0 rounded-full ${on ? "bg-success" : "bg-line-strong"}`} aria-hidden />;
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { getProduct, type Size } from "./catalog";
+import { applyLiveStock, getProduct, type Size } from "./catalog";
 
 export type CartLine = { slug: string; size: Size; qty: number };
 type LastAdded = { slug: string; size: Size } | null;
@@ -20,6 +20,7 @@ type Store = {
   lastAdded: LastAdded;
   count: number;
   subtotal: number;
+  stockVersion: number; // змінюється, коли підтягнулись живі залишки — компоненти з useStore() перемальовуються
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -42,6 +43,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
   const [lastAdded, setLastAdded] = useState<LastAdded>(null);
+  const [stockVersion, setStockVersion] = useState(0);
+
+  // Живі залишки: при завантаженні й коли вкладка знову стає активною.
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      fetch("/api/stock", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((map) => {
+          if (!alive || !map) return;
+          applyLiveStock(map);
+          setStockVersion((v) => v + 1);
+          setCart((c) => c.map((l) => ({ ...l, qty: Math.min(l.qty, getProduct(l.slug)?.stock[l.size] ?? 0) })).filter((l) => l.qty > 0));
+        })
+        .catch(() => {});
+    load();
+    const onVis = () => document.visibilityState === "visible" && load();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
 
   useEffect(() => {
     const saved = read<CartLine[]>(CART_KEY, [])
@@ -96,8 +120,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<Store>(() => {
     const count = cart.reduce((n, l) => n + l.qty, 0);
     const subtotal = cart.reduce((n, l) => n + (getProduct(l.slug)?.price ?? 0) * l.qty, 0);
-    return { ready, cart, favorites, add, setQty, remove, clear, toggleFavorite, cartOpen, setCartOpen, lastAdded, count, subtotal };
-  }, [ready, cart, favorites, add, setQty, remove, clear, toggleFavorite, cartOpen, lastAdded]);
+    return { ready, cart, favorites, add, setQty, remove, clear, toggleFavorite, cartOpen, setCartOpen, lastAdded, count, subtotal, stockVersion };
+  }, [ready, cart, favorites, add, setQty, remove, clear, toggleFavorite, cartOpen, lastAdded, stockVersion]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

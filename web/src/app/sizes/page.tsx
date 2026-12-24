@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InfoPage, Section } from "@/components/InfoPage";
-import { SIZE_TABLE } from "@/components/BuyBox";
+import { SIZE_TABLE } from "@/lib/catalog";
 
 export const metadata = { title: "Таблиця розмірів" };
 

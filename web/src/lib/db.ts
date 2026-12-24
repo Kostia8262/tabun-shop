@@ -1,0 +1,146 @@
+import "server-only";
+import { DatabaseSync } from "node:sqlite";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { PRODUCTS, SIZES } from "./catalog";
+
+// Одна база SQLite у DATA_DIR (поза кодом, викатка її не чіпає). Процес один, запити синхронні —
+// усе, що всередині tx(), виконується без переривань: двох однакових списань не буває.
+export const DATA_DIR = process.env.DATA_DIR || path.join(process.cwd(), "data");
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS variants (
+  sku TEXT PRIMARY KEY,
+  slug TEXT NOT NULL,
+  size TEXT NOT NULL,
+  on_hand INTEGER NOT NULL DEFAULT 0,      -- фізично на складі
+  reserved INTEGER NOT NULL DEFAULT 0,     -- у замовленнях, ще не відправлених
+  unit_cost INTEGER NOT NULL DEFAULT 0,    -- собівартість одиниці, ₴ (середня зважена)
+  etsy_listing_id TEXT,
+  external_id TEXT,                        -- id у зовнішній CRM (KeyCRM тощо)
+  updated_at TEXT NOT NULL,
+  CHECK (reserved >= 0 AND on_hand >= reserved)
+);
+CREATE TABLE IF NOT EXISTS stock_moves (
+  id INTEGER PRIMARY KEY,
+  at TEXT NOT NULL,
+  sku TEXT NOT NULL,
+  kind TEXT NOT NULL,                      -- init|receive|adjust|writeoff|reserve|release|ship|unship|return|sale
+  d_on_hand INTEGER NOT NULL DEFAULT 0,
+  d_reserved INTEGER NOT NULL DEFAULT 0,
+  unit_cost INTEGER,
+  order_id INTEGER,
+  note TEXT,
+  by TEXT
+);
+CREATE INDEX IF NOT EXISTS stock_moves_sku ON stock_moves(sku, id);
+CREATE TABLE IF NOT EXISTS orders (
+  id INTEGER PRIMARY KEY,
+  number TEXT NOT NULL UNIQUE,
+  event_id TEXT UNIQUE,
+  channel TEXT NOT NULL DEFAULT 'site',    -- site|instagram|etsy|phone|offline|other
+  external_id TEXT,                        -- номер замовлення в каналі (Etsy receipt тощо)
+  status TEXT NOT NULL,
+  payment TEXT NOT NULL,                   -- card|cod|transfer|etsy|cash
+  paid INTEGER NOT NULL DEFAULT 0,
+  customer_name TEXT, customer_phone TEXT, customer_email TEXT,
+  carrier TEXT,                            -- np|ukrposhta|intl|pickup
+  delivery_type TEXT,                      -- branch|courier|postomat
+  city TEXT, branch TEXT, ttn TEXT,
+  subtotal INTEGER NOT NULL DEFAULT 0,
+  discount INTEGER NOT NULL DEFAULT 0,
+  promo TEXT,
+  total INTEGER NOT NULL DEFAULT 0,
+  currency TEXT NOT NULL DEFAULT 'UAH',
+  shipping_cost INTEGER NOT NULL DEFAULT 0, -- наші фактичні витрати на доставку
+  fees INTEGER NOT NULL DEFAULT 0,          -- комісії: еквайринг, накладка, Etsy
+  cogs INTEGER NOT NULL DEFAULT 0,          -- собівартість проданого
+  comment TEXT, manager_note TEXT,
+  attribution TEXT, ip TEXT, ua TEXT,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS orders_status ON orders(status, id);
+CREATE TABLE IF NOT EXISTS order_items (
+  id INTEGER PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id),
+  sku TEXT NOT NULL, slug TEXT NOT NULL, size TEXT NOT NULL, name TEXT NOT NULL,
+  qty INTEGER NOT NULL, price INTEGER NOT NULL, unit_cost INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS order_items_order ON order_items(order_id);
+CREATE TABLE IF NOT EXISTS order_events (
+  id INTEGER PRIMARY KEY, order_id INTEGER NOT NULL, at TEXT NOT NULL, kind TEXT NOT NULL, note TEXT, by TEXT
+);
+CREATE INDEX IF NOT EXISTS order_events_order ON order_events(order_id, id);
+CREATE TABLE IF NOT EXISTS custom_requests (
+  id INTEGER PRIMARY KEY, number TEXT NOT NULL UNIQUE, event_id TEXT UNIQUE,
+  status TEXT NOT NULL DEFAULT 'new',      -- new|sketch|agreed|in_work|done|cancelled
+  name TEXT, phone TEXT, contact TEXT, size TEXT, base TEXT, motif TEXT, idea TEXT, photo_link TEXT, ref TEXT,
+  manager_note TEXT, attribution TEXT, ip TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS notifications (
+  id INTEGER PRIMARY KEY, at TEXT NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT, link TEXT, read_at TEXT
+);
+CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, ip TEXT, ua TEXT
+);
+`;
+
+let db: DatabaseSync | null = null;
+
+export const now = () => new Date().toISOString();
+export const skuOf = (slug: string, size: string) => `${slug}-${size}`;
+
+export function getDb() {
+  if (db) return db;
+  mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
+  const d = new DatabaseSync(path.join(DATA_DIR, "shop.db"));
+  d.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
+  d.exec(SCHEMA);
+  syncVariants(d);
+  db = d;
+  return d;
+}
+
+// Нові товари з каталогу потрапляють на склад зі стартовим залишком із catalog.ts — один раз.
+// Далі залишок живе тільки в базі: catalog.ts його більше не змінює.
+function syncVariants(d: DatabaseSync) {
+  const exists = d.prepare("SELECT 1 FROM variants WHERE sku = ?");
+  const ins = d.prepare("INSERT INTO variants (sku, slug, size, on_hand, updated_at) VALUES (?, ?, ?, ?, ?)");
+  const move = d.prepare("INSERT INTO stock_moves (at, sku, kind, d_on_hand, note, by) VALUES (?, ?, 'init', ?, 'стартовий залишок з каталогу', 'system')");
+  d.exec("BEGIN IMMEDIATE");
+  try {
+    for (const p of PRODUCTS)
+      for (const s of SIZES) {
+        const sku = skuOf(p.slug, s);
+        if (exists.get(sku)) continue;
+        ins.run(sku, p.slug, s, p.stock[s], now());
+        if (p.stock[s]) move.run(now(), sku, p.stock[s]);
+      }
+    d.exec("COMMIT");
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+export function tx<T>(fn: (d: DatabaseSync) => T): T {
+  const d = getDb();
+  d.exec("BEGIN IMMEDIATE");
+  try {
+    const r = fn(d);
+    d.exec("COMMIT");
+    return r;
+  } catch (e) {
+    d.exec("ROLLBACK");
+    throw e;
+  }
+}
+
+export function getSetting(key: string, fallback = "") {
+  const r = getDb().prepare("SELECT value FROM settings WHERE key = ?").get(key) as { value: string } | undefined;
+  return r ? r.value : fallback;
+}
+export function setSetting(key: string, value: string) {
+  getDb().prepare("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(key, value);
+}

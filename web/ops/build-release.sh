@@ -8,7 +8,7 @@ exec 9>"$APP/deploy.lock"
 flock -w 1200 9 || { echo "інша викатка ще йде"; exit 1; }
 
 # NEXT_PUBLIC_* вшиваються в код під час збірки — тому .env читаємо і тут, а не лише в pm2
-if [ -f "$APP/.env" ]; then set -a; . "$APP/.env"; set +a; fi
+if [ -f "$APP/.env" ]; then while IFS= read -r line; do export "$line"; done < <(grep -E "^NEXT_PUBLIC_[A-Z0-9_]+=" "$APP/.env" | tr -d "\r\"'"); fi
 
 cd "$SRC"
 npm ci --no-audit --no-fund --loglevel=error

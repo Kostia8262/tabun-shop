@@ -32,7 +32,7 @@ export function InfoPage({
             </div>
           </nav>
         )}
-        <div className="prose-ws max-w-[760px]">{children}</div>
+        <div className="prose-ws min-w-0 max-w-[760px]">{children}</div>
       </div>
     </div>
   );

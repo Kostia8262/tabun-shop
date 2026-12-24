@@ -25,7 +25,7 @@ function Field({ label, error, children, hint }: { label: string; error?: string
 export default function CheckoutPage() {
   const router = useRouter();
   const { cart, subtotal, ready, clear } = useStore();
-  const [delivery, setDelivery] = useState<"np-branch" | "np-courier">("np-branch");
+  const [delivery, setDelivery] = useState<"np-branch" | "np-courier" | "up-branch">("np-branch");
   const [payment, setPayment] = useState<"card" | "cod">("card");
   const [promo, setPromo] = useState("");
   const [promoState, setPromoState] = useState<{ code: string; percent: number } | "bad" | null>(null);
@@ -51,7 +51,7 @@ export default function CheckoutPage() {
     if (v("phone").replace(/\D/g, "").length < 10) errs.phone = "Номер у форматі +380 XX XXX XX XX";
     if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) errs.email = "Перевірте e-mail";
     if (!v("city")) errs.city = "Вкажіть місто";
-    if (!v("branch")) errs.branch = delivery === "np-branch" ? "Вкажіть номер відділення" : "Вкажіть адресу";
+    if (!v("branch")) errs.branch = delivery === "np-courier" ? "Вкажіть адресу" : "Вкажіть відділення";
     if (!fd.get("agree")) errs.agree = "Потрібна згода з умовами";
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -97,8 +97,8 @@ export default function CheckoutPage() {
   return (
     <div className="container-ws pb-[var(--ws-section-y)]">
       <h1 className="h2 py-8">Оформлення замовлення</h1>
-      <form onSubmit={submit} noValidate className="grid gap-10 lg:grid-cols-[1fr_400px]">
-        <div className="space-y-10">
+      <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="min-w-0 space-y-10">
           <fieldset className="space-y-4">
             <legend className="h5 mb-4">1. Контакти</legend>
             <Field label="Імʼя та прізвище" error={errors.name}><input name="name" autoComplete="name" className="input" aria-invalid={!!errors.name} maxLength={80} /></Field>
@@ -109,9 +109,9 @@ export default function CheckoutPage() {
           </fieldset>
 
           <fieldset className="space-y-4">
-            <legend className="h5 mb-4">2. Доставка · Нова пошта</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {([["np-branch", "У відділення або поштомат", "1–2 дні"], ["np-courier", "Курʼєром на адресу", "1–3 дні"]] as const).map(([k, t, d]) => (
+            <legend className="h5 mb-4">2. Доставка</legend>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {([["np-branch", "Нова пошта: відділення або поштомат", "1–3 дні"], ["np-courier", "Нова пошта: курʼєр", "1–3 дні"], ["up-branch", "Укрпошта: відділення", "3–5 днів"]] as const).map(([k, t, d]) => (
                 <label key={k} className={`flex cursor-pointer gap-3 rounded-s border p-4 ${delivery === k ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
                   <input type="radio" name="delivery" checked={delivery === k} onChange={() => setDelivery(k)} className="mt-1 accent-[var(--ws-primary)]" />
                   <span><span className="body-s block font-semibold">{t}</span><span className="caption text-fg-subtle">{d} · {subtotal >= FREE_SHIPPING_FROM ? "безкоштовно" : "за тарифом перевізника"}</span></span>
@@ -120,7 +120,7 @@ export default function CheckoutPage() {
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Місто" error={errors.city}><input name="city" autoComplete="address-level2" className="input" aria-invalid={!!errors.city} maxLength={80} /></Field>
-              <Field label={delivery === "np-branch" ? "Відділення або поштомат №" : "Вулиця, будинок, квартира"} error={errors.branch}>
+              <Field label={delivery === "np-courier" ? "Вулиця, будинок, квартира" : delivery === "up-branch" ? "Індекс або адреса відділення" : "Відділення або поштомат №"} error={errors.branch}>
                 <input name="branch" className="input" aria-invalid={!!errors.branch} maxLength={160} />
               </Field>
             </div>
@@ -128,7 +128,7 @@ export default function CheckoutPage() {
 
           <fieldset className="space-y-3">
             <legend className="h5 mb-4">3. Оплата</legend>
-            {([["card", "Карткою онлайн", "Apple Pay, Google Pay, Visa, Mastercard — після підтвердження менеджером"], ["cod", "При отриманні", "Накладений платіж Нової пошти, комісія перевізника"]] as const).map(([k, t, d]) => (
+            {([["card", "Карткою онлайн", "Apple Pay, Google Pay, Visa, Mastercard — після підтвердження менеджером"], ["cod", "При отриманні", delivery === "up-branch" ? "Післяплата Укрпошти, комісія перевізника" : "Накладений платіж Нової пошти, комісія перевізника"]] as const).map(([k, t, d]) => (
               <label key={k} className={`flex cursor-pointer gap-3 rounded-s border p-4 ${payment === k ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
                 <input type="radio" name="payment" checked={payment === k} onChange={() => setPayment(k)} className="mt-1 accent-[var(--ws-primary)]" />
                 <span><span className="body-s block font-semibold">{t}</span><span className="caption text-fg-subtle">{d}</span></span>
@@ -140,7 +140,7 @@ export default function CheckoutPage() {
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
         </div>
 
-        <aside className="h-fit space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-[140px]">
+        <aside className="h-fit min-w-0 space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-[140px]">
           <p className="h5">Ваше замовлення</p>
           <ul className="divide-y divide-line">
             {cart.map((l) => {
