@@ -13,7 +13,6 @@ import { Icon } from "@/components/Icon";
 import { JacketArt } from "@/components/JacketArt";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Accordion } from "@/components/Accordion";
-import { SubscribeForm } from "@/components/SubscribeForm";
 
 // Головна — воронка: hero → мотив → новинки → розмір і доставка → як вишиваємо → на замовлення → відгуки → питання → підписка.
 // Усі числа — з констант catalog.ts і текстів сторінок sizes / delivery / returns / custom / faq.ts, щоб головна не розходилась із ними.
@@ -82,8 +81,6 @@ const T = {
     faqTitle: "Перед покупкою питають",
     faqLead: "Розмір, строки, доставка, передоплата, повернення й вишивка — коротко. Подробиці — за посиланнями у відповідях.",
     faqAll: "Усі питання",
-    subTitle: "Нові вишивки — першими",
-    subLead: "Раз на місяць: нові куртки й знижки.",
   },
   en: {
     h1: "Embroidered denim jackets",
@@ -136,8 +133,6 @@ const T = {
     faqTitle: "Before you buy",
     faqLead: "Size, timing, delivery, prepayment, returns and the embroidery itself, in short. The details are behind the links in the answers.",
     faqAll: "All questions",
-    subTitle: "Be first to see new designs",
-    subLead: "Once a month: new jackets and discounts.",
   },
 };
 
@@ -154,7 +149,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const h = (p: string) => lhref(lang, p);
   const hero = getProduct("kvitkovyi-kin")!;
   // Слайдер головного блоку: 5 курток різних мотивів, перша — з фото і 3D.
-  const heroSlides = ["kvitkovyi-kin", "mustang", "siryi-vovk", "berkut", "lys"].filter((s) => getProduct(s));
+  // Поки фото є лише у двох курток — у слайдері тільки вони (власник 25.12).
+  const heroSlides = ["kvitkovyi-kin", "kviten"].filter((s) => getProduct(s));
   const uploaded = activeHeroSlides(lang); // порожньо — показуємо ці 5 курток
   const motifs: MotifKey[] = ["koni", "vovky", "ptakhy", "hory"];
   const faq = featuredFaq(lang);
@@ -346,16 +342,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      {/* 9. Підписка — той самий текст, що в підвалі; другий екземпляр форми з власним id. */}
-      <section className="border-t border-line section-y" aria-labelledby="home-subscribe">
-        <div className="container-ws grid items-end gap-6 lg:grid-cols-2 lg:gap-16">
-          <div className="fade-up">
-            <h2 id="home-subscribe" className="h3">{t.subTitle}</h2>
-            <p className="body-m mt-2 text-fg-muted">{t.subLead}</p>
-          </div>
-          <SubscribeForm id="subscribe-home" className="fade-up w-full max-w-(--measure-m)" />
-        </div>
-      </section>
     </>
   );
 }

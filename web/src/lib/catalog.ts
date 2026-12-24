@@ -70,8 +70,6 @@ export type Product = {
   en?: { name: string; embroidery: string; description: string };
   images?: string[];
   model3d?: string;
-  /** Підняти торс манекена в 3D, м (бахрома нижча за поділ — інакше між подолом і торсом зазор). */
-  model3dLift?: number;
   thread: string; // колір вишивки для заглушки-ілюстрації
 };
 
@@ -123,7 +121,6 @@ export const PRODUCTS: Product[] = [
       "/products/kviten/3d-side.jpg",
     ],
     model3d: "/models/kviten.glb",
-    model3dLift: 0.11,
     en: { name: "Mavka Fringe Jacket", embroidery: "a blossoming branch on the yoke", description: "Cream denim, a thin braided trim along the yoke and long, dense fringe in the same shade across the whole back and down the sleeves. Above the yoke, a blossoming wild branch in satin stitch in brown, terracotta and rust thread." },
     thread: "#a8573a",
   },

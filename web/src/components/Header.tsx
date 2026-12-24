@@ -12,7 +12,7 @@ import { switchPath } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { useLang } from "./LangProvider";
 import { Icon, Logo } from "./Icon";
-import { ProductImage } from "./ProductCard";
+import { ProductCard, ProductImage } from "./ProductCard";
 
 const UTIL_LINKS = [
   { href: "/delivery", label: { uk: "Доставка та оплата", en: "Delivery & payment" } },
@@ -302,15 +302,9 @@ function CatalogMenu({ cat, onClose, onKeep, onLeave, state }: { cat: CatKey; on
               </ul>
             </div>
           ))}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-4" onClickCapture={(e) => (e.target as HTMLElement).closest("a") && onClose()}>
             {picks.map((p) => (
-              <Link key={p.slug} href={href(`/product/${p.slug}`)} onClick={onClose} className="group block">
-                <span className="block aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
-                  <ProductImage product={p} className="transition-[scale] duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]" sizes="320px" />
-                </span>
-                <span className="label-s mt-3 block text-fg-subtle">{p.isNew ? t({ uk: "Новинка", en: "New in" }) : formatPrice(p.price)}</span>
-                <span className="body-s mt-1 block truncate group-hover:underline">{ptext(p, lang).name}</span>
-              </Link>
+              <ProductCard key={p.slug} product={p} reveal={false} />
             ))}
           </div>
         </div>

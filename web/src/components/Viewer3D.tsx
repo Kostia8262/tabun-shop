@@ -8,8 +8,11 @@ import { useLang } from "./LangProvider";
 // Перенесено з 3d/viewer.html; модель стиснута draco + webp (63 МБ → 2,7 МБ).
 type View = "front" | "back" | "side";
 const ANGLES: Record<View, number> = { front: 0, back: Math.PI, side: Math.PI / 2 };
+// Еталон — «Паломіно» (kvitkovyi-kin), як у 3d/viewer.html: манекен і камера сталі, куртку підганяємо під манекен.
+// W — ширина по рукавах, D — найбільша глибина корпусу (по смугах висоти), TOP — верх коміра.
+const REF = { W: 0.7056, D: 0.3341, HEM: 0.42, TOP: 1.14 };
 
-export function Viewer3D({ src, title, lift = 0 }: { src: string; title: string; lift?: number }) {
+export function Viewer3D({ src, title }: { src: string; title: string }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ view: (v: View) => void; setSpin: (on: boolean) => void } | null>(null);
   const { t } = useLang();
@@ -44,8 +47,8 @@ export function Viewer3D({ src, title, lift = 0 }: { src: string; title: string;
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
       const camera = new THREE.PerspectiveCamera(30, el.clientWidth / el.clientHeight, 0.05, 50);
-      const H = 0.72, HEM = 0.42;
-      const target = new THREE.Vector3(0, (HEM + H) * 0.55, 0);
+      const { HEM, TOP } = REF;
+      const target = new THREE.Vector3(0, TOP * 0.55, 0);
       camera.position.set(0, target.y + 0.15, 2.9);
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.target.copy(target);
@@ -63,15 +66,15 @@ export function Viewer3D({ src, title, lift = 0 }: { src: string; title: string;
       scene.add(sun, new THREE.AmbientLight(0xffffff, 0.35));
 
       const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.85, roughness: 0.12, thickness: 0.4, transparent: true, opacity: 0.55 });
-      const neckY = HEM + H;
+      const neckY = TOP;
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.16, 32), glass);
       neck.position.y = neckY + 0.02;
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass);
       cap.position.y = neckY + 0.1;
       const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.16, 48), glass);
-      hips.position.y = HEM + 0.02 + lift; // lift — коли низ моделі (бахрома) нижчий за поділ
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, HEM - 0.06 + lift, 16), glass);
-      pole.position.y = (HEM - 0.06 + lift) / 2 + 0.02;
+      hips.position.y = HEM + 0.02; // торс на висоті еталона; рукави й бахрома можуть звисати нижче
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, HEM - 0.06, 16), glass);
+      pole.position.y = (HEM - 0.06) / 2 + 0.02;
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.025, 48), glass);
       base.position.y = 0.012;
       const mannequin = new THREE.Group();
@@ -96,15 +99,33 @@ export function Viewer3D({ src, title, lift = 0 }: { src: string; title: string;
           if (disposed) return;
           const model = gltf.scene;
           model.rotation.y = -Math.PI / 2;
+          model.updateMatrixWorld(true);
           const box = new THREE.Box3().setFromObject(model);
           const size = box.getSize(new THREE.Vector3());
-          const k = H / size.y;
+          // найбільша глибина корпусу: Z-розмах у 40 смугах по висоті (бахрома знизу не роздуває, як повний bbox)
+          const N = 40;
+          const z0 = new Array<number>(N).fill(Infinity), z1 = new Array<number>(N).fill(-Infinity);
+          const v = new THREE.Vector3();
+          model.traverse((o) => {
+            const m = o as import("three").Mesh;
+            if (!m.isMesh) return;
+            const pos = m.geometry.attributes.position;
+            const step = Math.max(1, Math.floor(pos.count / 60000));
+            for (let i = 0; i < pos.count; i += step) {
+              v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+              const j = Math.min(N - 1, Math.floor(((box.max.y - v.y) / size.y) * N));
+              if (v.z < z0[j]) z0[j] = v.z;
+              if (v.z > z1[j]) z1[j] = v.z;
+            }
+          });
+          const depth = Math.max(...z1.map((z, j) => z - z0[j]).filter(Number.isFinite));
+          const k = Math.sqrt((REF.W / size.x) * (REF.D / depth));
           model.scale.setScalar(k);
           const box2 = new THREE.Box3().setFromObject(model);
           const c = box2.getCenter(new THREE.Vector3());
           model.position.x -= c.x;
           model.position.z -= c.z;
-          model.position.y += HEM - box2.min.y;
+          model.position.y += TOP - box2.max.y;
           model.traverse((o) => {
             if ((o as { isMesh?: boolean }).isMesh) o.castShadow = true;
           });

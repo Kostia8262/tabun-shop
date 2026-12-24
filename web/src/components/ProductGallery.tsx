@@ -29,7 +29,7 @@ export function ProductGallery({ slug }: { slug: string }) {
 
       {mode === "3d" && p.model3d ? (
         <div key="3d" className="anim-photo aspect-square max-h-[48svh] w-full overflow-hidden rounded-s lg:aspect-auto lg:max-h-none lg:h-[min(78vh,760px)]">
-          <Viewer3D src={p.model3d} title={ptext(p, lang).name} lift={p.model3dLift} />
+          <Viewer3D src={p.model3d} title={ptext(p, lang).name} />
         </div>
       ) : (
         <>

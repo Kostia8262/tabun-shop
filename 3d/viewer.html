@@ -31,6 +31,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 
 const MODEL = new URLSearchParams(location.search).get('m') || 'models/kvitkovyi-kin-v2.glb';
@@ -50,20 +51,43 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.ShadowMateri
 // прозорий манекен: шия над коміром + стійка під низом куртки, без голови, рук і ніг
 const glass=new THREE.MeshPhysicalMaterial({color:'#ffffff',transmission:1,thickness:.25,roughness:.04,ior:1.45,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.55});
 const mannequin=new THREE.Group(); scene.add(mannequin);
+// ЕТАЛОН — «Паломіно» (kvitkovyi-kin), знято 25.12.2026 у старій посадці (висота куртки 72 см).
+// Манекен і камера — константи; нову куртку масштабуємо під манекен, а не манекен під куртку.
+const REF={H:0.72,HEM:0.42,TOP:1.14, W:0.7056, D:0.3341, Z:0.3351}; // W — ширина по рукавах, D — найбільша глибина корпусу, Z — повна глибина bbox
 
-new GLTFLoader().load(MODEL,(g)=>{
+// профіль куртки: ширина по X і глибина по Z у 40 смугах по висоті (від верху), у поточних світових координатах
+function profile(obj,N=40){
+  obj.updateMatrixWorld(true); const v=new THREE.Vector3(), bx=new THREE.Box3().setFromObject(obj), H=bx.max.y-bx.min.y;
+  const P=Array.from({length:N},()=>({x0:1e9,x1:-1e9,z0:1e9,z1:-1e9}));
+  obj.traverse(o=>{ if(!o.isMesh) return; const a=o.geometry.attributes.position; const st=Math.max(1,Math.floor(a.count/60000));
+    for(let i=0;i<a.count;i+=st){ v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld); const j=Math.min(N-1,Math.floor((bx.max.y-v.y)/H*N)); const q=P[j];
+      if(v.x<q.x0)q.x0=v.x; if(v.x>q.x1)q.x1=v.x; if(v.z<q.z0)q.z0=v.z; if(v.z>q.z1)q.z1=v.z; } });
+  return {top:bx.max.y,bottom:bx.min.y,bands:P.map(q=>[+(q.x1-q.x0).toFixed(4),+(q.z1-q.z0).toFixed(4)])};
+}
+const draco=new DRACOLoader(); draco.setDecoderPath(new URL('../web/public/draco/',location.href).href);
+const loader=new GLTFLoader(); loader.setDRACOLoader(draco);
+loader.load(MODEL,(g)=>{
   const obj=g.scene; obj.traverse(o=>{ if(o.isMesh){o.castShadow=true; o.receiveShadow=true;} });
   obj.rotation.y=THREE.MathUtils.degToRad(+(new URLSearchParams(location.search).get('rot') ?? -90));
   const box=new THREE.Box3().setFromObject(obj), size=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
-  const H=0.72, k=H/size.y; obj.scale.setScalar(k);           // куртка ~72 см від коміра до низу
-  const HEM=0.42;                                              // висота низу куртки над підлогою
-  obj.position.set(-c.x*k, HEM-box.min.y*k, -c.z*k); scene.add(obj);
-  const w=size.x*k, d=size.z*k, top=HEM+H;
+  const Q0=new URLSearchParams(location.search), SELF=Q0.get('fit')==='self';
+  const {H,HEM,TOP}=REF;
+  // профіль в одиничному масштабі: ширина і найбільша глибина корпусу (по смугах — бахрома і рукави знизу не заважають)
+  const p1=profile(obj), w1=size.x, d1=Math.max(...p1.bands.map(b=>b[1]));
+  // посадка під еталон: середнє геометричне відношень ширини й глибини; &fit=self — стара (висота 72 см), &k= — ручна поправка
+  const k=(SELF?H/size.y:Math.sqrt(REF.W/w1*REF.D/d1))*(+(Q0.get('k')||1)); obj.scale.setScalar(k);
+  obj.position.set(-c.x*k, TOP-box.max.y*k, -c.z*k); scene.add(obj);
+  const w=SELF?size.x*k:REF.W, d=SELF?size.z*k:REF.Z, top=TOP;
+  document.body.dataset.fit=JSON.stringify({w:size.x*k,d:d1*k,h:size.y*k,k,bottom:TOP-size.y*k});
+  if(Q0.get('prof')) document.body.dataset.prof=JSON.stringify(profile(obj));
   // шия (зрізаний конус) і плечова «капа» трохи в куртці
   const neck=new THREE.Mesh(new THREE.CylinderGeometry(w*.075,w*.095,.13,48,1,true),glass); neck.position.set(0,top-.02,0); mannequin.add(neck);
   const cap=new THREE.Mesh(new THREE.SphereGeometry(w*.075,48,16,0,Math.PI*2,0,Math.PI/2),glass); cap.position.set(0,top+.045,0); mannequin.add(cap);
-  // торс під низом куртки (видно знизу) — коротка «спідничка» тулуба
-  const hip=new THREE.Mesh(new THREE.CylinderGeometry(w*.26,w*.22,.12,64,1,true),glass); hip.scale.z=d/w*1.1; const HIP=+(new URLSearchParams(location.search).get('hip')||0); hip.position.set(0,HEM-.04+HIP,0); mannequin.add(hip); // hip= підняти торс, коли рукави звисають нижче низу куртки
+  // торс під низом куртки (видно знизу) — «спідничка» тулуба на висоті еталона; вгору продовжена всередину куртки,
+  // щоб коротша куртка не лишала щілини між низом корпусу і торсом
+  const HIP=+(Q0.get('hip')||0); // ручна поправка, звичайно 0
+  const hip=new THREE.Mesh(new THREE.CylinderGeometry(w*.26,w*.22,.12,64,1,true),glass); hip.scale.z=d/w*1.1; hip.position.set(0,HEM-.04+HIP,0); mannequin.add(hip);
+  const chest=new THREE.Mesh(new THREE.CylinderGeometry(w*.26,w*.26,.10,64,1,true),glass); chest.scale.z=d/w*1.1; chest.position.set(0,HEM+.07+HIP,0); mannequin.add(chest);
   // стійка й основа
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,HEM-.1+HIP,24),glass); pole.position.set(0,(HEM-.1+HIP)/2,0); mannequin.add(pole);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.02,64),glass); base.position.y=.01; mannequin.add(base);

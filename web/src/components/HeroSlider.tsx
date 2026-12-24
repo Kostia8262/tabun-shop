@@ -69,7 +69,7 @@ export function HeroSlider({ slugs, slides: uploaded = [], className = "" }: { s
 
   return (
     <div
-      className={`group/hero relative overflow-hidden bg-surface-alt ${className}`}
+      className={`group/hero relative overflow-hidden bg-[#f5eee4] ${className}`}
       role="region"
       aria-roledescription={t({ uk: "карусель", en: "carousel" })}
       aria-label={t({ uk: "Куртки з вишивкою", en: "Embroidered jackets" })}
@@ -103,7 +103,7 @@ export function HeroSlider({ slugs, slides: uploaded = [], className = "" }: { s
             className={`h-full w-full object-cover ${zoom}`}
           />
         ) : (
-          s.product && <ProductImage product={s.product} priority={k === 0} className={zoom} />
+          s.product && <ProductImage product={s.product} priority={k === 0} className={`object-contain! ${zoom}`} />
         );
         return s.link ? (
           <Link key={s.key} href={s.link} aria-hidden={k !== i} tabIndex={k === i ? 0 : -1} aria-label={label(s, k)} className={cls}>
@@ -131,7 +131,7 @@ export function HeroSlider({ slugs, slides: uploaded = [], className = "" }: { s
               <Icon name="chevronRight" size={18} />
             </button>
           </div>
-          <div className="absolute inset-x-0 top-4 z-[2] flex justify-center gap-1.5 lg:top-5" role="tablist" aria-label={t({ uk: "Слайди", en: "Slides" })}>
+          <div className="absolute bottom-6 left-1/2 z-[2] flex -translate-x-1/2 justify-center gap-1.5 opacity-70 transition-opacity duration-300 ease-[var(--ease-out)] hover:opacity-100 focus-within:opacity-100 lg:bottom-7" role="tablist" aria-label={t({ uk: "Слайди", en: "Slides" })}>
             {slides.map((s, k) => (
               <button
                 key={s.key}
@@ -142,7 +142,7 @@ export function HeroSlider({ slugs, slides: uploaded = [], className = "" }: { s
                 onClick={() => go(k)}
                 className="grid h-6 place-items-center px-0.5"
               >
-                <span className={`block h-1 rounded-xs transition-[width,background-color] duration-300 ease-[var(--ease-out)] ${k === i ? "w-8 bg-fg" : "w-4 bg-fg/30 hover:bg-fg/50"}`} />
+                <span className={`block h-1 rounded-xs transition-[width,background-color] duration-300 ease-[var(--ease-out)] ${k === i ? "w-8 bg-fg/70" : "w-4 bg-fg/25 hover:bg-fg/45"}`} />
               </button>
             ))}
           </div>

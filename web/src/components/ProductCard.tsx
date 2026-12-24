@@ -106,7 +106,7 @@ export function QuickBuy({ product, className = "" }: { product: Product; classN
   );
 }
 
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, reveal = true }: { product: Product; reveal?: boolean }) {
   useStore(); // підписка на живі залишки
   const { lang, href, t } = useLang();
   const txt = ptext(product, lang);
@@ -116,11 +116,11 @@ export function ProductCard({ product }: { product: Product }) {
   const inStock = SIZES.filter((s) => product.stock[s] > 0);
   return (
     // Обгортка .fade-up — поява при прокрутці (translate); підйом на hover — на внутрішньому блоці, щоб не сваритись за transition.
-    <div className="fade-up">
+    <div className={reveal ? "fade-up" : undefined}>
     <div className="card-lift press group relative">
       <Link href={href(`/product/${product.slug}`)} className="block">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
-        <ProductImage product={product} className="transition-[scale] duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]" sizes="(min-width:1024px) 25vw, 50vw" />
+      <div className="relative aspect-[8/9] overflow-hidden rounded-s bg-surface-alt">
+        <ProductImage product={product} className="object-top transition-[scale] duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]" sizes="(min-width:1024px) 25vw, 50vw" />
         {badges.length > 0 && (
           <div className="absolute left-2 right-12 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3">
             {badges.map((b) => <Badge key={b.tone} tone={b.tone}>{b.label}</Badge>)}
