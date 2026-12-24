@@ -97,9 +97,27 @@ export function getDb() {
   const d = new DatabaseSync(path.join(DATA_DIR, "shop.db"));
   d.exec("PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;");
   d.exec(SCHEMA);
+  migrate(d);
   syncVariants(d);
   db = d;
   return d;
+}
+
+// Нові колонки до вже створених таблиць: CREATE TABLE IF NOT EXISTS їх не додає.
+// Тільки ADD COLUMN — нічого не видаляємо й не переписуємо.
+const ADD_COLUMNS: [string, string, string][] = [
+  ["orders", "np_city_ref", "TEXT"],     // місто Нової пошти (Ref із довідника)
+  ["orders", "np_wh_ref", "TEXT"],       // відділення / поштомат (Ref)
+  ["orders", "np_doc_ref", "TEXT"],      // Ref накладної — для друку й видалення
+  ["orders", "np_status", "TEXT"],       // останній статус посилки текстом
+  ["orders", "np_status_code", "TEXT"],
+  ["orders", "np_checked_at", "TEXT"],
+];
+function migrate(d: DatabaseSync) {
+  for (const [table, col, type] of ADD_COLUMNS) {
+    const cols = d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[];
+    if (!cols.some((c) => c.name === col)) d.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
+  }
 }
 
 // Нові товари з каталогу потрапляють на склад зі стартовим залишком із catalog.ts — один раз.

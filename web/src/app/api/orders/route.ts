@@ -21,6 +21,9 @@ export async function POST(req: Request) {
   const d = (b.delivery || {}) as Record<string, unknown>;
   const name = str(c.name, 80), phone = str(c.phone, 20), email = str(c.email, 120);
   const city = str(d.city, 80), branch = str(d.branch, 160);
+  // Ref-и з довідника НП (якщо клієнт обрав зі списку). Лише формат UUID — інше відкидаємо.
+  const uuid = (v: unknown) => { const x = str(v, 40); return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x) ? x : ""; };
+  const npCityRef = uuid(d.npCityRef), npWhRef = uuid(d.npWhRef);
   const delivery = DELIVERY[str(d.type, 20)] || DELIVERY["np-branch"];
   const payment = b.payment === "cod" ? "cod" : "card";
   if (name.length < 2 || phone.replace(/\D/g, "").length < 10 || !city || !branch) return json({ error: "Заповніть контакти й доставку" }, 422);
@@ -46,7 +49,7 @@ export async function POST(req: Request) {
   try {
     const r = createOrder({
       eventId, channel: "site", payment, customer: { name, phone, email },
-      delivery: { ...delivery, city, branch }, items, promo, discountPercent: promoPercent(promo),
+      delivery: { ...delivery, city, branch, ...(delivery.carrier === "np" ? { npCityRef, npWhRef } : {}) }, items, promo, discountPercent: promoPercent(promo),
       comment: str(b.comment, 1000), attribution: cleanAttribution(b.attribution), ip, ua: str(req.headers.get("user-agent"), 200), by: "site",
     });
     if (!r.duplicate && r.items) {

@@ -30,6 +30,7 @@ const PATHS: Record<string, React.ReactNode> = {
   chat: <path d="M4 5h16v11H9l-5 4V5Zm4 5h.01M12 10h.01M16 10h.01" />,
   alert: (<><circle cx="12" cy="12" r="9" /><path d="M12 7v6m0 3.5v.5" /></>),
   upload: <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />,
+  download: <path d="M12 4v12m-5-5 5 5 5-5M4 16v4h16v-4" />,
   home: <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z" />,
   box: (<><path d="M4 8 12 4l8 4v8l-8 4-8-4V8Z" /><path d="m4 8 8 4 8-4M12 12v8" /></>),
   bell: (<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>),

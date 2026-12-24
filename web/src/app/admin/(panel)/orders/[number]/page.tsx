@@ -5,7 +5,8 @@ import { carrierLabel, channelLabel, paymentLabel, trackingUrl } from "@/lib/sho
 import { dtFull, money } from "@/components/admin/format";
 import { Card, StatusBadge } from "@/components/admin/blocks";
 import { Icon } from "@/components/Icon";
-import { CopyButton, OrderEditForm, StatusControls } from "./parts";
+import { CopyButton, NpPanel, OrderEditForm, StatusControls } from "./parts";
+import { npEnabled } from "@/lib/np";
 
 export async function generateMetadata({ params }: { params: Promise<{ number: string }> }) {
   return { title: `Замовлення ${(await params).number}` };
@@ -74,6 +75,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
           </Card>
 
           <Card title="Відправка">
+            <NpPanel o={o} enabled={npEnabled()} />
             <div className="rounded-s bg-surface-alt p-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <pre className="body-s min-w-0 whitespace-pre-wrap font-sans">{shipText}</pre>

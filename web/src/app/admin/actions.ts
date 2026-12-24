@@ -8,6 +8,7 @@ import { checkPassword, endSession, requireAdmin, startSession } from "@/lib/aut
 import { getDb, now, setSetting } from "@/lib/db";
 import { addAdminNotification, notifyEmails, sendEmail, sendTelegram } from "@/lib/notify";
 import { rateLimited } from "@/lib/server";
+import { createTtn, deleteTtn, npCheckSender, NpError, trackAll } from "@/lib/np";
 import { createOrder, receiveStock, setOrderStatus, setStock, ShopError, updateOrderFields } from "@/lib/shop";
 import { CARRIERS, CHANNELS, CUSTOM_STATUSES, isStatus, PAYMENTS } from "@/lib/shop-meta";
 
@@ -19,10 +20,12 @@ const n = (fd: FormData, k: string) => {
   return v === "" ? null : Math.round(Number(v));
 };
 function fail(e: unknown): ActionState {
-  if (e instanceof ShopError) return { error: e.message };
+  if (e instanceof ShopError || e instanceof NpError) return { error: e.message };
   console.error(e);
   return { error: "Не вдалося зберегти — спробуйте ще раз" };
 }
+const uuid = (v: string) => (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v : null);
+
 async function clientIp() {
   const h = await headers();
   const parts = (h.get("x-forwarded-for") || "").split(",").map((x) => x.trim()).filter(Boolean);
@@ -92,6 +95,8 @@ export async function saveOrder(_: ActionState, fd: FormData): Promise<ActionSta
       ttn: s(fd, "ttn", 40) || null,
       city: s(fd, "city", 80),
       branch: s(fd, "branch", 160),
+      np_city_ref: uuid(s(fd, "npCityRef", 40)),
+      np_wh_ref: uuid(s(fd, "npWhRef", 40)),
       customer_name: s(fd, "customer_name", 80),
       customer_phone: s(fd, "customer_phone", 20),
       customer_email: s(fd, "customer_email", 120) || null,
@@ -178,4 +183,62 @@ export async function testNotify(): Promise<ActionState> {
   addAdminNotification({ kind: "system", title: "Тестове сповіщення", body: "Так виглядатиме нове замовлення в адмінці." });
   const label = (r: string) => ({ ok: "надіслано", off: "не налаштовано на сервері", "no-recipients": "немає адрес", error: "помилка" })[r] ?? r;
   return { ok: `Адмінка: є. Telegram: ${label(tg)}. Пошта (${notifyEmails().length} адрес): ${label(mail)}.` };
+}
+
+// ---------- Нова пошта ----------
+
+export async function npTtnAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const by = await requireAdmin();
+  const number = s(fd, "number", 40), op = s(fd, "op", 10);
+  try {
+    let ok = "";
+    if (op === "create") {
+      const r = await createTtn(number, by);
+      ok = `ТТН ${r.ttn} створено${r.cost ? ` · тариф ${r.cost} ₴` : ""}`;
+    } else if (op === "delete") {
+      await deleteTtn(number, by);
+      ok = "ТТН видалено в кабінеті Нової пошти";
+    } else if (op === "track") {
+      const r = await trackAll(number);
+      ok = r.checked ? "Статус оновлено" : "Немає активної ТТН Нової пошти";
+    } else return { error: "Невідома дія" };
+    revalidatePath(`/admin/orders/${number}`);
+    revalidatePath("/admin/orders");
+    return { ok };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function saveNpSettings(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const cityRef = uuid(s(fd, "npCityRef", 40)), whRef = uuid(s(fd, "npWhRef", 40));
+  if (!cityRef || !whRef) return { error: "Оберіть місто й відділення відправки зі списку" };
+  const payer = s(fd, "np_payer", 10) === "Sender" ? "Sender" : "Recipient";
+  const weight = Number(s(fd, "np_weight", 10).replace(",", "."));
+  if (!(weight > 0 && weight <= 30)) return { error: "Вага — від 0.1 до 30 кг" };
+  const dims = s(fd, "np_dims", 20).replace(/\s/g, "").replace(/[×*х]/gi, "x");
+  if (!/^\d{1,3}x\d{1,3}x\d{1,3}$/.test(dims)) return { error: "Габарити у форматі 40x30x8 (см)" };
+  setSetting("np_sender_city_ref", cityRef);
+  setSetting("np_sender_city_name", s(fd, "city", 80));
+  setSetting("np_sender_wh_ref", whRef);
+  setSetting("np_sender_wh_name", s(fd, "branch", 160));
+  setSetting("np_payer", payer);
+  setSetting("np_weight", String(weight));
+  setSetting("np_dims", dims);
+  setSetting("np_description", s(fd, "np_description", 60) || "Джинсова куртка");
+  setSetting("np_label", s(fd, "np_label", 10) === "zebra" ? "zebra" : "a4");
+  revalidatePath("/admin/settings");
+  return { ok: "Збережено" };
+}
+
+export async function npCheck(): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    const st = await npCheckSender();
+    revalidatePath("/admin/settings");
+    return { ok: `Ключ працює. Відправник: ${st.senderName || "—"}, ${st.senderPhone}` };
+  } catch (e) {
+    return fail(e);
+  }
 }

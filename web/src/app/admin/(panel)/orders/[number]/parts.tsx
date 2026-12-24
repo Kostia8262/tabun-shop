@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { changeStatus, saveOrder } from "@/app/admin/actions";
+import { changeStatus, npTtnAction, saveOrder } from "@/app/admin/actions";
 import { ActionForm, Field, Submit } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
+import { NpAddress } from "@/components/NpAddress";
 import { CARRIERS, NEXT_STATUS, ORDER_STATUSES, statusLabel } from "@/lib/shop-meta";
 import type { OrderRow } from "@/lib/shop";
 
@@ -53,8 +54,12 @@ export function OrderEditForm({ o }: { o: OrderRow }) {
         <Field label="Номер ТТН / ШК">
           <input name="ttn" defaultValue={o.ttn ?? ""} inputMode="numeric" className="input" placeholder="20450000000000" />
         </Field>
-        <Field label="Місто"><input name="city" defaultValue={o.city} className="input" /></Field>
-        <Field label="Відділення / адреса"><input name="branch" defaultValue={o.branch} className="input" /></Field>
+        <div className="sm:col-span-2">
+          <NpAddress
+            mode={o.carrier === "np" ? (o.delivery_type === "courier" ? "np-courier" : "np-branch") : "up-branch"}
+            initial={{ city: o.city, branch: o.branch, cityRef: o.np_city_ref ?? "", whRef: o.np_wh_ref ?? "" }}
+          />
+        </div>
         <Field label="Імʼя покупця"><input name="customer_name" defaultValue={o.customer_name} className="input" /></Field>
         <Field label="Телефон"><input name="customer_phone" defaultValue={o.customer_phone} inputMode="tel" className="input" /></Field>
         <Field label="E-mail"><input name="customer_email" defaultValue={o.customer_email ?? ""} inputMode="email" className="input" /></Field>
@@ -81,5 +86,47 @@ export function CopyButton({ text }: { text: string }) {
     >
       <Icon name={done ? "check" : "copy"} size={16} /> {done ? "Скопійовано" : "Копіювати"}
     </button>
+  );
+}
+
+// Нова пошта: ТТН через API кабінету. Без ключа на сервері — підказка й ручний шлях (текст для копіювання нижче).
+export function NpPanel({ o, enabled }: { o: OrderRow; enabled: boolean }) {
+  const [confirmDel, setConfirmDel] = useState(false);
+  if (o.carrier !== "np") return null;
+  const ready = !!(o.np_city_ref && o.np_wh_ref) && o.delivery_type !== "courier";
+  return (
+    <ActionForm action={npTtnAction} onOk={() => setConfirmDel(false)} className="mb-4 rounded-s border border-line p-3">
+      <input type="hidden" name="number" value={o.number} />
+      {o.np_doc_ref ? (
+        <>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="body-m font-semibold tabular-nums">ТТН {o.ttn}</span>
+            <span className="caption text-fg-subtle">{o.np_status || "—"}{o.np_checked_at ? ` · ${o.np_checked_at.slice(11, 16)}` : ""}</span>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a href={`/api/admin/np/label?number=${encodeURIComponent(o.number)}`} target="_blank" rel="noopener" className="btn btn-primary btn-s"><Icon name="download" size={16} /> Наклейка PDF</a>
+            <Submit className="btn btn-secondary btn-s" name="op" value="track" pendingText="Оновлюю…">Оновити статус</Submit>
+            {confirmDel ? (
+              <span className="flex items-center gap-2">
+                <Submit className="btn btn-accent btn-s" name="op" value="delete" pendingText="Видаляю…">Так, видалити</Submit>
+                <button type="button" className="btn btn-secondary btn-s" onClick={() => setConfirmDel(false)}>Ні</button>
+              </span>
+            ) : (
+              <button type="button" className="btn btn-secondary btn-s" onClick={() => setConfirmDel(true)}>Видалити ТТН</button>
+            )}
+          </div>
+          <p className="caption mt-2 text-fg-subtle">Статус оновлюється сам щогодини: прийняли посилку — «Відправлене», забрали — «Отримане».</p>
+        </>
+      ) : !enabled ? (
+        <p className="caption text-fg-subtle">ТТН з адмінки зʼявиться, щойно на сервер додадуть ключ API Нової пошти. Поки — створіть у кабінеті й впишіть номер нижче.</p>
+      ) : (
+        <>
+          <Submit className="btn btn-primary w-full sm:w-auto" name="op" value="create" pendingText="Створюю ТТН…"><Icon name="truck" size={16} /> Створити ТТН</Submit>
+          <p className="caption mt-2 text-fg-subtle">
+            {ready ? "Відділення відправки, вага й платник — з Налаштувань." : o.delivery_type === "courier" ? "Курʼєрську доставку оформіть у кабінеті НП." : "Спершу оберіть місто й відділення зі списку в «Даних замовлення» і збережіть."}
+          </p>
+        </>
+      )}
+    </ActionForm>
   );
 }

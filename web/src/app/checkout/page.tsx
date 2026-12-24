@@ -10,6 +10,7 @@ import { getAttribution } from "@/lib/attribution";
 import { trackPixel } from "@/components/Consent";
 import { ProductImage } from "@/components/ProductCard";
 import { Icon } from "@/components/Icon";
+import { NpAddress } from "@/components/NpAddress";
 
 type Errors = Partial<Record<"name" | "phone" | "email" | "city" | "branch" | "agree" | "form", string>>;
 
@@ -65,7 +66,7 @@ export default function CheckoutPage() {
       eventId,
       items: cart,
       customer: { name: v("name"), phone: v("phone"), email: v("email") },
-      delivery: { type: delivery, city: v("city"), branch: v("branch") },
+      delivery: { type: delivery, city: v("city"), branch: v("branch"), npCityRef: v("npCityRef"), npWhRef: v("npWhRef") },
       payment,
       promo: promoState && promoState !== "bad" ? promoState.code : "",
       comment: v("comment"),
@@ -119,12 +120,7 @@ export default function CheckoutPage() {
                 </label>
               ))}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Місто" error={errors.city}><input name="city" autoComplete="address-level2" className="input" aria-invalid={!!errors.city} maxLength={80} /></Field>
-              <Field label={delivery === "np-courier" ? "Вулиця, будинок, квартира" : delivery === "up-branch" ? "Індекс або адреса відділення" : "Відділення або поштомат №"} error={errors.branch}>
-                <input name="branch" className="input" aria-invalid={!!errors.branch} maxLength={160} />
-              </Field>
-            </div>
+            <NpAddress mode={delivery} errors={{ city: errors.city, branch: errors.branch }} />
           </fieldset>
 
           <fieldset className="space-y-3">
