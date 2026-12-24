@@ -98,7 +98,7 @@ export function LoginFlow({ enabled }: { enabled: boolean }) {
           <form onSubmit={verify} className="mt-8 space-y-4">
             {step.mode === "link" ? (
               <div className="rounded-m border border-line bg-surface p-5">
-                <p className="body-s font-semibold">{t.firstTime}</p>
+                <p className="body-s font-bold">{t.firstTime}</p>
                 <ol className="body-s mt-2 list-decimal space-y-1 pl-5 text-fg-muted">
                   {t.steps.map((s) => <li key={s}>{s}</li>)}
                 </ol>
@@ -186,8 +186,8 @@ export function Profile({ phone, initial, orders }: { phone: string; initial: In
                 return (
                   <li key={o.number} className="rounded-m border border-line bg-surface p-4 sm:p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="body-s font-semibold">{lang === "en" ? "No." : "№"} {o.number}</span>
-                      <span className="caption rounded-xs px-2 py-0.5 font-semibold" style={{ color: STATUS_COLOR[o.status] ?? "var(--ws-fg-subtle)", background: `color-mix(in srgb, ${STATUS_COLOR[o.status] ?? "var(--ws-fg-subtle)"} 12%, transparent)` }}>{statusLabel(o.status, lang)}</span>
+                      <span className="body-s font-bold">{lang === "en" ? "No." : "№"} {o.number}</span>
+                      <span className="caption rounded-xs px-2 py-0.5 font-bold" style={{ color: STATUS_COLOR[o.status] ?? "var(--ws-fg-subtle)", background: `color-mix(in srgb, ${STATUS_COLOR[o.status] ?? "var(--ws-fg-subtle)"} 12%, transparent)` }}>{statusLabel(o.status, lang)}</span>
                     </div>
                     <p className="caption mt-1 text-fg-subtle">{new Date(o.created_at).toLocaleDateString(LOCALE[lang])} · {carrierLabel(o.carrier, lang)}: {o.city}, {o.branch}</p>
                     <ul className="body-s mt-3 space-y-1">
@@ -201,7 +201,7 @@ export function Profile({ phone, initial, orders }: { phone: string; initial: In
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                       <span className="body-s">{t.total} <b>{formatPrice(o.total)}</b>{due > 0 && <span className="text-fg-muted"> · {t.onDelivery} {formatPrice(due)}</span>}</span>
                       {o.ttn && (track
-                        ? <a href={track} target="_blank" rel="noopener noreferrer" className="caption font-semibold text-primary underline underline-offset-2">{t.ttn} {o.ttn}{o.np_status ? ` · ${o.np_status}` : ""}</a>
+                        ? <a href={track} target="_blank" rel="noopener noreferrer" className="caption font-bold text-primary underline underline-offset-2">{t.ttn} {o.ttn}{o.np_status ? ` · ${o.np_status}` : ""}</a>
                         : <span className="caption">{t.ttn} {o.ttn}</span>)}
                     </div>
                   </li>

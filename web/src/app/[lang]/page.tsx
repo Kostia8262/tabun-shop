@@ -33,7 +33,7 @@ const ukModels = (n: number) => {
 const T = {
   uk: {
     h1: "Джинсові куртки з вишивкою",
-    lead: "Коні, вовки, птахи й гори — готові моделі S–XXL зі щільною вишивкою гладдю. Відправка за 1–2 дні.",
+    lead: "Коні, вовки, птахи й гори — готові моделі S\u2060–\u2060XXL зі щільною вишивкою гладдю. Відправка за 1–2 дні.",
     trust: `Безкоштовна доставка від ${price(FREE_SHIPPING_FROM)} · Обмін ${RETURN_DAYS} днів · Оплата при отриманні`,
     toCatalog: "Перейти в каталог",
     custom: "Вишивка на замовлення",
@@ -87,7 +87,7 @@ const T = {
   },
   en: {
     h1: "Embroidered denim jackets",
-    lead: "Horses, wolves, birds and mountains — ready-to-wear jackets in S–XXL with dense satin-stitch embroidery. Dispatched in 1–2 days.",
+    lead: "Horses, wolves, birds and mountains — ready-to-wear jackets in S\u2060–\u2060XXL with dense satin-stitch embroidery. Dispatched in 1–2 days.",
     trust: `Free delivery over ${price(FREE_SHIPPING_FROM)} · ${RETURN_DAYS}-day exchanges · Pay on delivery`,
     toCatalog: "Shop the catalogue",
     custom: "Custom embroidery",
@@ -173,7 +173,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <tbody>
               {SIZE_ROWS.map(([s, ua, chest]) => (
                 <tr key={s} className="border-t border-line">
-                  <th scope="row" className="py-2 text-left font-semibold">{s}</th>
+                  <th scope="row" className="py-2 text-left font-bold">{s}</th>
                   <td className="py-2">{ua}</td>
                   <td className="py-2">{chest}</td>
                 </tr>
@@ -201,8 +201,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {/* 1. Hero. Телефон: фото зверху обмеженої висоти, щоб у 812 px вмістились куртка, H1 і головна кнопка. Десктоп — як було. */}
       <section className="grid lg:grid-cols-2">
         <div className="container-ws flex flex-col justify-center pt-6 pb-12 lg:justify-start lg:pt-20 lg:pb-20 lg:pr-12 lg:pl-[calc(var(--ws-page-margin)+3rem)] xl:pt-24 xl:pl-[calc(var(--ws-page-margin)+6rem)]">
-          <h1 className="hero-in hero-in-2 h1 max-w-(--measure-s) lg:text-[52px] xl:text-[56px]">{t.h1}</h1>
-          <p className="hero-in hero-in-3 body-l mt-3 max-w-(--measure-s) text-fg-muted lg:mt-5 lg:text-base">{t.lead}</p>
+          <h1 className="hero-in hero-in-2 h1 max-w-(--measure-s)">{t.h1}</h1>
+          <p className="hero-in hero-in-3 body-m mt-3 max-w-(--measure-s) text-fg-muted lg:mt-5">{t.lead}</p>
           <p className="hero-in hero-in-3 caption mt-3 max-w-(--measure-s) text-fg-muted max-sm:hidden lg:mt-3">{t.trust}</p>
           <div className="hero-in hero-in-4 mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-7 lg:gap-3">
             <Link href={h("/catalog")} className="btn btn-primary btn-l max-sm:w-full">{t.toCatalog}</Link>
@@ -286,7 +286,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
               {t.steps.map(([n, title, d]) => (
                 <div key={n} className="fade-up border-t border-line-strong pt-4">
                   <p className="h3 text-accent">{n}</p>
-                  <p className="body-s mt-2 font-semibold">{title}</p>
+                  <p className="body-s mt-2 font-bold">{title}</p>
                   <p className="body-s mt-1 text-fg-muted">{d}</p>
                 </div>
               ))}
@@ -307,7 +307,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:self-center">
             {t.customPoints.map(([term, desc]) => (
               <div key={term} className="fade-up border-t border-on-primary/30 pt-4">
-                <dt className="body-m font-semibold">{term}</dt>
+                <dt className="body-m font-bold">{term}</dt>
                 <dd className="body-s mt-1 text-on-primary/80">{desc}</dd>
               </div>
             ))}
@@ -323,7 +323,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             <figure key={r.who} className="fade-up rounded-m border border-line bg-surface p-6">
               <blockquote className="quote">{t.q[0]}{r.text}{t.q[1]}</blockquote>
               <figcaption className="mt-6">
-                <p className="body-s font-semibold">{r.who}</p>
+                <p className="body-s font-bold">{r.who}</p>
                 <p className="caption text-fg-subtle">{r.what}</p>
               </figcaption>
             </figure>

@@ -151,13 +151,13 @@ export default function CustomPage() {
             {t.steps.map(([title, d], i) => (
               <li key={title} className="border-t border-line-strong pt-4">
                 <p className="h3 text-accent">0{i + 1}</p>
-                <p className="body-s mt-2 font-semibold">{title}</p>
+                <p className="body-s mt-2 font-bold">{title}</p>
                 <p className="body-s mt-1 text-fg-muted">{d}</p>
               </li>
             ))}
           </ol>
           <div className="mt-10 rounded-m bg-surface-alt p-6">
-            <p className="body-s font-semibold">{t.priceTitle}</p>
+            <p className="body-s font-bold">{t.priceTitle}</p>
             <p className="body-s mt-2 text-fg-muted">{t.price}</p>
           </div>
         </div>

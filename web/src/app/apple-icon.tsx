@@ -8,7 +8,7 @@ const HORSE = "M11.08 0.08h.84v.84h-.84zM12.08 0.08h.84v.84h-.84zM10.08 1.08h.84
 export default function AppleIcon() {
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#974225" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", background: "#24382c" }}>
         <svg width="132" height="97" viewBox="0 0 15 11"><path d={HORSE} fill="#f6f1e9" /></svg>
       </div>
     ),

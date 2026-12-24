@@ -29,7 +29,7 @@ export function Benefits() {
             <span className="grid h-10 w-10 place-items-center rounded-full bg-accent-soft text-accent">
               <Icon name={icon} size={18} />
             </span>
-            <p className="body-s mt-4 font-semibold">{t(title)}</p>
+            <p className="body-s mt-4 font-bold">{t(title)}</p>
             <p className="caption mt-1 text-fg-muted">{t(d)}</p>
           </div>
         ))}
@@ -64,7 +64,7 @@ export function Footer() {
           </div>
         ))}
         <div>
-          <p className="body-s font-semibold">{t({ uk: "Нові вишивки — першими", en: "Be first to see new designs" })}</p>
+          <p className="body-s font-bold">{t({ uk: "Нові вишивки — першими", en: "Be first to see new designs" })}</p>
           <p className="caption mt-1 text-fg-muted">{t({ uk: "Раз на місяць: нові куртки й знижки.", en: "Once a month: new jackets and discounts." })}</p>
           <SubscribeForm />
         </div>

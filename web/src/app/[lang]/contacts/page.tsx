@@ -43,33 +43,33 @@ export default async function Contacts({ params }: P) {
       <div className="grid gap-4 sm:grid-cols-2">
         <a href={COMPANY.phoneHref} className={card}>
           <span className="caption block text-fg-subtle">{t.phone} · Telegram · Viber</span>
-          <span className="body-l mt-1 block font-semibold tabular-nums tracking-wide text-fg">{COMPANY.phone}</span>
+          <span className="body-l mt-1 block font-bold tabular-nums tracking-wide text-fg">{COMPANY.phone}</span>
         </a>
         <a href={COMPANY.phone2Href} className={card}>
           <span className="caption block text-fg-subtle">{t.phone} · WhatsApp</span>
-          <span className="body-l mt-1 block font-semibold tabular-nums tracking-wide text-fg">{COMPANY.phone2}</span>
+          <span className="body-l mt-1 block font-bold tabular-nums tracking-wide text-fg">{COMPANY.phone2}</span>
         </a>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <a href={m.telegram} target="_blank" rel="noopener noreferrer" className={msg}>
           <Icon name="telegram" size={22} className="text-[#229ED9]" />
-          <span><span className="body-s block font-semibold text-fg">Telegram</span><span className="caption tabular-nums text-fg-subtle">+38 068 252 28 76</span></span>
+          <span><span className="body-s block font-bold text-fg">Telegram</span><span className="caption tabular-nums text-fg-subtle">+38 068 252 28 76</span></span>
         </a>
         <a href={m.viber} className={msg}>
           <Icon name="viber" size={22} className="text-[#7360F2]" />
-          <span><span className="body-s block font-semibold text-fg">Viber</span><span className="caption tabular-nums text-fg-subtle">+38 068 252 28 76</span></span>
+          <span><span className="body-s block font-bold text-fg">Viber</span><span className="caption tabular-nums text-fg-subtle">+38 068 252 28 76</span></span>
         </a>
         <a href={m.whatsapp} target="_blank" rel="noopener noreferrer" className={msg}>
           <Icon name="whatsapp" size={22} className="text-[#25D366]" />
-          <span><span className="body-s block font-semibold text-fg">WhatsApp</span><span className="caption tabular-nums text-fg-subtle">+38 095 462 46 72</span></span>
+          <span><span className="body-s block font-bold text-fg">WhatsApp</span><span className="caption tabular-nums text-fg-subtle">+38 095 462 46 72</span></span>
         </a>
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <a href={`mailto:${COMPANY.email}`} className={card}>
           <span className="caption block text-fg-subtle">E-mail</span>
-          <span className="body-l mt-1 block break-all font-semibold text-fg">{COMPANY.email}</span>
+          <span className="body-l mt-1 block break-all font-bold text-fg">{COMPANY.email}</span>
         </a>
         <div className={card}>
           <span className="caption block text-fg-subtle">{t.socials}</span>
@@ -83,8 +83,8 @@ export default async function Contacts({ params }: P) {
         </div>
       </div>
 
-      <div id="seller" className="mt-10 border-t border-line pt-4 caption leading-relaxed text-fg-subtle">
-        <span className="font-semibold text-fg-muted">{t.seller}</span> {t.req.seller} · {t.req.registry} · {t.taxId} {COMPANY.taxId}
+      <div id="seller" className="mt-10 border-t border-line pt-4 caption leading-5 text-fg-subtle">
+        <span className="font-bold text-fg-muted">{t.seller}</span> {t.req.seller} · {t.req.registry} · {t.taxId} {COMPANY.taxId}
         <br />{t.req.address} · IBAN <span className="tabular-nums">{COMPANY.iban}</span>, {t.req.bank}
       </div>
     </InfoPage>

@@ -51,7 +51,7 @@ export function SizeTable() {
       <tbody>
         {SIZE_TABLE.map((r) => (
           <tr key={r[0]} className="border-b border-line">
-            {r.map((c, i) => <td key={i} className={`py-2.5 ${i === 0 ? "font-semibold" : ""}`}>{c}</td>)}
+            {r.map((c, i) => <td key={i} className={`py-2.5 ${i === 0 ? "font-bold" : ""}`}>{c}</td>)}
           </tr>
         ))}
       </tbody>
@@ -195,7 +195,7 @@ export function BuyBox({ slug }: { slug: string }) {
         {size && p.stock[size] === 1 && <p className="caption mt-2 text-accent">{t.lastLeft}</p>}
         {!soldOut && (
           <p className="caption mt-3 text-fg-muted">
-            {row && <span className="block font-semibold text-fg">{t.fits(row[0], row[2], row[3], row[4])}</span>}
+            {row && <span className="block font-bold text-fg">{t.fits(row[0], row[2], row[3], row[4])}</span>}
             {t.between}
           </p>
         )}

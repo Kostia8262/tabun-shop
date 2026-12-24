@@ -55,7 +55,7 @@ export function MessengerWidget() {
                 <span className="grid h-9 w-9 place-items-center rounded-full text-white" style={{ background: m.color }}>
                   <Icon name={m.key} size={18} strokeWidth={1.8} />
                 </span>
-                <span className="body-s font-semibold text-fg">{m.label}</span>
+                <span className="body-s font-bold text-fg">{m.label}</span>
               </a>
             </li>
           ))}

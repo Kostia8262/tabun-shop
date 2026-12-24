@@ -21,7 +21,7 @@ export function QtyControl({ slug, size, qty }: { slug: string; size: Size; qty:
       <button className="grid h-9 w-9 place-items-center disabled:text-disabled-fg" disabled={qty <= 1} aria-label={t({ uk: "Менше", en: "Decrease" })} onClick={() => setQty(slug, size, qty - 1)}>
         <Icon name="minus" size={18} />
       </button>
-      <span className="body-s w-6 text-center font-semibold" aria-live="polite">{qty}</span>
+      <span className="body-s w-6 text-center font-bold" aria-live="polite">{qty}</span>
       <button className="grid h-9 w-9 place-items-center disabled:text-disabled-fg" disabled={qty >= max} aria-label={t({ uk: "Більше", en: "Increase" })} onClick={() => setQty(slug, size, qty + 1)}>
         <Icon name="plus" size={18} />
       </button>
@@ -53,7 +53,7 @@ export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: 
           <label className="caption flex items-center gap-1 text-fg-muted">
             {t({ uk: "Розмір", en: "Size" })}
             <select value={size} onChange={(e) => changeSize(slug, size, e.target.value as Size)} aria-label={t({ uk: `Розмір ${tx.name}`, en: `Size, ${tx.name}` })}
-              className="h-8 rounded-xs border border-line bg-surface px-1.5 font-semibold text-fg">
+              className="h-8 rounded-xs border border-line bg-surface px-1.5 font-bold text-fg">
               {SIZES.map((s) => <option key={s} value={s} disabled={s !== size && p.stock[s] <= 0}>{s}{s !== size && p.stock[s] <= 0 ? t({ uk: " — немає", en: " — sold out" }) : ""}</option>)}
             </select>
           </label>
@@ -62,7 +62,7 @@ export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: 
         </div>
         <div className="mt-auto flex items-center justify-between pt-3">
           <QtyControl slug={slug} size={size} qty={qty} />
-          <span className="body-s font-semibold">{formatPrice(p.price * qty)}</span>
+          <span className="body-s font-bold">{formatPrice(p.price * qty)}</span>
         </div>
       </div>
     </div>
@@ -78,7 +78,7 @@ export function UndoRemoved() {
   return (
     <div className="anim-notify flex items-center justify-between gap-3 rounded-s bg-surface-alt px-4 py-3 body-s" role="status">
       <span className="min-w-0 truncate">{t({ uk: "Видалено", en: "Removed" })}: {ptext(p, lang).name}, {removed.size}</span>
-      <button className="shrink-0 font-semibold text-primary underline underline-offset-2" onClick={undoRemove}>{t({ uk: "Повернути", en: "Undo" })}</button>
+      <button className="shrink-0 font-bold text-primary underline underline-offset-2" onClick={undoRemove}>{t({ uk: "Повернути", en: "Undo" })}</button>
     </div>
   );
 }
@@ -99,7 +99,7 @@ export function FreeShippingBar({ subtotal, onNavigate }: { subtotal: number; on
       {left > 0 && left <= CHEAPEST && (
         <p className="caption mt-2 text-fg-muted">
           {t({ uk: "Додайте ще одну куртку — і доставка безкоштовна.", en: "Add one more jacket and delivery is free." })}{" "}
-          <Link href={href("/catalog")} onClick={onNavigate} className="font-semibold text-fg underline underline-offset-2">{t({ uk: "До каталогу", en: "Browse jackets" })}</Link>
+          <Link href={href("/catalog")} onClick={onNavigate} className="font-bold text-fg underline underline-offset-2">{t({ uk: "До каталогу", en: "Browse jackets" })}</Link>
         </p>
       )}
     </div>

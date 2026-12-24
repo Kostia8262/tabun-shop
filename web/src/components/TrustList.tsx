@@ -25,7 +25,7 @@ export function TrustList({ lang, variant = "compact", className = "" }: { lang:
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent-soft text-accent">
               <Icon name={i.icon} size={18} />
             </span>
-            <span className="body-s pt-2.5 font-semibold">{i.label[lang]}</span>
+            <span className="body-s pt-2.5 font-bold">{i.label[lang]}</span>
           </li>
         ))}
       </ul>

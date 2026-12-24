@@ -1,5 +1,6 @@
-import { Inter, Playfair_Display } from "next/font/google";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 
-export const inter = Inter({ subsets: ["latin", "cyrillic"], variable: "--font-inter", display: "swap" });
-export const playfair = Playfair_Display({ subsets: ["latin", "cyrillic"], weight: ["500"], style: ["normal", "italic"], variable: "--font-playfair", display: "swap" });
-export const fontVars = `${inter.variable} ${playfair.variable}`;
+// Шрифти TABUN (рішення власника 25.12): Cormorant Garamond — заголовки, Jost — текст, меню, кнопки. Обидва з кирилицею.
+export const jost = Jost({ subsets: ["latin", "cyrillic"], variable: "--font-jost", display: "swap" });
+export const cormorant = Cormorant_Garamond({ subsets: ["latin", "cyrillic"], weight: ["500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
+export const fontVars = `${jost.variable} ${cormorant.variable}`;

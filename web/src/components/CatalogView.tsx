@@ -91,7 +91,7 @@ function Group({ title, count, children, open: initial = true }: { title: string
   const [open, setOpen] = useState(initial);
   return (
     <div className="border-b border-line py-4">
-      <button className="flex w-full items-center justify-between body-s font-semibold" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="flex w-full items-center justify-between body-s font-bold" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{title}{count ? <span className="caption ml-1 font-normal text-fg-subtle">({count})</span> : null}</span>
         <Icon name={open ? "minus" : "plus"} size={18} />
       </button>
@@ -131,7 +131,7 @@ function FilterPanel() {
   return (
     <div>
       <div className="flex items-center justify-between pb-3">
-        <p className="body-s flex items-center gap-2 font-semibold"><Icon name="filter" size={18} /> {t.filters} {chips.length ? <span className="counter bg-primary">{chips.length}</span> : null}</p>
+        <p className="body-s flex items-center gap-2 font-bold"><Icon name="filter" size={18} /> {t.filters} {chips.length ? <span className="counter bg-primary">{chips.length}</span> : null}</p>
         {chips.length > 0 && <button onClick={reset} className="link-arrow">{t.resetAll}</button>}
       </div>
       {chips.length > 0 && (
@@ -232,7 +232,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
           </button>
           <label className="body-s flex items-center gap-2">
             <span className="hidden text-fg-muted sm:inline">{t.sort}:</span>
-            <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="h-9 max-w-[160px] rounded-s border border-line bg-surface px-2 font-semibold sm:max-w-none">
+            <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="h-9 max-w-[160px] rounded-s border border-line bg-surface px-2 font-bold sm:max-w-none">
               {(Object.keys(SORTS) as SortKey[]).map((k) => (
                 <option key={k} value={k}>{sorts[k]}</option>
               ))}

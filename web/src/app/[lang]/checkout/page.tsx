@@ -199,7 +199,7 @@ export default function CheckoutPage() {
               {t.options.map(([k, label, d]) => (
                 <label key={k} className={`flex cursor-pointer gap-3 rounded-s border p-4 ${delivery === k ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
                   <input type="radio" name="delivery" checked={delivery === k} onChange={() => setDelivery(k)} className="mt-1 accent-[var(--ws-primary)]" />
-                  <span><span className="body-s block font-semibold">{label}</span><span className="caption text-fg-subtle">{d} · {subtotal >= FREE_SHIPPING_FROM ? t.free : t.carrierRate(SHIP[k])}</span></span>
+                  <span><span className="body-s block font-bold">{label}</span><span className="caption text-fg-subtle">{d} · {subtotal >= FREE_SHIPPING_FROM ? t.free : t.carrierRate(SHIP[k])}</span></span>
                 </label>
               ))}
             </div>
@@ -212,7 +212,7 @@ export default function CheckoutPage() {
             {([["card", t.card, t.cardHint], ["cod", t.cod, t.codHint(formatPrice(COD_PREPAY), delivery === "up-branch", delivery === "up-branch" ? FEE.up : FEE.np)]] as const).map(([k, label, d]) => (
               <label key={k} className={`flex cursor-pointer gap-3 rounded-s border p-4 ${payment === k ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
                 <input type="radio" name="payment" checked={payment === k} onChange={() => setPayment(k)} className="mt-1 accent-[var(--ws-primary)]" />
-                <span><span className="body-s block font-semibold">{label}</span><span className="caption text-fg-subtle">{d}</span></span>
+                <span><span className="body-s block font-bold">{label}</span><span className="caption text-fg-subtle">{d}</span></span>
               </label>
             ))}
           </fieldset>
@@ -230,7 +230,7 @@ export default function CheckoutPage() {
                 <li key={l.slug + l.size} className="flex gap-3 py-3">
                   <span className="h-16 w-12 shrink-0 overflow-hidden rounded-xs bg-surface-alt"><ProductImage product={p} /></span>
                   <span className="min-w-0 flex-1"><span className="body-s block truncate">{ptext(p, lang).name}</span><span className="caption text-fg-subtle">{l.size} · {l.qty} {t.pcs}</span></span>
-                  <span className="body-s font-semibold">{formatPrice(p.price * l.qty)}</span>
+                  <span className="body-s font-bold">{formatPrice(p.price * l.qty)}</span>
                 </li>
               );
             })}
@@ -270,7 +270,7 @@ export default function CheckoutPage() {
             {payment === "cod" && <div className="flex justify-between"><span>{t.prepayNow}</span><span>{formatPrice(COD_PREPAY)}</span></div>}
             {payment === "cod" && <div className="flex justify-between"><span>{t.onDelivery}</span><span>{formatPrice(Math.max(0, total - COD_PREPAY))} {t.plusFee}</span></div>}
           </div>
-          <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-semibold">{t.toPay}</span><span className="h4">{formatPrice(total)}</span></div>
+          <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-bold">{t.toPay}</span><span className="h4">{formatPrice(total)}</span></div>
           <label className="flex gap-3 caption text-fg-muted">
             <input type="checkbox" name="agree" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--ws-primary)]" aria-invalid={!!errors.agree} />
             <span>{t.agreePre}<Link href={href("/legal/offer")} className="underline">{t.offer}</Link>{t.and}<Link href={href("/legal/privacy")} className="underline">{t.privacy}</Link>{t.agreePost}</span>

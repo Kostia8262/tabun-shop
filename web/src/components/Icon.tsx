@@ -57,7 +57,7 @@ const HORSE_CROSS = "M11.15 0.15l.7 .7m0-.7l-.7 .7M12.15 0.15l.7 .7m0-.7l-.7 .7M
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 font-display text-[22px] tracking-[0.06em] ${className}`} style={{ fontFamily: "var(--font-display)" }}>
+    <span className={`inline-flex items-center gap-2.5 font-display text-[22px] leading-7 tracking-[0.06em] ${className}`} style={{ fontFamily: "var(--font-display)" }}>
       <svg width="34" height="25" viewBox="0 0 15 11" fill="none" stroke="var(--ws-accent)" strokeWidth=".34" strokeLinecap="round" aria-hidden="true" className="shrink-0">
         <path d={HORSE_CROSS} />
       </svg>

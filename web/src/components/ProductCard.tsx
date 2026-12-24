@@ -132,7 +132,7 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="body-s line-clamp-2 min-h-[3em] font-medium text-fg" title={txt.name}>{txt.name}</p>
         <p className="caption truncate text-fg-subtle" title={txt.embroidery}>{t({ uk: "Вишивка", en: "Embroidery" })}: {txt.embroidery}</p>
         <div className="flex items-baseline justify-between gap-2">
-          <p className="body-s shrink-0 whitespace-nowrap font-semibold">
+          <p className="body-s shrink-0 whitespace-nowrap font-bold">
             <span className={discount ? "text-accent" : ""}>{formatPrice(product.price)}</span>
             {product.oldPrice && <s className="caption ml-1.5 font-normal text-fg-subtle">{formatPrice(product.oldPrice)}</s>}
           </p>
