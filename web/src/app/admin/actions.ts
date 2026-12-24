@@ -13,6 +13,7 @@ import { createTtn, deleteTtn, npCheckSender, NpError, trackAll } from "@/lib/np
 import { createOrder, receiveStock, setOrderStatus, setStock, ShopError, updateOrderFields } from "@/lib/shop";
 import { CARRIERS, CHANNELS, CUSTOM_STATUSES, isStatus, PAYMENTS } from "@/lib/shop-meta";
 import { MetaError, saveBadgeSettings, saveProductMeta } from "@/lib/productMeta";
+import { deleteHero, HeroError, reorderHero, saveHeroSlide, setHeroActive } from "@/lib/hero";
 
 export type ActionState = { ok?: string; error?: string } | null;
 
@@ -88,6 +89,74 @@ export async function productMetaAction(_: ActionState, fd: FormData): Promise<A
   }
   revalidatePath("/admin/products");
   return { ok: "Збережено. На сайті — з наступного відкриття сторінки" };
+}
+
+// ---------- Слайдер головної ----------
+// Головна статична (SSG): після кожної правки перебудовуємо обидві мовні версії, без викатки.
+// «/» middleware переписує на /uk, тож окремого шляху для неї немає.
+function heroRefresh() {
+  revalidatePath("/uk");
+  revalidatePath("/en");
+  revalidatePath("/[lang]", "page");
+  revalidatePath("/admin/hero");
+}
+const heroId = (v: unknown) => {
+  const id = Number(v);
+  if (!Number.isInteger(id) || id <= 0) throw new HeroError("Слайд не знайдено — оновіть сторінку");
+  return id;
+};
+function heroFail(e: unknown): ActionState {
+  if (e instanceof HeroError) return { error: e.message };
+  return fail(e);
+}
+
+export async function heroSaveAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    saveHeroSlide(heroId(fd.get("id")), {
+      slug: s(fd, "slug", 60), href: s(fd, "href", 300),
+      titleUk: s(fd, "title_uk", 80), titleEn: s(fd, "title_en", 80),
+      altUk: s(fd, "alt_uk", 200), altEn: s(fd, "alt_en", 200),
+    });
+  } catch (e) {
+    return heroFail(e);
+  }
+  heroRefresh();
+  return { ok: "Збережено. На головній — з наступного відкриття сторінки" };
+}
+
+export async function heroOrderAction(ids: number[]): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    if (!Array.isArray(ids) || ids.length > 200) throw new HeroError("Список слайдів змінився — оновіть сторінку");
+    reorderHero(ids.map(heroId));
+  } catch (e) {
+    return heroFail(e);
+  }
+  heroRefresh();
+  return { ok: "Порядок збережено" };
+}
+
+export async function heroActiveAction(id: number, on: boolean): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    setHeroActive(heroId(id), on === true);
+  } catch (e) {
+    return heroFail(e);
+  }
+  heroRefresh();
+  return { ok: on ? "Показується на головній" : "Приховано з головної" };
+}
+
+export async function heroDeleteAction(id: number): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    deleteHero(heroId(id));
+  } catch (e) {
+    return heroFail(e);
+  }
+  heroRefresh();
+  return { ok: "Слайд видалено" };
 }
 
 export async function badgeSettingsAction(_: ActionState, fd: FormData): Promise<ActionState> {

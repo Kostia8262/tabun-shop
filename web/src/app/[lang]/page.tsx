@@ -8,6 +8,7 @@ import { asLang, lhref, type Lang } from "@/lib/i18n";
 import { ProductImage } from "@/components/ProductCard";
 import { FreshGrid } from "@/components/LiveGrid";
 import { HeroSlider } from "@/components/HeroSlider";
+import { activeHeroSlides } from "@/lib/hero";
 import { Icon } from "@/components/Icon";
 import { JacketArt } from "@/components/JacketArt";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -145,6 +146,10 @@ const T = {
 // Відповідь FAQ — як на /faq: текст і посилання; вигляд посилань дає .prose-ws.
 const answer = (a: Part[], lang: Lang) => a.map((x, k) => (typeof x === "string" ? x : <Link key={k} href={lhref(lang, x.href)}>{x.text}</Link>));
 
+// Слайди головного блоку з адмінки читаються з бази. Правка в адмінці перебудовує сторінку сама (revalidatePath);
+// revalidate — на випадок свіжої викатки: збірка бачить порожню базу, і за хвилину сторінка підтягне слайди з робочої.
+export const revalidate = 60;
+
 export default async function Home({ params }: { params: Promise<{ lang: string }> }) {
   const lang = asLang((await params).lang);
   const t = T[lang];
@@ -152,6 +157,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const hero = getProduct("kvitkovyi-kin")!;
   // Слайдер головного блоку: 5 курток різних мотивів, перша — з фото і 3D.
   const heroSlides = ["kvitkovyi-kin", "mustang", "siryi-vovk", "berkut", "lys"].filter((s) => getProduct(s));
+  const uploaded = activeHeroSlides(lang); // порожньо — показуємо ці 5 курток
   const motifs: MotifKey[] = ["koni", "vovky", "ptakhy", "hory"];
   const faq = featuredFaq(lang);
 
@@ -209,7 +215,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           {/* Телефон: рядок довіри під кнопкою, щоб кнопка вмістилась у перший екран */}
           <p className="hero-in hero-in-4 caption mt-4 text-fg-muted sm:hidden">{t.trust}</p>
         </div>
-        <HeroSlider slugs={heroSlides} className="hero-img-in order-first h-64 sm:h-96 lg:order-none lg:h-auto lg:min-h-[600px]" />
+        <HeroSlider slugs={heroSlides} slides={uploaded} className="hero-img-in order-first h-64 sm:h-96 lg:order-none lg:h-auto lg:min-h-[600px]" />
       </section>
 
       {/* 2. Мотиви. Телефон: горизонтальна стрічка зі snap, наступну плитку видно на чверть; від sm — сітка. */}

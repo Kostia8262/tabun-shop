@@ -116,6 +116,21 @@ CREATE TABLE IF NOT EXISTS product_meta (
   updated_at TEXT NOT NULL,
   CHECK (new_mode IN ('auto','on','off'))
 );
+-- Слайди головного блоку, які власник завантажує в адмінці («Слайдер головної»). Файли — у DATA_DIR/hero.
+-- Видалення — лише позначка deleted=1: рядок і файл лишаються (повернути можна з бази).
+CREATE TABLE IF NOT EXISTS hero_slides (
+  id INTEGER PRIMARY KEY,
+  file TEXT NOT NULL,                      -- <uuid>.webp; телефонний варіант — <uuid>-m.webp
+  w INTEGER NOT NULL, h INTEGER NOT NULL,  -- розмір великого варіанта
+  product_slug TEXT,                       -- товар із каталогу: підпис і посилання — його
+  href TEXT,                               -- своє посилання (/… або https://…), якщо товару немає
+  title_uk TEXT, title_en TEXT,            -- свій підпис, якщо товару немає
+  alt_uk TEXT NOT NULL DEFAULT '', alt_en TEXT,
+  sort INTEGER NOT NULL DEFAULT 0,
+  active INTEGER NOT NULL DEFAULT 1,
+  deleted INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL
+);
 `;
 
 let db: DatabaseSync | null = null;

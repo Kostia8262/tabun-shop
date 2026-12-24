@@ -20,6 +20,7 @@ export default async function Settings() {
       <PageTitle title="Налаштування" />
       <nav className="grid gap-2 lg:hidden" aria-label="Інші розділи">
         <Link href="/admin/products" className="body-s flex items-center justify-between rounded-m border border-line bg-surface p-4 font-medium">Товари: мітки й акції <span aria-hidden>→</span></Link>
+        <Link href="/admin/hero" className="body-s flex items-center justify-between rounded-m border border-line bg-surface p-4 font-medium">Слайдер головної <span aria-hidden>→</span></Link>
         <Link href="/admin/mailing" className="body-s flex items-center justify-between rounded-m border border-line bg-surface p-4 font-medium">Розсилки <span aria-hidden>→</span></Link>
       </nav>
       <Card title="Сповіщення">
