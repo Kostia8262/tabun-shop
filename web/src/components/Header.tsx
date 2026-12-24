@@ -79,7 +79,7 @@ export function Header() {
             <Logo />
           </Link>
           <button
-            className={`btn btn-secondary btn-s ml-4 hidden lg:inline-flex ${menu ? "bg-surface-alt" : ""}`}
+            className={`btn btn-secondary ml-4 hidden h-11 px-4 lg:inline-flex ${menu ? "bg-surface-alt" : ""}`}
             aria-expanded={menu}
             onClick={() => setMenu((v) => !v)}
           >
