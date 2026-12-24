@@ -12,6 +12,10 @@ export const runtime = "nodejs";
 // Тип — за байтами (JPEG / PNG / WebP), зберігаємо перекодоване у WebP без EXIF, зі збереженням прозорості.
 const MAX = 8 * 1024 * 1024;
 const LIMIT = MAX + 64 * 1024;
+sharp.concurrency(1);
+// Розбір важких картинок — по одній за раз, щоб пачка завантажень не забрала процесор у магазину.
+let queue: Promise<unknown> = Promise.resolve();
+const serial = <T,>(fn: () => Promise<T>) => { const p = queue.then(fn, fn); queue = p.catch(() => {}); return p; };
 const err = (status: number, error: string) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
 
 function kind(b: Uint8Array) {
@@ -57,10 +61,10 @@ export async function POST(req: Request) {
   const side = preview ? 480 : 2048;
   const name = `${randomUUID()}.webp`;
   try {
-    const out = await sharp(buf, { limitInputPixels: 60_000_000, failOn: "error" }).rotate()
+    const out = await serial(() => sharp(buf, { limitInputPixels: 25_000_000, failOn: "error" }).rotate()
       .resize({ width: side, height: side, fit: "inside", withoutEnlargement: true })
       .webp({ quality: preview ? 76 : 88, alphaQuality: 90 })
-      .toBuffer({ resolveWithObject: true });
+      .toBuffer({ resolveWithObject: true }));
     writeFileSync(path.join(designerDir(), name), out.data, { flag: "wx" });
     return Response.json({ url: `/media/designer/${name}`, w: out.info.width, h: out.info.height }, { status: 201, headers: { "cache-control": "no-store" } });
   } catch (e) {

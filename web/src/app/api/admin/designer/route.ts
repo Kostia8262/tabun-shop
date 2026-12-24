@@ -13,6 +13,23 @@ const idOf = (v: unknown) => {
   return Number.isInteger(n) && n > 0 ? n : null;
 };
 
+// Тіло читаємо самі з обрізанням на ліміті в байтах: Content-Length може не бути або брехати.
+async function readLimited(req: Request, limit: number) {
+  if (Number(req.headers.get("content-length") || 0) > limit) return null;
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > limit) { await reader.cancel().catch(() => {}); return null; }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 export async function GET(req: Request) {
   const deny = await adminApiGuard(req);
   if (deny) return deny;
@@ -27,8 +44,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const deny = await adminApiGuard(req);
   if (deny) return deny;
-  const text = await req.text();
-  if (text.length > 64 * 1024) return err(413, "Варіант завеликий");
+  const text = await readLimited(req, 64 * 1024);
+  if (text === null) return err(413, "Варіант завеликий");
   let body: Record<string, unknown>;
   try { body = JSON.parse(text); } catch { return err(400, "Неправильний запит"); }
   const name = String(body.name ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 80);

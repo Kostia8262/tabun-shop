@@ -1,6 +1,6 @@
 // Процедурні текстури конструктора: усе малюється на canvas, без файлів.
 // Текстури тканин — світлі (≈ 200–255), щоб колір матеріалу множився на них і лишався тим, що обрали в палітрі.
-import type { ColorMode, EmbroideryLayer, MotifKey } from "@/lib/designer/schema";
+import { MOTIF_IMAGES, type ColorMode, type EmbroideryLayer, type MotifKey } from "@/lib/designer/schema";
 
 const canvas = (w: number, h = w) => {
   const c = document.createElement("canvas");
@@ -161,10 +161,14 @@ function imageCanvas(im: HTMLImageElement, mode: ColorMode, colors: [string, str
   const data = g.getImageData(0, 0, w, h);
   const d = data.data;
   const cs = colors.map(hexRgb);
+  // Біле тло прибираємо лише в картинці без прозорості: у вирізаній уже є альфа, а білі ромашки — частина вишивки.
+  let opaque = true;
+  for (let i = 3; i < d.length; i += 4 * 97) if (d[i] < 250) { opaque = false; break; }
   for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] === 0) continue;
     const lum = (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) / 255;
     const sat = Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]);
-    if (mode !== "original" && lum > 0.9 && sat < 24) { d[i + 3] = 0; continue; } // біле тло фото
+    if (opaque && mode !== "original" && lum > 0.9 && sat < 24) { d[i + 3] = 0; continue; } // біле тло фото
     if (mode === "mono") { [d[i], d[i + 1], d[i + 2]] = cs[0]; }
     else if (mode === "three") { const t = lum < 0.38 ? cs[1] : lum < 0.68 ? cs[0] : cs[2]; [d[i], d[i + 1], d[i + 2]] = t; }
   }
@@ -193,6 +197,11 @@ export async function embroideryCanvas(l: EmbroideryLayer) {
     if (!l.image) return null;
     const im = await loadImage(l.image).catch(() => null);
     return im ? imageCanvas(im, l.colorMode, l.colors, l.satin) : null;
+  }
+  const asset = MOTIF_IMAGES[l.motif];
+  if (asset) {
+    const im = await loadImage(asset).catch(() => null);
+    if (im) return imageCanvas(im, l.colorMode, l.colors, l.satin);
   }
   return motifCanvas(l.motif, l.colorMode === "original" ? "three" : l.colorMode, l.colors, l.satin);
 }

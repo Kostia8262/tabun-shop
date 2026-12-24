@@ -4,7 +4,7 @@
 // Клік по куртці: вибрати деталь (режим «Деталь») або поставити вибрану вишивку (режим «Вишивка»).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  MOTIF_KEYS, MOTIF_LABELS, PART_IDS, PART_META, horseJacket, newLayer, sanitize,
+  MOTIF_IMAGES, MOTIF_KEYS, MOTIF_LABELS, PART_IDS, PART_META, horseJacket, newLayer, sanitize,
   type ColorMode, type DesignConfig, type EmbroideryLayer, type PartCfg, type PartId, type Surface,
 } from "@/lib/designer/schema";
 import type { JacketScene, PickInfo, View } from "./scene";
@@ -85,7 +85,7 @@ function ImagePick({ value, onChange, label = "Картинка" }: { value: str
 function Block({ id, title, open, onToggle, children }: { id: Section; title: string; open: boolean; onToggle: (s: Section) => void; children: React.ReactNode }) {
   return (
     <section className="border-b border-line">
-      <button type="button" aria-expanded={open} onClick={() => onToggle(id)} className="body-s flex w-full items-center justify-between py-3 text-left font-semibold">
+      <button type="button" aria-expanded={open} onClick={() => onToggle(id)} className="body-s flex w-full items-center justify-between py-3 text-left font-bold">
         {title}
         <span aria-hidden className={`text-fg-subtle transition-transform ${open ? "-rotate-90" : "rotate-90"}`}><Icon name="chevronRight" size={16} /></span>
       </button>
@@ -339,7 +339,7 @@ export function JacketDesigner() {
           </ul>
           {part && p && (
             <div className="space-y-3 rounded-s bg-surface-alt p-3">
-              <p className="body-s font-semibold">{PART_META[part].label}</p>
+              <p className="body-s font-bold">{PART_META[part].label}</p>
               <Check label={`Колір як у групи (${PART_META[part].group === "base" ? "основа" : "оздоблення"})`} checked={p.color === null}
                 onChange={(v) => setPartCfg(part, { color: v ? null : inherit(part) })} />
               {p.color !== null && <Color label="Колір деталі" value={p.color} onChange={(v) => setPartCfg(part, { color: v })} />}
@@ -436,7 +436,7 @@ export function JacketDesigner() {
                 </div>
               )}
               <div className="flex flex-wrap gap-1.5">
-                {COLOR_MODES.filter((m) => m.v !== "original" || sel.motif === "image").map((m) => (
+                {COLOR_MODES.filter((m) => m.v !== "original" || sel.motif === "image" || !!MOTIF_IMAGES[sel.motif]).map((m) => (
                   <button key={m.v} type="button" className="chip" aria-pressed={sel.colorMode === m.v} onClick={() => setLayerCfg(sel.id, { colorMode: m.v })}>{m.label}</button>
                 ))}
               </div>

@@ -45,7 +45,9 @@ export type PartCfg = {
 
 export const MOTIF_KEYS = ["koni", "vovky", "ptakhy", "hory", "lysytsia", "kvity"] as const;
 export type MotifKey = (typeof MOTIF_KEYS)[number];
-export const MOTIF_LABELS: Record<MotifKey, string> = { koni: "Кінь", vovky: "Вовк", ptakhy: "Птах", hory: "Гори", lysytsia: "Лисиця", kvity: "Квіти" };
+// Мотиви з готовою вишитою картинкою (public/designer/motifs). Решта — силуети, що фарбуються кольорами ниток.
+export const MOTIF_IMAGES: Partial<Record<MotifKey, string>> = { koni: "/designer/motifs/kin-palomino.webp" };
+export const MOTIF_LABELS: Record<MotifKey, string> = { koni: "Кінь у квітах", vovky: "Вовк", ptakhy: "Птах", hory: "Гори", lysytsia: "Лисиця", kvity: "Квіти" };
 
 export type Surface = "body" | "sleeveL" | "sleeveR";
 export type ColorMode = "original" | "mono" | "three";
@@ -101,15 +103,13 @@ export function horseJacket(): DesignConfig {
     stitch: { on: true, color: "#c98a3a" },
     buttons: "#b9b2a6",
     embroidery: [
-      { id: "horse", motif: "koni", image: null, colorMode: "three", colors: ["#d9b98a", "#5b3a24", "#f3e7cf"], surface: "body", a: Math.PI, b: 0.17, size: 20, rotation: 0, satin: true },
-      { id: "flowerL", motif: "kvity", image: null, colorMode: "three", colors: ["#c25b7a", "#4f6b3a", "#f0d6a8"], surface: "body", a: Math.PI - 0.62, b: 0.13, size: 7, rotation: -14, satin: true },
-      { id: "flowerR", motif: "kvity", image: null, colorMode: "three", colors: ["#c25b7a", "#4f6b3a", "#f0d6a8"], surface: "body", a: Math.PI + 0.62, b: 0.13, size: 7, rotation: 14, satin: true },
+      { id: "horse", motif: "koni", image: null, colorMode: "original", colors: ["#d9a55a", "#6b4024", "#f3e7cf"], surface: "body", a: Math.PI, b: 0.14, size: 23, rotation: 0, satin: false },
     ],
   };
 }
 
 export const newLayer = (surface: Surface = "body"): EmbroideryLayer => ({
-  id: layerId(), motif: "koni", image: null, colorMode: "three", colors: ["#e2c79a", "#4a2f1f", "#f6ecd8"],
+  id: layerId(), motif: "koni", image: null, colorMode: "original", colors: ["#e2c79a", "#4a2f1f", "#f6ecd8"],
   surface, a: surface === "body" ? Math.PI : 0.18, b: surface === "body" ? 0.3 : Math.PI / 2, size: surface === "body" ? 16 : 7, rotation: 0, satin: true,
 });
 

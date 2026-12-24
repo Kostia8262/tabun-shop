@@ -20,7 +20,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ file: stri
     headers: {
       "content-type": "image/webp",
       "content-length": String(data.length),
-      "cache-control": "private, max-age=31536000, immutable",
+      "cache-control": "private, max-age=3600",
       "x-content-type-options": "nosniff",
     },
   });
