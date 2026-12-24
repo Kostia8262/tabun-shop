@@ -80,7 +80,7 @@ const s = (S: number, M: number, L: number, XL: number, XXL: number): Record<Siz
 export const PRODUCTS: Product[] = [
   {
     slug: "kvitkovyi-kin",
-    name: "Куртка з бахромою «Квітковий кінь»",
+    name: "Куртка з бахромою «Паломіно»",
     motif: "koni",
     embroidery: "кінь у польових квітах",
     model: "klasychna",
@@ -99,12 +99,12 @@ export const PRODUCTS: Product[] = [
       "/products/kvitkovyi-kin/3d-side.jpg",
     ],
     model3d: "/models/kvitkovyi-kin.glb",
-    en: { name: "Flower Horse Fringe Jacket", embroidery: "a horse among wildflowers", description: "Grey denim, ethnic trim across the yoke and two-tone fringe in cream and terracotta. On the back, a palomino horse in satin stitch framed by echinacea and daisies. More fringe on the front pocket flaps." },
+    en: { name: "Palomino Fringe Jacket", embroidery: "a horse among wildflowers", description: "Grey denim, ethnic trim across the yoke and two-tone fringe in cream and terracotta. On the back, a palomino horse in satin stitch framed by echinacea and daisies. More fringe on the front pocket flaps." },
     thread: "#d9b77e",
   },
   {
     slug: "kviten",
-    name: "Куртка з бахромою «Квітень»",
+    name: "Куртка з бахромою «Мавка»",
     motif: "kvity",
     embroidery: "квітуча гілка на кокетці",
     model: "klasychna",
@@ -124,7 +124,7 @@ export const PRODUCTS: Product[] = [
     ],
     model3d: "/models/kviten.glb",
     model3dLift: 0.11,
-    en: { name: "April Fringe Jacket", embroidery: "a blossoming branch on the yoke", description: "Cream denim, a thin braided trim along the yoke and long, dense fringe in the same shade across the whole back and down the sleeves. Above the yoke, a blossoming wild branch in satin stitch in brown, terracotta and rust thread." },
+    en: { name: "Mavka Fringe Jacket", embroidery: "a blossoming branch on the yoke", description: "Cream denim, a thin braided trim along the yoke and long, dense fringe in the same shade across the whole back and down the sleeves. Above the yoke, a blossoming wild branch in satin stitch in brown, terracotta and rust thread." },
     thread: "#a8573a",
   },
   { slug: "mustang", name: "Джинсова куртка «Мустанг»", motif: "koni", embroidery: "табун диких коней на спинці", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4800, stock: s(2, 3, 2, 1, 1), isNew: true, description: "Класична джинсова куртка вестерн-крою з кокеткою та металевими кнопками. На спині — табун коней гладдю, 14 відтінків нитки від пісочного до іржавого.", en: { name: "Mustang Denim Jacket", embroidery: "a herd of wild horses across the back", description: "A classic western-cut denim jacket with a yoke and metal buttons. On the back, a herd of horses in satin stitch — 14 thread shades from sand to rust." }, thread: "#c98a5a" },

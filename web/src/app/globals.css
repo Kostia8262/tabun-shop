@@ -352,3 +352,8 @@ body {
 .search-box { transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 .search-box:focus-within { border-color: var(--ws-focus); box-shadow: 0 0 0 3px #5f75a033; }
 .search-box__input:focus, .search-box__input:focus-visible { outline: none; }
+
+/* Іконки шапки (кабінет, обране, кошик, пошук на телефоні): ховер як у кнопки «Каталог» — легка підкладка. */
+.head-icon { border-radius: var(--radius-s); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
+@media (hover: hover) { .head-icon:hover { background: var(--ws-hover-tint); } }
+.head-icon:active { background: var(--ws-hover-tint); }

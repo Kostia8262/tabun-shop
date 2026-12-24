@@ -52,11 +52,14 @@ export function Icon({ name, size = 20, className = "", strokeWidth = 1.6 }: { n
   );
 }
 
+// Знак TABUN: кінь «хрестиком», як на рушниках, — сітка 15×11 стібків. Колір — акцент (теракота).
+const HORSE_CROSS = "M11.15 0.15l.7 .7m0-.7l-.7 .7M12.15 0.15l.7 .7m0-.7l-.7 .7M10.15 1.15l.7 .7m0-.7l-.7 .7M11.15 1.15l.7 .7m0-.7l-.7 .7M12.15 1.15l.7 .7m0-.7l-.7 .7M13.15 1.15l.7 .7m0-.7l-.7 .7M9.15 2.15l.7 .7m0-.7l-.7 .7M10.15 2.15l.7 .7m0-.7l-.7 .7M11.15 2.15l.7 .7m0-.7l-.7 .7M13.15 2.15l.7 .7m0-.7l-.7 .7M14.15 2.15l.7 .7m0-.7l-.7 .7M8.15 3.15l.7 .7m0-.7l-.7 .7M9.15 3.15l.7 .7m0-.7l-.7 .7M10.15 3.15l.7 .7m0-.7l-.7 .7M14.15 3.15l.7 .7m0-.7l-.7 .7M0.15 4.15l.7 .7m0-.7l-.7 .7M1.15 4.15l.7 .7m0-.7l-.7 .7M7.15 4.15l.7 .7m0-.7l-.7 .7M8.15 4.15l.7 .7m0-.7l-.7 .7M9.15 4.15l.7 .7m0-.7l-.7 .7M10.15 4.15l.7 .7m0-.7l-.7 .7M1.15 5.15l.7 .7m0-.7l-.7 .7M2.15 5.15l.7 .7m0-.7l-.7 .7M3.15 5.15l.7 .7m0-.7l-.7 .7M4.15 5.15l.7 .7m0-.7l-.7 .7M5.15 5.15l.7 .7m0-.7l-.7 .7M6.15 5.15l.7 .7m0-.7l-.7 .7M7.15 5.15l.7 .7m0-.7l-.7 .7M8.15 5.15l.7 .7m0-.7l-.7 .7M9.15 5.15l.7 .7m0-.7l-.7 .7M10.15 5.15l.7 .7m0-.7l-.7 .7M2.15 6.15l.7 .7m0-.7l-.7 .7M3.15 6.15l.7 .7m0-.7l-.7 .7M4.15 6.15l.7 .7m0-.7l-.7 .7M5.15 6.15l.7 .7m0-.7l-.7 .7M6.15 6.15l.7 .7m0-.7l-.7 .7M7.15 6.15l.7 .7m0-.7l-.7 .7M8.15 6.15l.7 .7m0-.7l-.7 .7M9.15 6.15l.7 .7m0-.7l-.7 .7M10.15 6.15l.7 .7m0-.7l-.7 .7M2.15 7.15l.7 .7m0-.7l-.7 .7M3.15 7.15l.7 .7m0-.7l-.7 .7M4.15 7.15l.7 .7m0-.7l-.7 .7M5.15 7.15l.7 .7m0-.7l-.7 .7M6.15 7.15l.7 .7m0-.7l-.7 .7M7.15 7.15l.7 .7m0-.7l-.7 .7M8.15 7.15l.7 .7m0-.7l-.7 .7M9.15 7.15l.7 .7m0-.7l-.7 .7M10.15 7.15l.7 .7m0-.7l-.7 .7M2.15 8.15l.7 .7m0-.7l-.7 .7M3.15 8.15l.7 .7m0-.7l-.7 .7M9.15 8.15l.7 .7m0-.7l-.7 .7M10.15 8.15l.7 .7m0-.7l-.7 .7M2.15 9.15l.7 .7m0-.7l-.7 .7M3.15 9.15l.7 .7m0-.7l-.7 .7M9.15 9.15l.7 .7m0-.7l-.7 .7M10.15 9.15l.7 .7m0-.7l-.7 .7M1.15 10.15l.7 .7m0-.7l-.7 .7M4.15 10.15l.7 .7m0-.7l-.7 .7M8.15 10.15l.7 .7m0-.7l-.7 .7M11.15 10.15l.7 .7m0-.7l-.7 .7";
+
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 font-display text-[22px] tracking-[0.04em] ${className}`} style={{ fontFamily: "var(--font-display)" }}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--ws-accent)" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-        <path d="M4 20 18 6m0 0 2-2m-2 2-1.5-1.5M8 16c-3 0-4 2-4 4" />
+    <span className={`inline-flex items-center gap-2.5 font-display text-[22px] tracking-[0.06em] ${className}`} style={{ fontFamily: "var(--font-display)" }}>
+      <svg width="34" height="25" viewBox="0 0 15 11" fill="none" stroke="var(--ws-accent)" strokeWidth=".34" strokeLinecap="round" aria-hidden="true" className="shrink-0">
+        <path d={HORSE_CROSS} />
       </svg>
       TABUN
     </span>

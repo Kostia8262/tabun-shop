@@ -89,20 +89,20 @@ export function Header() {
             <SearchBox />
           </div>
           <div className="ml-auto flex items-center gap-1 lg:ml-0">
-            <button className="grid h-10 w-10 place-items-center lg:hidden" aria-label={t({ uk: "Пошук", en: "Search" })} onClick={() => setSearchOpen(true)}>
+            <button className="head-icon grid h-10 w-10 place-items-center lg:hidden" aria-label={t({ uk: "Пошук", en: "Search" })} onClick={() => setSearchOpen(true)}>
               <Icon name="search" size={22} />
             </button>
-            <Link href={href("/account")} className="relative hidden h-10 w-10 place-items-center lg:grid" aria-label={account ? t({ uk: "Кабінет (ви увійшли)", en: "Account (signed in)" }) : t({ uk: "Кабінет", en: "Account" })}>
+            <Link href={href("/account")} className="head-icon relative hidden h-10 w-10 place-items-center lg:grid" aria-label={account ? t({ uk: "Кабінет (ви увійшли)", en: "Account (signed in)" }) : t({ uk: "Кабінет", en: "Account" })}>
               <Icon name="user" size={22} />
               {account && <span className="absolute right-2 top-2 size-2 rounded-full bg-success ring-2 ring-bg" />}
             </Link>
-            <Link href={href("/favorites")} className="relative grid h-10 w-10 place-items-center" aria-label={t({ uk: "Обране", en: "Favourites" }) + (favorites.length ? t({ uk: `, товарів: ${favorites.length}`, en: `, items: ${favorites.length}` }) : "")}>
+            <Link href={href("/favorites")} className="head-icon relative grid h-10 w-10 place-items-center" aria-label={t({ uk: "Обране", en: "Favourites" }) + (favorites.length ? t({ uk: `, товарів: ${favorites.length}`, en: `, items: ${favorites.length}` }) : "")}>
               <Icon name="heart" size={22} />
               {favorites.length > 0 && (
                 <span key={favBump} className={`counter absolute right-0.5 top-0.5 bg-primary ${favBump ? "anim-bump" : ""}`}>{favorites.length}</span>
               )}
             </Link>
-            <button className="relative grid h-10 w-10 place-items-center" aria-label={t({ uk: `Кошик, товарів: ${count}`, en: `Bag, items: ${count}` })} onClick={() => setCartOpen(true)}>
+            <button className="head-icon relative grid h-10 w-10 place-items-center" aria-label={t({ uk: `Кошик, товарів: ${count}`, en: `Bag, items: ${count}` })} onClick={() => setCartOpen(true)}>
               <Icon name="bag" size={22} />
               {count > 0 && (
                 <span key={cartBump} className={`counter absolute right-0.5 top-0.5 bg-accent ${cartBump ? "anim-bump" : ""}`}>

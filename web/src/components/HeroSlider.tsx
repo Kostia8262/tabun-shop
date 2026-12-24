@@ -114,13 +114,10 @@ export function HeroSlider({ slugs, slides: uploaded = [], className = "" }: { s
         );
       })}
 
-      {/* Підпис слайду: товар — назва · ціна, свій слайд — заголовок */}
-      {cur.name && (
+      {/* Підпис — лише в свого слайда з заголовком з адмінки; на слайдах-товарах назви й ціни немає (рішення власника 24.12). */}
+      {cur.name && !cur.product && (
         <Caption link={cur.link}>
-          {cur.product?.model3d && <Icon name="cube" size={18} />}
           <span className="truncate">{cur.name}</span>
-          {cur.product && <span className="shrink-0 tabular-nums text-fg-muted">· {formatPrice(cur.product.price)}</span>}
-          {cur.product?.model3d && <span className="shrink-0 text-fg-muted max-sm:hidden">· {t({ uk: "покрутіть у 3D", en: "spin it in 3D" })}</span>}
         </Caption>
       )}
 

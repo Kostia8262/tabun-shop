@@ -32,7 +32,6 @@ const ukModels = (n: number) => {
 
 const T = {
   uk: {
-    badge: "Вишивка гладдю",
     h1: "Джинсові куртки з вишивкою",
     lead: "Коні, вовки, птахи й гори — готові моделі S–XXL зі щільною вишивкою гладдю. Відправка за 1–2 дні.",
     trust: `Безкоштовна доставка від ${price(FREE_SHIPPING_FROM)} · Обмін ${RETURN_DAYS} днів · Оплата при отриманні`,
@@ -87,7 +86,6 @@ const T = {
     subLead: "Раз на місяць: свіжі куртки й історії створення.",
   },
   en: {
-    badge: "Satin-stitch embroidery",
     h1: "Embroidered denim jackets",
     lead: "Horses, wolves, birds and mountains — ready-to-wear jackets in S–XXL with dense satin-stitch embroidery. Dispatched in 1–2 days.",
     trust: `Free delivery over ${price(FREE_SHIPPING_FROM)} · ${RETURN_DAYS}-day exchanges · Pay on delivery`,
@@ -203,7 +201,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {/* 1. Hero. Телефон: фото зверху обмеженої висоти, щоб у 812 px вмістились куртка, H1 і головна кнопка. Десктоп — як було. */}
       <section className="grid lg:grid-cols-2">
         <div className="container-ws flex flex-col justify-center pt-6 pb-12 lg:justify-start lg:pt-20 lg:pb-20 lg:pr-12 lg:pl-[calc(var(--ws-page-margin)+3rem)] xl:pt-24 xl:pl-[calc(var(--ws-page-margin)+6rem)]">
-          <span className="hero-in hero-in-1 label-s mb-5 w-fit rounded-xs bg-accent-soft px-2 py-1.5 text-accent max-sm:hidden">{t.badge}</span>
           <h1 className="hero-in hero-in-2 h1 max-w-(--measure-s) lg:text-[52px] xl:text-[56px]">{t.h1}</h1>
           <p className="hero-in hero-in-3 body-l mt-3 max-w-(--measure-s) text-fg-muted lg:mt-5 lg:text-base">{t.lead}</p>
           <p className="hero-in hero-in-3 caption mt-3 max-w-(--measure-s) text-fg-muted max-sm:hidden lg:mt-3">{t.trust}</p>
