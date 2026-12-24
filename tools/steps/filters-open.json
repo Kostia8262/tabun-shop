@@ -1,0 +1,2 @@
+[{"eval":"(()=>{const a=document.querySelector('aside');['Категории','Стиль'].forEach(n=>{const b=[...a.querySelectorAll('button')].find(x=>x.textContent.trim().startsWith(n));if(b)b.click();});})()","after":1500},
+ {"eval":"(()=>{const a=document.querySelector('aside');const l=[...a.querySelectorAll('label')].find(x=>/Minimalism/.test(x.textContent));if(l){const i=l.querySelector('input[type=checkbox]');(i||l).click();}})()","after":1500}]

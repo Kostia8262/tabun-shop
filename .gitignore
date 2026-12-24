@@ -1,8 +1,33 @@
-node_modules
-.next
-out
-data
-.env*
+# зависимості й збірки
+node_modules/
+.next/
+out/
 *.log
+*.tsbuildinfo
 next-env.d.ts
-tsconfig.tsbuildinfo
+
+# дані й секрети — тільки на сервері / в копіях
+web/data/
+.env*
+!.env.example
+
+# робочі файли інструментів
+.playwright-mcp/
+scratchpad/
+
+# важкі вихідники 3D (60+ МБ) — у Google Drive; у репозиторії лише web-версія
+3d/models/kvitkovyi-kin.glb
+3d/models/kvitkovyi-kin-v2.glb
+
+# звіти безпеки не публікуємо (репозиторій відкритий) — лежать у папці і на Drive
+docs/SECURITY-*.md
+
+# стара вивантажена верстка-шаблон (19.11) — не наша, не публікуємо
+fanforce*.zip
+/index.html
+/main.html
+/delivery.html
+/product_order.html
+/*.css
+/fonts/
+/img/

@@ -1,0 +1,1 @@
+[{"eval":"(()=>{const b=[...document.querySelectorAll('button')].find(x=>/Фильтр/.test(x.textContent)||/Фильтр/.test(x.getAttribute('aria-label')||''));if(b)b.click();})()","after":2000}]

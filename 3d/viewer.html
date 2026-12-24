@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TABUN · 3D-примірка</title>
+<style>
+  html,body{margin:0;height:100%;background:#F4EEE4;font-family:Inter,system-ui,sans-serif;color:#2B2520}
+  #stage{position:fixed;inset:0}
+  .ui{position:fixed;left:24px;top:20px;max-width:360px}
+  .ui h1{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:28px;margin:0 0 4px}
+  .ui p{margin:0;font-size:14px;color:#6B5F55}
+  .bar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .bar button{border:1px solid #2B2520;background:transparent;color:#2B2520;padding:10px 16px;border-radius:999px;font:500 13px Inter,system-ui;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+  .bar button.on{background:#25344F;border-color:#25344F;color:#F4EEE4}
+  #load{position:fixed;inset:0;display:grid;place-items:center;font-size:14px;color:#6B5F55}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="stage"></div>
+<div class="ui"><h1>«Квітковий кінь»</h1><p>Сірий деним · етно-тесьма · двоколірна бахрома · кінь гладдю в польових квітах. Крутіть мишею або пальцем, коліщатко — наближення.</p></div>
+<div id="load">Завантаження моделі…</div>
+<div class="bar">
+  <button data-v="front">Перед</button><button data-v="back" class="on">Спина</button><button data-v="side">Бік</button>
+  <button id="spin" class="on">Обертання</button><button id="mq" class="on">Манекен</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const MODEL = new URLSearchParams(location.search).get('m') || 'models/kvitkovyi-kin-v2.glb';
+const el=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true; el.appendChild(renderer.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#F4EEE4');
+scene.environment=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(32,innerWidth/innerHeight,0.01,100);
+const ctl=new OrbitControls(cam,renderer.domElement); ctl.enableDamping=true; ctl.autoRotate=true; ctl.autoRotateSpeed=1.2;
+scene.add(new THREE.HemisphereLight('#fff8ee','#bfae98',0.6));
+const sun=new THREE.DirectionalLight('#ffffff',1.4); sun.position.set(0.6,5,1.2); sun.castShadow=true; scene.add(sun);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.ShadowMaterial({opacity:.12})); floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+
+// прозорий манекен: шия над коміром + стійка під низом куртки, без голови, рук і ніг
+const glass=new THREE.MeshPhysicalMaterial({color:'#ffffff',transmission:1,thickness:.25,roughness:.04,ior:1.45,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.55});
+const mannequin=new THREE.Group(); scene.add(mannequin);
+
+new GLTFLoader().load(MODEL,(g)=>{
+  const obj=g.scene; obj.traverse(o=>{ if(o.isMesh){o.castShadow=true; o.receiveShadow=true;} });
+  obj.rotation.y=THREE.MathUtils.degToRad(+(new URLSearchParams(location.search).get('rot') ?? -90));
+  const box=new THREE.Box3().setFromObject(obj), size=box.getSize(new THREE.Vector3()), c=box.getCenter(new THREE.Vector3());
+  const H=0.72, k=H/size.y; obj.scale.setScalar(k);           // куртка ~72 см від коміра до низу
+  const HEM=0.42;                                              // висота низу куртки над підлогою
+  obj.position.set(-c.x*k, HEM-box.min.y*k, -c.z*k); scene.add(obj);
+  const w=size.x*k, d=size.z*k, top=HEM+H;
+  // шия (зрізаний конус) і плечова «капа» трохи в куртці
+  const neck=new THREE.Mesh(new THREE.CylinderGeometry(w*.075,w*.095,.13,48,1,true),glass); neck.position.set(0,top-.02,0); mannequin.add(neck);
+  const cap=new THREE.Mesh(new THREE.SphereGeometry(w*.075,48,16,0,Math.PI*2,0,Math.PI/2),glass); cap.position.set(0,top+.045,0); mannequin.add(cap);
+  // торс під низом куртки (видно знизу) — коротка «спідничка» тулуба
+  const hip=new THREE.Mesh(new THREE.CylinderGeometry(w*.26,w*.22,.12,64,1,true),glass); hip.scale.z=d/w*1.1; hip.position.set(0,HEM-.04,0); mannequin.add(hip);
+  // стійка й основа
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,HEM-.1,24),glass); pole.position.set(0,(HEM-.1)/2,0); mannequin.add(pole);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.02,64),glass); base.position.y=.01; mannequin.add(base);
+  ctl.target.set(0,(HEM+H)*.55,0); ctl.minDistance=.8; ctl.maxDistance=5; const Q=new URLSearchParams(location.search); view(Q.get('v')||'back'); if(Q.get('still')) ctl.autoRotate=false; if(Q.get('clean')) document.querySelectorAll('.ui,.bar').forEach(e=>e.style.display='none'); document.body.dataset.ready='1'; ctl.update();
+  document.getElementById('load').remove();
+},(e)=>{ if(e.total) document.getElementById('load').textContent='Завантаження моделі… '+Math.round(e.loaded/e.total*100)+'%'; },
+(err)=>{ document.getElementById('load').textContent='Не вдалося завантажити модель: '+err.message; });
+
+function view(v){ const r=2.9, y=ctl.target.y+.1; const a={front:0,back:Math.PI,side:Math.PI/2,left:-Math.PI/2,q34:Math.PI*0.78}[v]; cam.position.set(Math.sin(a)*r,y,Math.cos(a)*r); }
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ view(b.dataset.v); document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b)); });
+document.getElementById('spin').onclick=e=>{ ctl.autoRotate=!ctl.autoRotate; e.target.classList.toggle('on',ctl.autoRotate); };
+document.getElementById('mq').onclick=e=>{ mannequin.visible=!mannequin.visible; e.target.classList.toggle('on',mannequin.visible); };
+addEventListener('resize',()=>{ cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
+renderer.setAnimationLoop(()=>{ ctl.update(); renderer.render(scene,cam); });
+</script>
+</body>
+</html>

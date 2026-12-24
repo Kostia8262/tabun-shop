@@ -1,0 +1,3 @@
+[{"eval":"(()=>{const a=document.querySelector('aside');const b=[...a.querySelectorAll('button')].find(x=>x.textContent.trim().startsWith('Стиль'));if(b)b.click();})()","after":1500},
+ {"eval":"(()=>{const a=document.querySelector('aside');const l=[...a.querySelectorAll('label')].find(x=>/Minimalism/.test(x.textContent));if(l){const i=l.querySelector('input[type=checkbox]');(i||l).click();}})()","after":1500},
+ {"eval":"(()=>{const a=document.querySelector('aside');const ap=[...a.querySelectorAll('button')].filter(x=>/Применить/.test(x.textContent));const b=ap[ap.length-1];if(b)b.click();})()","after":4000}]

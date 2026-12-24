@@ -1,0 +1,1 @@
+[{"eval":"[...document.querySelectorAll('nav a,nav button')].find(b=>/меню/i.test(b.textContent)).click()","after":1800}]

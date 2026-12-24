@@ -1,0 +1,1 @@
+[{"eval":"[...document.querySelectorAll('header button')].find(b=>/каталог/i.test(b.textContent)).click()","after":1800}]

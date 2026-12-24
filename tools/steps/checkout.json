@@ -1,0 +1,2 @@
+[{"click":"button:has-text('В корзину')","after":1800},
+ {"click":"a:has-text('Оформить заказ'), button:has-text('Оформить заказ')","after":4000}]

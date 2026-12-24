@@ -1,0 +1,1 @@
+[{"eval":"(()=>{const b=[...document.querySelectorAll('header button')].find(x=>/Поиск/.test(x.getAttribute('aria-label')||''));if(b)b.click();})()","after":2000}]
