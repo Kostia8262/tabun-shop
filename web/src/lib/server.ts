@@ -39,7 +39,7 @@ export function str(v: unknown, max = 200) {
 export function cleanAttribution(a: unknown) {
   const out: Record<string, string> = {};
   if (!a || typeof a !== "object") return out;
-  const allowed = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "fbclid", "referrer", "landing", "first_seen"];
+  const allowed = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "gbraid", "wbraid", "fbclid", "referrer", "landing", "first_seen", "lang"];
   for (const k of allowed) {
     const v = str((a as Record<string, unknown>)[k], 300);
     if (v) out[k] = v;

@@ -7,20 +7,45 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useDialog } from "@/lib/useDialog";
 import {
-  DENIMS, GENDERS, MODELS, MOTIFS, SIZES, SORTS,
+  DENIMS, GENDERS, MODELS, MOTIFS, SIZES, SORTS, SORTS_EN,
+  denimLabel, genderLabel, modelLabel, motifLabel,
   applyFilters, countBy, countSize, parseFilters,
   type Filters, type SortKey,
 } from "@/lib/catalog";
 import { ProductGrid } from "./ProductCard";
 import { Icon } from "./Icon";
+import { useLang } from "./LangProvider";
+import type { Lang } from "@/lib/i18n";
 
 const PER_PAGE = 12;
 type ListKey = "size" | "motif" | "model" | "gender" | "denim";
 
+const T = {
+  uk: {
+    insulatedChip: "Утеплені", filters: "Фільтри", resetAll: "Скинути все", removeFilter: "Прибрати фільтр",
+    size: "Розмір", price: "Ціна, ₴", from: "від 4 400", to: "до 6 600", priceFrom: "Ціна від", priceTo: "Ціна до",
+    motif: "Мотив", gender: "Для кого", denim: "Колір деніму", model: "Модель", insulation: "Утеплення", insulatedAll: "Утеплені й шерпа",
+    crumbs: "Хлібні крихти", home: "Головна", search: "Пошук", catalog: "Каталог", sort: "Сортування",
+    nothingFor: (q: string) => `За «${q}» нічого не знайшли`, nothing: "Нічого не знайшли за цими фільтрами",
+    nothingHint: "Приберіть частину фільтрів або подивіться весь каталог. Розміру немає — напишіть нам, підкажемо, коли буде.",
+    resetFilters: "Скинути фільтри", allCatalog: "Весь каталог", pages: "Сторінки", close: "Закрити", show: "Показати",
+  },
+  en: {
+    insulatedChip: "Insulated", filters: "Filters", resetAll: "Clear all", removeFilter: "Remove filter",
+    size: "Size", price: "Price, ₴", from: "from 4,400", to: "to 6,600", priceFrom: "Price from", priceTo: "Price to",
+    motif: "Motif", gender: "For", denim: "Denim colour", model: "Style", insulation: "Insulation", insulatedAll: "Insulated & sherpa",
+    crumbs: "Breadcrumbs", home: "Home", search: "Search", catalog: "Catalogue", sort: "Sort by",
+    nothingFor: (q: string) => `Nothing found for “${q}”`, nothing: "Nothing matches these filters",
+    nothingHint: "Remove a few filters or browse the whole catalogue. Your size is missing? Message us and we'll tell you when it's back.",
+    resetFilters: "Clear filters", allCatalog: "Whole catalogue", pages: "Pages", close: "Close", show: "Show",
+  },
+};
+const itemsWord = (n: number, lang: Lang) => (lang === "en" ? (n === 1 ? "item" : "items") : plural(n, "товар", "товари", "товарів"));
+
 function useFilters() {
   const sp = useSearchParams();
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/^\/uk(?=\/|$)/, "") || "/"; // після rewrite у SSR тут може бути внутрішній /uk
   const obj: Record<string, string> = {};
   sp.forEach((v, k) => (obj[k] = v));
   const f = parseFilters(obj);
@@ -47,14 +72,14 @@ function useFilters() {
   return { f, page, toggle, set, setMany, reset, sp };
 }
 
-function activeChips(f: Filters) {
+function activeChips(f: Filters, lang: Lang) {
   const chips: { key: ListKey | "insulated" | "price"; value: string; label: string }[] = [];
   f.size.forEach((v) => chips.push({ key: "size", value: v, label: v }));
-  f.motif.forEach((v) => chips.push({ key: "motif", value: v, label: MOTIFS[v] }));
-  f.model.forEach((v) => chips.push({ key: "model", value: v, label: MODELS[v] }));
-  f.gender.forEach((v) => chips.push({ key: "gender", value: v, label: GENDERS[v] }));
-  f.denim.forEach((v) => chips.push({ key: "denim", value: v, label: DENIMS[v].label }));
-  if (f.insulated) chips.push({ key: "insulated", value: "1", label: "Утеплені" });
+  f.motif.forEach((v) => chips.push({ key: "motif", value: v, label: motifLabel(v, lang) }));
+  f.model.forEach((v) => chips.push({ key: "model", value: v, label: modelLabel(v, lang) }));
+  f.gender.forEach((v) => chips.push({ key: "gender", value: v, label: genderLabel(v, lang) }));
+  f.denim.forEach((v) => chips.push({ key: "denim", value: v, label: denimLabel(v, lang) }));
+  if (f.insulated) chips.push({ key: "insulated", value: "1", label: T[lang].insulatedChip });
   if (f.min || f.max) chips.push({ key: "price", value: "", label: `${f.min ?? 0}–${f.max ?? "∞"} ₴` });
   return chips;
 }
@@ -85,7 +110,9 @@ function Check({ checked, onChange, label, count }: { checked: boolean; onChange
 
 function FilterPanel() {
   const { f, toggle, set, setMany, reset } = useFilters();
-  const chips = activeChips(f);
+  const { lang } = useLang();
+  const t = T[lang];
+  const chips = activeChips(f, lang);
   const [min, setMin] = useState(f.min ? String(f.min) : "");
   const [max, setMax] = useState(f.max ? String(f.max) : "");
   const applyPrice = () => {
@@ -101,8 +128,8 @@ function FilterPanel() {
   return (
     <div>
       <div className="flex items-center justify-between pb-3">
-        <p className="body-s flex items-center gap-2 font-semibold"><Icon name="filter" size={16} /> Фільтри {chips.length ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] text-on-primary">{chips.length}</span> : null}</p>
-        {chips.length > 0 && <button onClick={reset} className="link-arrow">Скинути все</button>}
+        <p className="body-s flex items-center gap-2 font-semibold"><Icon name="filter" size={16} /> {t.filters} {chips.length ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] text-on-primary">{chips.length}</span> : null}</p>
+        {chips.length > 0 && <button onClick={reset} className="link-arrow">{t.resetAll}</button>}
       </div>
       {chips.length > 0 && (
         <div className="flex flex-wrap gap-2 pb-3">
@@ -111,19 +138,19 @@ function FilterPanel() {
               key={c.key + c.value}
               onClick={() => (c.key === "insulated" ? set("insulated") : c.key === "price" ? (setMany({ min: undefined, max: undefined }), setMin(""), setMax("")) : toggle(c.key, c.value))}
               className="caption inline-flex h-7 items-center gap-1 rounded-full border border-line-strong bg-surface px-3"
-              aria-label={`Прибрати фільтр ${c.label}`}
+              aria-label={`${t.removeFilter} ${c.label}`}
             >
               {c.label} <Icon name="close" size={12} />
             </button>
           ))}
         </div>
       )}
-      <Group title="Розмір" count={SIZES.length}>
+      <Group title={t.size} count={SIZES.length}>
         {SIZES.map((s) => (
           <Check key={s} checked={f.size.includes(s)} onChange={() => toggle("size", s)} label={s} count={countSize(f, s)} />
         ))}
       </Group>
-      <Group title="Ціна, ₴">
+      <Group title={t.price}>
         <form
           className="flex items-center gap-2"
           onSubmit={(e) => {
@@ -131,39 +158,39 @@ function FilterPanel() {
             applyPrice();
           }}
         >
-          <input className="input h-10" inputMode="numeric" placeholder="від 4 400" value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ""))} onBlur={applyPrice} aria-label="Ціна від" />
+          <input className="input h-10" inputMode="numeric" placeholder={t.from} value={min} onChange={(e) => setMin(e.target.value.replace(/\D/g, ""))} onBlur={applyPrice} aria-label={t.priceFrom} />
           <span>—</span>
-          <input className="input h-10" inputMode="numeric" placeholder="до 6 600" value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))} onBlur={applyPrice} aria-label="Ціна до" />
+          <input className="input h-10" inputMode="numeric" placeholder={t.to} value={max} onChange={(e) => setMax(e.target.value.replace(/\D/g, ""))} onBlur={applyPrice} aria-label={t.priceTo} />
         </form>
       </Group>
-      <Group title="Мотив" count={Object.keys(MOTIFS).length}>
+      <Group title={t.motif} count={Object.keys(MOTIFS).length}>
         {(Object.keys(MOTIFS) as (keyof typeof MOTIFS)[]).map((m) => (
-          <Check key={m} checked={f.motif.includes(m)} onChange={() => toggle("motif", m)} label={MOTIFS[m]} count={countBy(f, "motif", m)} />
+          <Check key={m} checked={f.motif.includes(m)} onChange={() => toggle("motif", m)} label={motifLabel(m, lang)} count={countBy(f, "motif", m)} />
         ))}
       </Group>
-      <Group title="Для кого" open={f.gender.length > 0}>
+      <Group title={t.gender} open={f.gender.length > 0}>
         {(Object.keys(GENDERS) as (keyof typeof GENDERS)[]).map((g) => (
-          <Check key={g} checked={f.gender.includes(g)} onChange={() => toggle("gender", g)} label={GENDERS[g]} count={countBy(f, "gender", g)} />
+          <Check key={g} checked={f.gender.includes(g)} onChange={() => toggle("gender", g)} label={genderLabel(g, lang)} count={countBy(f, "gender", g)} />
         ))}
       </Group>
-      <Group title="Колір деніму" count={4} open={f.denim.length > 0}>
+      <Group title={t.denim} count={4} open={f.denim.length > 0}>
         {(Object.keys(DENIMS) as (keyof typeof DENIMS)[]).map((d) => (
           <Check
             key={d}
             checked={f.denim.includes(d)}
             onChange={() => toggle("denim", d)}
-            label={<span className="flex items-center gap-2"><span className="h-4 w-4 rounded-full border border-line" style={{ background: DENIMS[d].hex }} />{DENIMS[d].label}</span>}
+            label={<span className="flex items-center gap-2"><span className="h-4 w-4 rounded-full border border-line" style={{ background: DENIMS[d].hex }} />{denimLabel(d, lang)}</span>}
             count={countBy(f, "denim", d)}
           />
         ))}
       </Group>
-      <Group title="Модель" count={3} open={f.model.length > 0}>
+      <Group title={t.model} count={3} open={f.model.length > 0}>
         {(Object.keys(MODELS) as (keyof typeof MODELS)[]).map((m) => (
-          <Check key={m} checked={f.model.includes(m)} onChange={() => toggle("model", m)} label={MODELS[m]} count={countBy(f, "model", m)} />
+          <Check key={m} checked={f.model.includes(m)} onChange={() => toggle("model", m)} label={modelLabel(m, lang)} count={countBy(f, "model", m)} />
         ))}
       </Group>
-      <Group title="Утеплення" open={f.insulated}>
-        <Check checked={f.insulated} onChange={() => set("insulated", f.insulated ? undefined : "1")} label="Утеплені й шерпа" count={applyFilters({ ...f, insulated: true }).length} />
+      <Group title={t.insulation} open={f.insulated}>
+        <Check checked={f.insulated} onChange={() => set("insulated", f.insulated ? undefined : "1")} label={t.insulatedAll} count={applyFilters({ ...f, insulated: true }).length} />
       </Group>
     </div>
   );
@@ -172,13 +199,16 @@ function FilterPanel() {
 export function CatalogView({ title, subtitle, searchMode }: { title: string; subtitle?: string; searchMode?: boolean }) {
   useStore(); // перерахунок фільтрів, коли підтягнулись живі залишки
   const { f, page, set, reset, sp } = useFilters();
+  const { lang, href } = useLang();
+  const t = T[lang];
+  const sorts = lang === "en" ? SORTS_EN : SORTS;
   const [sheet, setSheet] = useState(false);
   const sheetRef = useDialog<HTMLDivElement>(sheet, () => setSheet(false));
   const all = applyFilters(f);
   const pages = Math.max(1, Math.ceil(all.length / PER_PAGE));
   const cur = Math.min(page, pages);
   const items = all.slice((cur - 1) * PER_PAGE, cur * PER_PAGE);
-  const chips = activeChips(f);
+  const chips = activeChips(f, lang);
   const pageHref = (n: number) => {
     const p = new URLSearchParams(sp.toString());
     if (n > 1) p.set("page", String(n));
@@ -188,24 +218,24 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
 
   return (
     <div className="container-ws pb-[var(--ws-section-y)]">
-      <nav aria-label="Хлібні крихти" className="caption flex items-center gap-2 py-5 text-fg-subtle">
-        <Link href="/" className="hover:text-fg">Головна</Link> <Icon name="chevronRight" size={12} />
-        <span className="text-fg">{searchMode ? "Пошук" : "Каталог"}</span>
+      <nav aria-label={t.crumbs} className="caption flex items-center gap-2 py-5 text-fg-subtle">
+        <Link href={href("/")} className="hover:text-fg">{t.home}</Link> <Icon name="chevronRight" size={12} />
+        <span className="text-fg">{searchMode ? t.search : t.catalog}</span>
       </nav>
       <h1 className="h2">{title}</h1>
       {subtitle && <p className="body-m mt-2 text-fg-muted">{subtitle}</p>}
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 lg:border-0">
-        <p className="body-s text-fg-muted">{all.length} {plural(all.length, "товар", "товари", "товарів")}</p>
+        <p className="body-s text-fg-muted">{all.length} {itemsWord(all.length, lang)}</p>
         <div className="flex items-center gap-2">
           <button className="btn btn-secondary btn-s lg:hidden" onClick={() => setSheet(true)}>
-            <Icon name="filter" size={16} /> Фільтри{chips.length ? ` · ${chips.length}` : ""}
+            <Icon name="filter" size={16} /> {t.filters}{chips.length ? ` · ${chips.length}` : ""}
           </button>
           <label className="body-s flex items-center gap-2">
-            <span className="hidden text-fg-muted sm:inline">Сортування:</span>
-            <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label="Сортування" className="h-9 max-w-[160px] rounded-s border border-line bg-surface px-2 font-semibold sm:max-w-none">
+            <span className="hidden text-fg-muted sm:inline">{t.sort}:</span>
+            <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="h-9 max-w-[160px] rounded-s border border-line bg-surface px-2 font-semibold sm:max-w-none">
               {(Object.keys(SORTS) as SortKey[]).map((k) => (
-                <option key={k} value={k}>{SORTS[k]}</option>
+                <option key={k} value={k}>{sorts[k]}</option>
               ))}
             </select>
           </label>
@@ -222,16 +252,16 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
           ) : (
             <div className="flex flex-col items-center rounded-m border border-dashed border-line-strong px-6 py-16 text-center">
               <Icon name="search" size={36} className="text-line-strong" />
-              <p className="h4 mt-4">{searchMode && f.q ? `За «${f.q}» нічого не знайшли` : "Нічого не знайшли за цими фільтрами"}</p>
-              <p className="body-s mt-2 max-w-[420px] text-fg-muted">Приберіть частину фільтрів або подивіться весь каталог. Розміру немає — напишіть нам, підкажемо, коли буде.</p>
+              <p className="h4 mt-4">{searchMode && f.q ? t.nothingFor(f.q) : t.nothing}</p>
+              <p className="body-s mt-2 max-w-[420px] text-fg-muted">{t.nothingHint}</p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
-                {chips.length > 0 && <button onClick={reset} className="btn btn-primary">Скинути фільтри</button>}
-                <Link href="/catalog" className="btn btn-secondary">Весь каталог</Link>
+                {chips.length > 0 && <button onClick={reset} className="btn btn-primary">{t.resetFilters}</button>}
+                <Link href={href("/catalog")} className="btn btn-secondary">{t.allCatalog}</Link>
               </div>
             </div>
           )}
           {pages > 1 && (
-            <nav aria-label="Сторінки" className="mt-12 flex justify-center gap-2">
+            <nav aria-label={t.pages} className="mt-12 flex justify-center gap-2">
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
                 <Link key={n} href={pageHref(n)} scroll className={`grid h-10 w-10 place-items-center rounded-s border body-s ${n === cur ? "border-primary bg-primary text-on-primary" : "border-line bg-surface"}`} aria-current={n === cur ? "page" : undefined}>
                   {n}
@@ -243,16 +273,16 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
       </div>
 
       {sheet && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Фільтри">
+        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label={t.filters}>
           <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setSheet(false)} />
           <div ref={sheetRef} className="absolute inset-x-0 bottom-0 flex max-h-[88vh] flex-col rounded-t-m bg-surface">
             <div className="flex h-14 items-center justify-between border-b border-line px-4">
-              <p className="h5">Фільтри</p>
-              <button className="grid h-10 w-10 place-items-center" aria-label="Закрити" onClick={() => setSheet(false)}><Icon name="close" size={22} /></button>
+              <p className="h5">{t.filters}</p>
+              <button className="grid h-10 w-10 place-items-center" aria-label={t.close} onClick={() => setSheet(false)}><Icon name="close" size={22} /></button>
             </div>
             <div className="flex-1 overflow-y-auto px-4 pt-3"><FilterPanel /></div>
             <div className="border-t border-line p-4">
-              <button className="btn btn-primary btn-l w-full" onClick={() => setSheet(false)}>Показати {all.length} {plural(all.length, "товар", "товари", "товарів")}</button>
+              <button className="btn btn-primary btn-l w-full" onClick={() => setSheet(false)}>{t.show} {all.length} {itemsWord(all.length, lang)}</button>
             </div>
           </div>
         </div>

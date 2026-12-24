@@ -33,3 +33,15 @@ export const COMPANY = {
   docsDate: "24.12.2026",
   isDraft: true, // плашка «чернетка» на юридичних сторінках: пошта ще заглушка
 };
+
+// Те самі реквізити англійською (транслітерація для /en: документи й контакти). Юридично чинні — українські.
+export const COMPANY_EN = {
+  seller: "Sole proprietor (FOP) Pimenov K. Yu.",
+  sellerShort: "FOP Pimenov K. Yu.",
+  registry: "Unified State Register entry No. 2010350000000934653",
+  taxId: COMPANY.taxId,
+  address: "Office 415, Building A, 28 Oleksandra Polia Ave., Dnipro, Ukraine",
+  addressShort: "28a Oleksandra Polia Ave., Dnipro",
+  bank: "JSC CB PrivatBank",
+  hours: "daily, 10:00–19:00 (Kyiv time)",
+};

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLang } from "./LangProvider";
 import { useEffect, useState } from "react";
 import { captureFirstTouch } from "@/lib/attribution";
 
@@ -32,6 +33,7 @@ function loadPixel() {
 }
 
 export function Consent() {
+  const { t, href } = useLang();
   const [state, setState] = useState<"unknown" | "yes" | "no" | "loading">("loading");
 
   useEffect(() => {
@@ -48,12 +50,13 @@ export function Consent() {
     window.dispatchEvent(new Event("tabun:consent-seen")); // MessengerWidget чекає, поки банер зникне
   };
   return (
-    <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1626] sm:p-5" role="region" aria-label="Згода на cookie">
+    <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1626] sm:p-5" role="region" aria-label={t({ uk: "Згода на cookie", en: "Cookie notice" })}>
       <p className="body-s">
-        Ми використовуємо cookie, щоб працював кошик і щоб рахувати, яка реклама приводить покупців. <Link href="/legal/cookies" className="underline">Детальніше</Link>
+        {t({ uk: "Ми використовуємо cookie, щоб працював кошик і щоб рахувати, яка реклама приводить покупців.", en: "We use cookies to keep your bag working and to see which ads bring us customers." })}{" "}
+        <Link href={href("/legal/cookies")} className="underline">{t({ uk: "Детальніше", en: "Learn more" })}</Link>
       </p>
       <div className="mt-3 flex gap-2">
-        <button className="btn btn-primary btn-s" onClick={close}>Зрозуміло</button>
+        <button className="btn btn-primary btn-s" onClick={close}>{t({ uk: "Зрозуміло", en: "Got it" })}</button>
       </div>
     </div>
   );

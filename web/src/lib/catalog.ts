@@ -1,6 +1,8 @@
 // Каталог тестового стенду. Ціни та залишки — умовні, поки немає складу.
 // Джерело назв — лінійки зі сторінки «📌 TABUN · Референси» у Figma (24.12.2026).
 
+import type { Lang } from "./i18n";
+
 export const SIZES = ["S", "M", "L", "XL", "XXL"] as const;
 export type Size = (typeof SIZES)[number];
 
@@ -33,6 +35,17 @@ export const DENIMS: Record<DenimKey, { label: string; hex: string }> = {
   chornyi: { label: "Чорний", hex: "#2b2b2e" },
 };
 
+// Англійські підписи фільтрів і мотивів. Українські — у MOTIFS/MODELS/GENDERS/DENIMS вище (ключі не змінювати: вони в адресах фільтрів).
+export const MOTIFS_EN: Record<MotifKey, string> = { koni: "Horses", vovky: "Wolves", ptakhy: "Birds", hory: "Mountains & forest", lysytsia: "Fox" };
+export const MODELS_EN: Record<ModelKey, string> = { klasychna: "Classic", ukorochena: "Cropped", sherpa: "Sherpa" };
+export const GENDERS_EN: Record<GenderKey, string> = { zhinochi: "Women's jackets", cholovichi: "Men's jackets", uniseks: "Unisex" };
+export const DENIMS_EN: Record<DenimKey, string> = { blakytnyi: "Light blue", syryi: "Grey", temnyi: "Dark navy", chornyi: "Black" };
+
+export const motifLabel = (k: MotifKey, lang: Lang) => (lang === "en" ? MOTIFS_EN[k] : MOTIFS[k]);
+export const modelLabel = (k: ModelKey, lang: Lang) => (lang === "en" ? MODELS_EN[k] : MODELS[k]);
+export const genderLabel = (k: GenderKey, lang: Lang) => (lang === "en" ? GENDERS_EN[k] : GENDERS[k]);
+export const denimLabel = (k: DenimKey, lang: Lang) => (lang === "en" ? DENIMS_EN[k] : DENIMS[k].label);
+
 export type Product = {
   slug: string;
   name: string;
@@ -47,6 +60,8 @@ export type Product = {
   stock: Record<Size, number>;
   isNew?: boolean;
   description: string;
+  /** Англійські тексти картки товару; без них /en показує українські. */
+  en?: { name: string; embroidery: string; description: string };
   images?: string[];
   model3d?: string;
   thread: string; // колір вишивки для заглушки-ілюстрації
@@ -76,26 +91,32 @@ export const PRODUCTS: Product[] = [
       "/products/kvitkovyi-kin/3d-side.jpg",
     ],
     model3d: "/models/kvitkovyi-kin.glb",
+    en: { name: "Flower Horse Jacket", embroidery: "a horse among wildflowers", description: "Grey denim, ethnic trim across the yoke and two-tone fringe in cream and terracotta. On the back, a palomino horse in satin stitch framed by echinacea and daisies. More fringe on the front pocket flaps." },
     thread: "#d9b77e",
   },
-  { slug: "mustang", name: "Джинсова куртка «Мустанг»", motif: "koni", embroidery: "табун диких коней на спинці", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4800, stock: s(2, 3, 2, 1, 1), isNew: true, description: "Класична джинсова куртка вестерн-крою з кокеткою та металевими кнопками. На спині — табун коней гладдю, 14 відтінків нитки від пісочного до іржавого.", thread: "#c98a5a" },
-  { slug: "siryi-vovk", name: "Куртка «Сірий вовк»", motif: "vovky", embroidery: "вовк та місяць", model: "klasychna", gender: "cholovichi", denim: "temnyi", insulated: false, price: 5200, oldPrice: 6100, stock: s(0, 2, 3, 2, 1), description: "Темний денім, вовк, що виє на місяць, і сосни по низу спинки. Вишивка сірими й молочними нитками.", thread: "#c9c3b8" },
-  { slug: "berkut", name: "Куртка «Беркут»", motif: "ptakhy", embroidery: "птах степу з розкритими крилами", model: "klasychna", gender: "uniseks", denim: "blakytnyi", insulated: false, price: 4950, stock: s(1, 1, 2, 2, 0), isNew: true, description: "Беркут на всю спинку, крила заходять на плечі. Вишивка теплими коричневими й золотими відтінками.", thread: "#b07a3e" },
-  { slug: "karpaty", name: "Куртка «Карпати»", motif: "hory", embroidery: "гори й ліс", model: "klasychna", gender: "uniseks", denim: "temnyi", insulated: false, price: 5400, stock: s(0, 0, 0, 0, 0), description: "Карпатський хребет, смереки й туман. Гладь у зелених і сизих відтінках.", thread: "#7d8f6a" },
-  { slug: "preriia", name: "Куртка «Прерія»", motif: "koni", embroidery: "коні й полин", model: "ukorochena", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4700, stock: s(2, 2, 1, 0, 0), description: "Укорочений крій до талії. Два коні серед полину — мʼяка молочна гамма.", thread: "#e3d3b3" },
-  { slug: "mustang-ukorochena", name: "Куртка «Мустанг» укорочена", motif: "koni", embroidery: "дикі коні", model: "ukorochena", gender: "zhinochi", denim: "syryi", insulated: false, price: 4400, stock: s(1, 2, 1, 1, 0), description: "Та сама вишивка табуну, укорочений крій і сірий денім.", thread: "#c98a5a" },
-  { slug: "lys", name: "Куртка «Лис»", motif: "lysytsia", embroidery: "руда лисиця", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4600, stock: s(1, 1, 1, 0, 0), description: "Руда лисиця згорнулася клубком серед трав. Яскрава теракота на блакитному денімі.", thread: "#c4622d" },
-  { slug: "zymovyi-tabun", name: "Шерпа «Зимовий табун»", motif: "koni", embroidery: "коні в снігу", model: "sherpa", gender: "uniseks", denim: "temnyi", insulated: true, price: 6200, stock: s(0, 1, 2, 2, 1), isNew: true, description: "Утеплена куртка з хутряною підкладкою шерпа й комірцем. Табун у снігопаді — білі й сизі нитки.", thread: "#e9e4da" },
-  { slug: "olen", name: "Куртка «Олень»", motif: "hory", embroidery: "олень у тумані", model: "klasychna", gender: "cholovichi", denim: "chornyi", insulated: false, price: 5100, stock: s(0, 1, 2, 1, 1), description: "Чорний денім, олень на галявині й туман між деревами.", thread: "#b8ad9a" },
-  { slug: "oberih", name: "Куртка «Оберіг»", motif: "ptakhy", embroidery: "птахи-обереги й орнамент", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 5300, stock: s(1, 2, 2, 1, 0), description: "Пара птахів і геометричний орнамент на кокетці — червоні й чорні нитки.", thread: "#a3372a" },
-  { slug: "vedmid", name: "Куртка «Ведмідь»", motif: "hory", embroidery: "ведмідь і сосни", model: "sherpa", gender: "cholovichi", denim: "temnyi", insulated: true, price: 6400, stock: s(0, 0, 1, 2, 2), description: "Утеплена шерпа. Бурий ведмідь серед сосен — гладь у коричневих тонах.", thread: "#8a5a3a" },
-  { slug: "ozero", name: "Куртка «Озеро»", motif: "ptakhy", embroidery: "чаплі на озері", model: "ukorochena", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4900, stock: s(2, 1, 1, 0, 0), description: "Дві чаплі над озером в очереті. Сизі й молочні відтінки.", thread: "#9fb4c4" },
-  { slug: "nichna-vovchytsia", name: "Куртка «Нічна вовчиця»", motif: "vovky", embroidery: "вовчиця під зорями", model: "ukorochena", gender: "zhinochi", denim: "chornyi", insulated: false, price: 5000, stock: s(1, 1, 1, 1, 0), description: "Чорний денім, вовчиця під зоряним небом — срібляста нитка.", thread: "#cfd3d8" },
-  { slug: "bih-tabuna", name: "Куртка «Біг табуна»", motif: "koni", embroidery: "табун у русі", model: "klasychna", gender: "cholovichi", denim: "blakytnyi", insulated: false, price: 5500, stock: s(0, 2, 2, 2, 1), description: "Пʼять коней у бігу через усю спинку та рукави.", thread: "#9a6a44" },
-  { slug: "lisovyi-ptakh", name: "Куртка «Лісовий птах»", motif: "ptakhy", embroidery: "сова на гілці", model: "klasychna", gender: "uniseks", denim: "syryi", insulated: false, price: 4850, stock: s(1, 1, 1, 1, 1), description: "Сова на гілці й листя папороті. Коричневі та оливкові нитки.", thread: "#8c7a52" },
-  { slug: "vovky-v-sosnakh", name: "Шерпа «Вовки в соснах»", motif: "vovky", embroidery: "зграя вовків", model: "sherpa", gender: "uniseks", denim: "temnyi", insulated: true, price: 6600, stock: s(0, 1, 1, 1, 1), description: "Утеплена шерпа, зграя вовків серед соснового лісу.", thread: "#b9b2a6" },
-  { slug: "molochna-preriia", name: "Куртка «Молочна прерія»", motif: "koni", embroidery: "кінь і квіти по кокетці", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 5150, stock: s(1, 2, 1, 1, 0), description: "Світлий денім, білий кінь і дрібні польові квіти по кокетці.", thread: "#f1e8d6" },
+  { slug: "mustang", name: "Джинсова куртка «Мустанг»", motif: "koni", embroidery: "табун диких коней на спинці", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4800, stock: s(2, 3, 2, 1, 1), isNew: true, description: "Класична джинсова куртка вестерн-крою з кокеткою та металевими кнопками. На спині — табун коней гладдю, 14 відтінків нитки від пісочного до іржавого.", en: { name: "Mustang Denim Jacket", embroidery: "a herd of wild horses across the back", description: "A classic western-cut denim jacket with a yoke and metal buttons. On the back, a herd of horses in satin stitch — 14 thread shades from sand to rust." }, thread: "#c98a5a" },
+  { slug: "siryi-vovk", name: "Куртка «Сірий вовк»", motif: "vovky", embroidery: "вовк та місяць", model: "klasychna", gender: "cholovichi", denim: "temnyi", insulated: false, price: 5200, oldPrice: 6100, stock: s(0, 2, 3, 2, 1), description: "Темний денім, вовк, що виє на місяць, і сосни по низу спинки. Вишивка сірими й молочними нитками.", en: { name: "Grey Wolf Jacket", embroidery: "a wolf and the moon", description: "Dark denim, a wolf howling at the moon and pines along the bottom of the back. Embroidered in grey and cream thread." }, thread: "#c9c3b8" },
+  { slug: "berkut", name: "Куртка «Беркут»", motif: "ptakhy", embroidery: "птах степу з розкритими крилами", model: "klasychna", gender: "uniseks", denim: "blakytnyi", insulated: false, price: 4950, stock: s(1, 1, 2, 2, 0), isNew: true, description: "Беркут на всю спинку, крила заходять на плечі. Вишивка теплими коричневими й золотими відтінками.", en: { name: "Golden Eagle Jacket", embroidery: "a steppe bird with its wings spread", description: "A golden eagle across the whole back, its wings reaching onto the shoulders. Embroidered in warm browns and golds." }, thread: "#b07a3e" },
+  { slug: "karpaty", name: "Куртка «Карпати»", motif: "hory", embroidery: "гори й ліс", model: "klasychna", gender: "uniseks", denim: "temnyi", insulated: false, price: 5400, stock: s(0, 0, 0, 0, 0), description: "Карпатський хребет, смереки й туман. Гладь у зелених і сизих відтінках.", en: { name: "Carpathians Jacket", embroidery: "mountains and forest", description: "The Carpathian ridge, spruces and mist. Satin stitch in greens and blue-greys." }, thread: "#7d8f6a" },
+  { slug: "preriia", name: "Куртка «Прерія»", motif: "koni", embroidery: "коні й полин", model: "ukorochena", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4700, stock: s(2, 2, 1, 0, 0), description: "Укорочений крій до талії. Два коні серед полину — мʼяка молочна гамма.", en: { name: "Prairie Jacket", embroidery: "horses and wormwood", description: "Cropped to the waist. Two horses among the wormwood in a soft cream palette." }, thread: "#e3d3b3" },
+  { slug: "mustang-ukorochena", name: "Куртка «Мустанг» укорочена", motif: "koni", embroidery: "дикі коні", model: "ukorochena", gender: "zhinochi", denim: "syryi", insulated: false, price: 4400, stock: s(1, 2, 1, 1, 0), description: "Та сама вишивка табуну, укорочений крій і сірий денім.", en: { name: "Mustang Cropped Jacket", embroidery: "wild horses", description: "The same herd embroidery with a cropped cut and grey denim." }, thread: "#c98a5a" },
+  { slug: "lys", name: "Куртка «Лис»", motif: "lysytsia", embroidery: "руда лисиця", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4600, stock: s(1, 1, 1, 0, 0), description: "Руда лисиця згорнулася клубком серед трав. Яскрава теракота на блакитному денімі.", en: { name: "Fox Jacket", embroidery: "a red fox", description: "A red fox curled up in the grass. Bright terracotta on light blue denim." }, thread: "#c4622d" },
+  { slug: "zymovyi-tabun", name: "Шерпа «Зимовий табун»", motif: "koni", embroidery: "коні в снігу", model: "sherpa", gender: "uniseks", denim: "temnyi", insulated: true, price: 6200, stock: s(0, 1, 2, 2, 1), isNew: true, description: "Утеплена куртка з хутряною підкладкою шерпа й комірцем. Табун у снігопаді — білі й сизі нитки.", en: { name: "Winter Herd Sherpa", embroidery: "horses in the snow", description: "An insulated jacket with a sherpa lining and collar. A herd in falling snow — white and blue-grey thread." }, thread: "#e9e4da" },
+  { slug: "olen", name: "Куртка «Олень»", motif: "hory", embroidery: "олень у тумані", model: "klasychna", gender: "cholovichi", denim: "chornyi", insulated: false, price: 5100, stock: s(0, 1, 2, 1, 1), description: "Чорний денім, олень на галявині й туман між деревами.", en: { name: "Deer Jacket", embroidery: "a deer in the mist", description: "Black denim, a deer in a clearing and mist between the trees." }, thread: "#b8ad9a" },
+  { slug: "oberih", name: "Куртка «Оберіг»", motif: "ptakhy", embroidery: "птахи-обереги й орнамент", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 5300, stock: s(1, 2, 2, 1, 0), description: "Пара птахів і геометричний орнамент на кокетці — червоні й чорні нитки.", en: { name: "Talisman Jacket", embroidery: "guardian birds and an ornament", description: "A pair of birds and a geometric ornament on the yoke — red and black thread." }, thread: "#a3372a" },
+  { slug: "vedmid", name: "Куртка «Ведмідь»", motif: "hory", embroidery: "ведмідь і сосни", model: "sherpa", gender: "cholovichi", denim: "temnyi", insulated: true, price: 6400, stock: s(0, 0, 1, 2, 2), description: "Утеплена шерпа. Бурий ведмідь серед сосен — гладь у коричневих тонах.", en: { name: "Bear Jacket", embroidery: "a bear and pines", description: "Insulated sherpa. A brown bear among the pines — satin stitch in shades of brown." }, thread: "#8a5a3a" },
+  { slug: "ozero", name: "Куртка «Озеро»", motif: "ptakhy", embroidery: "чаплі на озері", model: "ukorochena", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 4900, stock: s(2, 1, 1, 0, 0), description: "Дві чаплі над озером в очереті. Сизі й молочні відтінки.", en: { name: "Lake Jacket", embroidery: "herons on a lake", description: "Two herons over a lake in the reeds. Blue-grey and cream shades." }, thread: "#9fb4c4" },
+  { slug: "nichna-vovchytsia", name: "Куртка «Нічна вовчиця»", motif: "vovky", embroidery: "вовчиця під зорями", model: "ukorochena", gender: "zhinochi", denim: "chornyi", insulated: false, price: 5000, stock: s(1, 1, 1, 1, 0), description: "Чорний денім, вовчиця під зоряним небом — срібляста нитка.", en: { name: "Night She-Wolf Jacket", embroidery: "a she-wolf under the stars", description: "Black denim, a she-wolf under a starry sky — silvery thread." }, thread: "#cfd3d8" },
+  { slug: "bih-tabuna", name: "Куртка «Біг табуна»", motif: "koni", embroidery: "табун у русі", model: "klasychna", gender: "cholovichi", denim: "blakytnyi", insulated: false, price: 5500, stock: s(0, 2, 2, 2, 1), description: "Пʼять коней у бігу через усю спинку та рукави.", en: { name: "Running Herd Jacket", embroidery: "a herd on the run", description: "Five galloping horses across the whole back and the sleeves." }, thread: "#9a6a44" },
+  { slug: "lisovyi-ptakh", name: "Куртка «Лісовий птах»", motif: "ptakhy", embroidery: "сова на гілці", model: "klasychna", gender: "uniseks", denim: "syryi", insulated: false, price: 4850, stock: s(1, 1, 1, 1, 1), description: "Сова на гілці й листя папороті. Коричневі та оливкові нитки.", en: { name: "Forest Bird Jacket", embroidery: "an owl on a branch", description: "An owl on a branch among fern leaves. Brown and olive thread." }, thread: "#8c7a52" },
+  { slug: "vovky-v-sosnakh", name: "Шерпа «Вовки в соснах»", motif: "vovky", embroidery: "зграя вовків", model: "sherpa", gender: "uniseks", denim: "temnyi", insulated: true, price: 6600, stock: s(0, 1, 1, 1, 1), description: "Утеплена шерпа, зграя вовків серед соснового лісу.", en: { name: "Wolves in the Pines Sherpa", embroidery: "a pack of wolves", description: "Insulated sherpa with a pack of wolves in a pine forest." }, thread: "#b9b2a6" },
+  { slug: "molochna-preriia", name: "Куртка «Молочна прерія»", motif: "koni", embroidery: "кінь і квіти по кокетці", model: "klasychna", gender: "zhinochi", denim: "blakytnyi", insulated: false, price: 5150, stock: s(1, 2, 1, 1, 0), description: "Світлий денім, білий кінь і дрібні польові квіти по кокетці.", en: { name: "Cream Prairie Jacket", embroidery: "a horse and flowers across the yoke", description: "Light denim, a white horse and small wildflowers across the yoke." }, thread: "#f1e8d6" },
 ];
+
+/** Назва, вишивка й опис товару потрібною мовою. */
+export function ptext(p: Product, lang: Lang) {
+  return lang === "en" && p.en ? p.en : { name: p.name, embroidery: p.embroidery, description: p.description };
+}
 
 export function getProduct(slug: string) {
   return PRODUCTS.find((p) => p.slug === slug);
@@ -125,6 +146,8 @@ export const COD_PREPAY = 300;
 // для оголошеної вартості 2 500–8 000 ₴; Укрпошта — «від 50 ₴» з їхнього сайту + плата за оголошену цінність.
 export const SHIP_ESTIMATE = { "np-branch": "≈ 85–130 ₴", "np-courier": "≈ 145–190 ₴", "up-branch": "від 50 ₴" } as const;
 export const COD_FEE = { np: "20 ₴ + 2 % суми", up: "15 ₴ + 2 % суми" } as const;
+export const SHIP_ESTIMATE_EN = { "np-branch": "≈ 85–130 ₴", "np-courier": "≈ 145–190 ₴", "up-branch": "from 50 ₴" } as const;
+export const COD_FEE_EN = { np: "20 ₴ + 2% of the amount", up: "15 ₴ + 2% of the amount" } as const;
 
 export type SortKey = "new" | "price-asc" | "price-desc";
 export const SORTS: Record<SortKey, string> = {
@@ -132,6 +155,7 @@ export const SORTS: Record<SortKey, string> = {
   "price-asc": "Спочатку дешевші",
   "price-desc": "Спочатку дорожчі",
 };
+export const SORTS_EN: Record<SortKey, string> = { new: "Newest first", "price-asc": "Price: low to high", "price-desc": "Price: high to low" };
 
 export type Filters = {
   size: Size[];
@@ -173,7 +197,7 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
 }
 
 export function matchesQuery(p: Product, q: string) {
-  const hay = `${p.name} ${p.embroidery} ${MOTIFS[p.motif]} ${MODELS[p.model]} ${DENIMS[p.denim].label}`.toLowerCase();
+  const hay = `${p.name} ${p.embroidery} ${MOTIFS[p.motif]} ${MODELS[p.model]} ${DENIMS[p.denim].label} ${p.en ? `${p.en.name} ${p.en.embroidery}` : ""} ${MOTIFS_EN[p.motif]} ${MODELS_EN[p.model]} ${DENIMS_EN[p.denim]}`.toLowerCase();
   return q
     .toLowerCase()
     .split(/\s+/)

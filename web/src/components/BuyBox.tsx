@@ -2,19 +2,45 @@
 
 import { useState } from "react";
 import { useDialog } from "@/lib/useDialog";
-import { SIZES, SIZE_TABLE, formatPrice, getProduct, totalStock, type Size } from "@/lib/catalog";
+import { SIZES, SIZE_TABLE, formatPrice, getProduct, ptext, totalStock, type Size } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
+import { useLang } from "./LangProvider";
 import { Icon } from "./Icon";
 import { Badge, FavoriteButton } from "./ProductCard";
 
 export { SIZE_TABLE };
 
+const T = {
+  uk: {
+    size: "Розмір", chest: "Груди, см", length: "Довжина, см", sleeve: "Рукав, см",
+    satin: "Вишивка гладдю", soldOut: "Немає в наявності", inStock: "В наявності", embroidery: "Вишивка",
+    sizeGuide: "Таблиця розмірів", lastOne: "Остання", chooseSize: "Оберіть розмір",
+    lastLeft: "Залишилась остання куртка в цьому розмірі", add: "Додати в кошик",
+    customPre: "Цю вишивку можна замовити під ваш розмір — ", customLink: "вишивка на замовлення", customPost: ", від 21 дня.",
+    ship: "Відправка завтра · Нова пошта по Україні", returns: "Обмін і повернення 14 днів",
+    machine: "Машинна вишивка гладдю, кожну куртку перевіряємо вручну", close: "Закрити",
+    measure: "Міряйте по найширшій частині грудей. Між розмірами — беріть більший: денім не тягнеться.",
+  },
+  en: {
+    size: "Size", chest: "Chest, cm", length: "Length, cm", sleeve: "Sleeve, cm",
+    satin: "Satin-stitch embroidery", soldOut: "Out of stock", inStock: "In stock", embroidery: "Embroidery",
+    sizeGuide: "Size guide", lastOne: "Last one", chooseSize: "Choose a size",
+    lastLeft: "Only one jacket left in this size", add: "Add to cart",
+    customPre: "We can embroider this design in your size — ", customLink: "custom embroidery", customPost: ", from 21 days.",
+    ship: "Ships tomorrow · Nova Poshta within Ukraine", returns: "14-day exchanges and returns",
+    machine: "Machine satin-stitch embroidery, every jacket checked by hand", close: "Close",
+    measure: "Measure around the fullest part of your chest. Between sizes? Go up one: denim doesn't stretch.",
+  },
+};
+
 export function SizeTable() {
+  const { lang } = useLang();
+  const t = T[lang];
   return (
     <table className="w-full body-s">
       <thead>
         <tr className="border-b border-line text-left caption text-fg-subtle">
-          <th className="py-2 font-medium">Розмір</th><th className="font-medium">UA</th><th className="font-medium">Груди, см</th><th className="font-medium">Довжина, см</th><th className="font-medium">Рукав, см</th>
+          <th className="py-2 font-medium">{t.size}</th><th className="font-medium">UA</th><th className="font-medium">{t.chest}</th><th className="font-medium">{t.length}</th><th className="font-medium">{t.sleeve}</th>
         </tr>
       </thead>
       <tbody>
@@ -30,6 +56,9 @@ export function SizeTable() {
 
 export function BuyBox({ slug }: { slug: string }) {
   const p = getProduct(slug)!;
+  const { lang, href } = useLang();
+  const t = T[lang];
+  const txt = ptext(p, lang);
   const { add } = useStore();
   const [size, setSize] = useState<Size | null>(null);
   const [err, setErr] = useState(false);
@@ -48,21 +77,21 @@ export function BuyBox({ slug }: { slug: string }) {
   return (
     <div>
       <div className="flex flex-wrap gap-2">
-        <Badge>Вишивка гладдю</Badge>
-        <Badge tone="muted">{soldOut ? "Немає в наявності" : "В наявності"}</Badge>
+        <Badge>{t.satin}</Badge>
+        <Badge tone="muted">{soldOut ? t.soldOut : t.inStock}</Badge>
       </div>
-      <h1 className="h3 mt-4">{p.name}</h1>
-      <p className="body-s mt-2 text-fg-muted">Вишивка: {p.embroidery}</p>
+      <h1 className="h3 mt-4">{txt.name}</h1>
+      <p className="body-s mt-2 text-fg-muted">{t.embroidery}: {txt.embroidery}</p>
       <p className="h4 mt-4">
         <span className={p.oldPrice ? "text-accent" : ""}>{formatPrice(p.price)}</span>
         {p.oldPrice && <s className="body-m ml-3 text-fg-subtle">{formatPrice(p.oldPrice)}</s>}
       </p>
 
       <div className="mt-6 flex items-center justify-between">
-        <p className="label-m">Розмір{size ? `: ${size}` : ""}</p>
-        <button className="link-arrow" onClick={() => setGuide(true)}>Таблиця розмірів <Icon name="ruler" size={14} /></button>
+        <p className="label-m">{t.size}{size ? `: ${size}` : ""}</p>
+        <button className="link-arrow" onClick={() => setGuide(true)}>{t.sizeGuide} <Icon name="ruler" size={14} /></button>
       </div>
-      <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label="Розмір">
+      <div className="mt-3 flex flex-wrap gap-2" role="radiogroup" aria-label={t.size}>
         {SIZES.map((s) => {
           const out = p.stock[s] <= 0;
           const on = size === s;
@@ -72,7 +101,7 @@ export function BuyBox({ slug }: { slug: string }) {
               role="radio"
               aria-checked={on}
               disabled={out}
-              title={out ? "Немає в наявності" : p.stock[s] === 1 ? "Остання" : undefined}
+              title={out ? t.soldOut : p.stock[s] === 1 ? t.lastOne : undefined}
               onClick={() => {
                 setSize(s);
                 setErr(false);
@@ -86,37 +115,37 @@ export function BuyBox({ slug }: { slug: string }) {
           );
         })}
       </div>
-      {err && <p className="caption mt-2 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} /> Оберіть розмір</p>}
-      {size && p.stock[size] === 1 && <p className="caption mt-2 text-accent">Залишилась остання куртка в цьому розмірі</p>}
+      {err && <p className="caption mt-2 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} /> {t.chooseSize}</p>}
+      {size && p.stock[size] === 1 && <p className="caption mt-2 text-accent">{t.lastLeft}</p>}
 
       <div className="mt-6 flex gap-3">
         <button className="btn btn-primary btn-l flex-1" onClick={onAdd} disabled={soldOut}>
-          <Icon name="bag" size={18} /> {soldOut ? "Немає в наявності" : "Додати в кошик"}
+          <Icon name="bag" size={18} /> {soldOut ? t.soldOut : t.add}
         </button>
         <FavoriteButton slug={slug} className="h-[52px] w-[52px] border border-line-strong" />
       </div>
       {soldOut && (
         <p className="body-s mt-3 text-fg-muted">
-          Цю вишивку можна замовити під ваш розмір — <a href={`/custom?ref=${slug}`} className="text-accent underline">вишивка на замовлення</a>, від 21 дня.
+          {t.customPre}<a href={href(`/custom?ref=${slug}`)} className="text-accent underline">{t.customLink}</a>{t.customPost}
         </p>
       )}
 
       <ul className="mt-6 space-y-2 body-s text-fg-muted">
-        {!soldOut && <li className="flex items-center gap-2"><Icon name="truck" size={18} /> Відправка завтра · Нова пошта по Україні</li>}
-        <li className="flex items-center gap-2"><Icon name="return" size={18} /> Обмін і повернення 14 днів</li>
-        <li className="flex items-center gap-2"><Icon name="needle" size={18} /> Машинна вишивка гладдю, кожну куртку перевіряємо вручну</li>
+        {!soldOut && <li className="flex items-center gap-2"><Icon name="truck" size={18} /> {t.ship}</li>}
+        <li className="flex items-center gap-2"><Icon name="return" size={18} /> {t.returns}</li>
+        <li className="flex items-center gap-2"><Icon name="needle" size={18} /> {t.machine}</li>
       </ul>
 
       {guide && (
-        <div className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center" role="dialog" aria-modal="true" aria-label="Таблиця розмірів">
+        <div className="fixed inset-0 z-[60] grid place-items-end sm:place-items-center" role="dialog" aria-modal="true" aria-label={t.sizeGuide}>
           <div className="absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setGuide(false)} />
           <div ref={guideRef} className="relative w-full rounded-t-m bg-surface p-6 sm:max-w-[560px] sm:rounded-m">
             <div className="mb-4 flex items-center justify-between">
-              <p className="h4">Таблиця розмірів</p>
-              <button className="grid h-10 w-10 place-items-center" aria-label="Закрити" onClick={() => setGuide(false)}><Icon name="close" size={22} /></button>
+              <p className="h4">{t.sizeGuide}</p>
+              <button className="grid h-10 w-10 place-items-center" aria-label={t.close} onClick={() => setGuide(false)}><Icon name="close" size={22} /></button>
             </div>
             <SizeTable />
-            <p className="caption mt-4 text-fg-muted">Міряйте по найширшій частині грудей. Між розмірами — беріть більший: денім не тягнеться.</p>
+            <p className="caption mt-4 text-fg-muted">{t.measure}</p>
           </div>
         </div>
       )}

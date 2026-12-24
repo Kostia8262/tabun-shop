@@ -1,14 +1,36 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-// Другий рубіж адмінки: без cookie входу сторінки ведуть на вхід, API відповідає 401.
-// Сесію по базі перевіряє requireAdmin() у кожній сторінці й дії — тут лише наявність cookie.
+const SITE = () => process.env.SITE_URL || "https://tabun.mycomputer.education";
+
 export function middleware(req: NextRequest) {
-  const { pathname } = req.nextUrl;
-  if (pathname === "/admin/login" || pathname.startsWith("/admin/login/")) return NextResponse.next();
-  if (req.cookies.get("tabun_admin")?.value) return NextResponse.next();
-  if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Потрібен вхід" }, { status: 401 });
-  // Адреса з SITE_URL: за проксі req.url має внутрішній хост 127.0.0.1:3021, а відносну Next тут не приймає.
-  return NextResponse.redirect(new URL("/admin/login", process.env.SITE_URL || "https://tabun.mycomputer.education"), 303);
+  const { pathname, search } = req.nextUrl;
+
+  // Адмінка — другий рубіж: без cookie входу сторінки ведуть на вхід, API відповідає 401.
+  // Сесію по базі перевіряє requireAdmin() у кожній сторінці й дії — тут лише наявність cookie.
+  if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/")) {
+    if (pathname === "/admin/login" || pathname.startsWith("/admin/login/")) return NextResponse.next();
+    if (req.cookies.get("tabun_admin")?.value) return NextResponse.next();
+    if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Потрібен вхід" }, { status: 401 });
+    // Адреса з SITE_URL: за проксі req.url має внутрішній хост 127.0.0.1:3021, а відносну Next тут не приймає.
+    return NextResponse.redirect(new URL("/admin/login", SITE()), 303);
+  }
+  if (pathname.startsWith("/api/")) return NextResponse.next();
+
+  // Вітрина: /en/… — англійська як є; /uk/… — дубль української, ведемо на чисту адресу; решта — українська.
+  if (pathname === "/en" || pathname.startsWith("/en/")) return withAlternates(NextResponse.next(), pathname === "/en" ? "/" : pathname.slice(3));
+  if (pathname === "/uk" || pathname.startsWith("/uk/")) return NextResponse.redirect(new URL((pathname.slice(3) || "/") + search, SITE()), 301);
+  const url = req.nextUrl.clone();
+  url.pathname = `/uk${pathname === "/" ? "" : pathname}`;
+  return withAlternates(NextResponse.rewrite(url), pathname);
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/api/admin/:path*"] };
+// Пари мовних версій для пошуковиків заголовком Link (замість <link rel="alternate"> у кожній сторінці).
+function withAlternates(res: NextResponse, bare: string) {
+  const site = SITE().replace(/\/$/, "");
+  const uk = `${site}${bare}`, en = `${site}/en${bare === "/" ? "" : bare}`;
+  res.headers.set("Link", `<${uk}>; rel="alternate"; hreflang="uk", <${en}>; rel="alternate"; hreflang="en", <${uk}>; rel="alternate"; hreflang="x-default"`);
+  return res;
+}
+
+// Статика (_next, файли з крапкою: картинки, моделі, favicon) — повз middleware.
+export const config = { matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)"] };

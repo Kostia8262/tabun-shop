@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { useLang } from "@/components/LangProvider";
 
 // Місто й відділення з довідника Нової пошти з автодоповненням.
 // Довідник недоступний або клієнт не обрав зі списку — поле лишається звичайним текстом (ручне введення не блокуємо).
@@ -27,6 +28,7 @@ function Combo<T>({
   onPick: (it: T) => void; render: (it: T) => React.ReactNode; error?: string; hint?: string; placeholder?: string; autoComplete?: string; maxLength: number;
 }) {
   const id = useId();
+  const { t } = useLang();
   const [active, setActive] = useState(-1);
   useEffect(() => setActive(-1), [items]);
   const show = open && (items.length > 0 || loading);
@@ -49,7 +51,7 @@ function Combo<T>({
       />
       {show && (
         <ul id={id + "-list"} role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-72 overflow-auto rounded-s border border-line bg-surface py-1 shadow-[0_8px_24px_#1f1b1626]">
-          {loading && items.length === 0 ? <li className="caption px-3 py-2 text-fg-subtle">Шукаємо…</li> : items.map((it, i) => (
+          {loading && items.length === 0 ? <li className="caption px-3 py-2 text-fg-subtle">{t({ uk: "Шукаємо…", en: "Searching…" })}</li> : items.map((it, i) => (
             <li
               key={i} role="option" aria-selected={i === active}
               className={`cursor-pointer px-3 py-2 ${i === active ? "bg-primary-soft" : "hover:bg-surface-alt"}`}
@@ -65,6 +67,7 @@ function Combo<T>({
 
 export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors?: { city?: string; branch?: string }; initial?: { city?: string; branch?: string; cityRef?: string; whRef?: string } }) {
   const np = mode !== "up-branch";
+  const { t } = useLang();
   const [city, setCity] = useState(initial?.city || "");
   const [cityRef, setCityRef] = useState(initial?.cityRef || "");
   const [branch, setBranch] = useState(initial?.branch || "");
@@ -105,8 +108,8 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
     return () => ac.abort();
   }, [wq, cityRef, mode]);
 
-  const branchLabel = mode === "np-courier" ? "Вулиця, будинок, квартира" : mode === "up-branch" ? "Індекс або адреса відділення" : "Відділення або поштомат";
-  const cityHint = np && !cityRef && city.length > 1 && !down ? "Оберіть місто зі списку — так швидше відправимо" : undefined;
+  const branchLabel = mode === "np-courier" ? t({ uk: "Вулиця, будинок, квартира", en: "Street, building, flat" }) : mode === "up-branch" ? t({ uk: "Індекс або адреса відділення", en: "Postcode or branch address" }) : t({ uk: "Відділення або поштомат", en: "Branch or parcel locker" });
+  const cityHint = np && !cityRef && city.length > 1 && !down ? t({ uk: "Оберіть місто зі списку — так швидше відправимо", en: "Pick your city from the list so we can ship faster" }) : undefined;
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -114,7 +117,7 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
       <input type="hidden" name="npWhRef" value={mode === "np-branch" ? whRef : ""} />
       {np ? (
         <Combo<City>
-          name="city" label="Місто" value={city} maxLength={80} autoComplete="off" placeholder="Почніть вводити назву"
+          name="city" label={t({ uk: "Місто", en: "City" })} value={city} maxLength={80} autoComplete="off" placeholder={t({ uk: "Почніть вводити назву", en: "Start typing the name" })}
           setValue={(v) => { setCity(v); if (v !== picked.current.city) { setCityRef(""); setWhRef(""); } }}
           items={cities} loading={cLoad} open={cOpen} setOpen={setCOpen} error={errors.city} hint={cityHint}
           onPick={(c) => { picked.current.city = c.label; setCity(c.label); setCityRef(c.ref); setBranch(""); setWhRef(""); picked.current.branch = ""; setCities([]); }}
@@ -122,22 +125,22 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
         />
       ) : (
         <label className="block">
-          <span className="body-s mb-1.5 block font-medium">Місто</span>
+          <span className="body-s mb-1.5 block font-medium">{t({ uk: "Місто", en: "City" })}</span>
           <input name="city" value={city} onChange={(e) => setCity(e.target.value)} autoComplete="address-level2" className="input" aria-invalid={!!errors.city} maxLength={80} />
           {errors.city && <span className="caption mt-1 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{errors.city}</span>}
         </label>
       )}
       {mode === "np-branch" && cityRef ? (
         <Combo<Wh>
-          name="branch" label={branchLabel} value={branch} maxLength={160} autoComplete="off" placeholder="Номер або вулиця"
+          name="branch" label={branchLabel} value={branch} maxLength={160} autoComplete="off" placeholder={t({ uk: "Номер або вулиця", en: "Number or street" })}
           setValue={(v) => { setBranch(v); if (v !== picked.current.branch) setWhRef(""); }}
           items={whs} loading={wLoad} open={wOpen} setOpen={setWOpen} error={errors.branch}
-          hint={!whRef && branch && !down ? "Оберіть відділення зі списку" : undefined}
+          hint={!whRef && branch && !down ? t({ uk: "Оберіть відділення зі списку", en: "Pick a branch from the list" }) : undefined}
           onPick={(w) => { picked.current.branch = w.name; setBranch(w.name); setWhRef(w.ref); }}
           render={(w) => (
             <>
-              <span className="body-s block">{w.kind === "Postomat" ? "Поштомат" : "Відділення"} №{w.number}</span>
-              <span className="caption text-fg-subtle">{w.short}{w.maxKg ? ` · до ${w.maxKg} кг` : ""}</span>
+              <span className="body-s block">{w.kind === "Postomat" ? t({ uk: "Поштомат", en: "Parcel locker" }) : t({ uk: "Відділення", en: "Branch" })} №{w.number}</span>
+              <span className="caption text-fg-subtle">{w.short}{w.maxKg ? t({ uk: ` · до ${w.maxKg} кг`, en: ` · up to ${w.maxKg} kg` }) : ""}</span>
             </>
           )}
         />
@@ -145,7 +148,7 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
         <label className="block">
           <span className="body-s mb-1.5 block font-medium">{branchLabel}</span>
           <input name="branch" value={branch} onChange={(e) => setBranch(e.target.value)} className="input" aria-invalid={!!errors.branch} maxLength={160}
-            placeholder={mode === "np-branch" ? "Спершу оберіть місто" : undefined} />
+            placeholder={mode === "np-branch" ? t({ uk: "Спершу оберіть місто", en: "Choose a city first" }) : undefined} />
           {errors.branch && <span className="caption mt-1 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{errors.branch}</span>}
         </label>
       )}

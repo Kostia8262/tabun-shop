@@ -1,24 +1,27 @@
 "use client";
 
 import Link from "next/link";
-import { formatPrice, totalStock, type Product } from "@/lib/catalog";
+import { formatPrice, ptext, totalStock, type Product } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { JacketArt } from "./JacketArt";
+import { useLang } from "./LangProvider";
 
 export function ProductImage({ product, index = 0, className = "", sizes }: { product: Product; index?: number; className?: string; sizes?: string }) {
+  const { lang } = useLang();
   const src = product.images?.[index];
   if (src) {
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={src} alt={product.name} loading="lazy" sizes={sizes} className={`h-full w-full object-cover ${className}`} />
+      <img src={src} alt={ptext(product, lang).name} loading="lazy" sizes={sizes} className={`h-full w-full object-cover ${className}`} />
     );
   }
-  return <JacketArt product={product} className={`h-full w-full ${className}`} />;
+  return <JacketArt product={product} lang={lang} className={`h-full w-full ${className}`} />;
 }
 
 export function FavoriteButton({ slug, className = "" }: { slug: string; className?: string }) {
   const { favorites, toggleFavorite } = useStore();
+  const { t } = useLang();
   const on = favorites.includes(slug);
   return (
     <button
@@ -28,7 +31,7 @@ export function FavoriteButton({ slug, className = "" }: { slug: string; classNa
         toggleFavorite(slug);
       }}
       aria-pressed={on}
-      aria-label={on ? "Прибрати з обраного" : "Додати в обране"}
+      aria-label={on ? t({ uk: "Прибрати з обраного", en: "Remove from favourites" }) : t({ uk: "Додати в обране", en: "Add to favourites" })}
       className={`grid h-9 w-9 place-items-center rounded-full bg-surface/90 text-fg transition hover:bg-surface ${className}`}
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill={on ? "var(--ws-accent)" : "none"} stroke={on ? "var(--ws-accent)" : "currentColor"} strokeWidth="1.6" aria-hidden="true">
@@ -46,20 +49,22 @@ export function Badge({ children, tone = "accent" }: { children: React.ReactNode
 
 export function ProductCard({ product }: { product: Product }) {
   useStore(); // підписка на живі залишки
+  const { lang, href, t } = useLang();
+  const txt = ptext(product, lang);
   const soldOut = totalStock(product) === 0;
   const discount = product.oldPrice ? Math.round((1 - product.price / product.oldPrice) * 100) : 0;
   return (
     <div className="group relative">
-      <Link href={`/product/${product.slug}`} className="block">
+      <Link href={href(`/product/${product.slug}`)} className="block">
       <div className="relative aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
         <ProductImage product={product} className="transition duration-500 group-hover:scale-[1.03]" sizes="(min-width:1024px) 25vw, 50vw" />
         <div className="absolute left-2 right-12 top-2 flex sm:left-3 sm:top-3">
-          {soldOut ? <Badge tone="muted">Немає в наявності</Badge> : discount ? <Badge tone="sale">−{discount}%</Badge> : <Badge>Вишивка гладдю</Badge>}
+          {soldOut ? <Badge tone="muted">{t({ uk: "Немає в наявності", en: "Out of stock" })}</Badge> : discount ? <Badge tone="sale">−{discount}%</Badge> : <Badge>{t({ uk: "Вишивка гладдю", en: "Satin-stitch embroidery" })}</Badge>}
         </div>
       </div>
       <div className="mt-3 space-y-1">
-        <p className="body-s font-medium text-fg">{product.name}</p>
-        <p className="caption text-fg-subtle">Вишивка: {product.embroidery}</p>
+        <p className="body-s font-medium text-fg">{txt.name}</p>
+        <p className="caption text-fg-subtle">{t({ uk: "Вишивка", en: "Embroidery" })}: {txt.embroidery}</p>
         <p className="body-s font-semibold">
           <span className={discount ? "text-accent" : ""}>{formatPrice(product.price)}</span>
           {product.oldPrice && <s className="caption ml-2 font-normal text-fg-subtle">{formatPrice(product.oldPrice)}</s>}

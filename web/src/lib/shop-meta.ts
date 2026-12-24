@@ -1,5 +1,7 @@
 // Довідники для адмінки й сервера (без залежностей від бази — можна імпортувати і в клієнтський код).
 
+import type { Lang } from "./i18n";
+
 export const ORDER_STATUSES = [
   { id: "new", label: "Нове", tone: "accent" },
   { id: "confirmed", label: "Підтверджене", tone: "primary" },
@@ -10,7 +12,9 @@ export const ORDER_STATUSES = [
   { id: "returned", label: "Повернення", tone: "muted" },
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number]["id"];
-export const statusLabel = (s: string) => ORDER_STATUSES.find((x) => x.id === s)?.label ?? s;
+// Англійські підписи — для кабінету покупця на /en. Адмінка кличе без lang і отримує українські.
+const STATUS_EN: Record<string, string> = { new: "New", confirmed: "Confirmed", packed: "Packed", shipped: "Shipped", delivered: "Delivered", cancelled: "Cancelled", returned: "Returned" };
+export const statusLabel = (s: string, lang: Lang = "uk") => (lang === "en" && STATUS_EN[s]) || (ORDER_STATUSES.find((x) => x.id === s)?.label ?? s);
 export const statusTone = (s: string) => ORDER_STATUSES.find((x) => x.id === s)?.tone ?? "muted";
 // Колір етапу — один для дошки, бейджів і списку: теракота → індиго → охра → бірюза → зелений; закриті — сірі.
 export const STATUS_COLOR: Record<string, string> = { new: "#974225", confirmed: "#2b3a55", packed: "#b07a1f", shipped: "#2f7180", delivered: "#3f6b3a", cancelled: "#7a716a", returned: "#7a716a" };
@@ -42,7 +46,8 @@ export const PAYMENTS = [
   { id: "etsy", label: "Через Etsy" },
   { id: "cash", label: "Готівкою" },
 ] as const;
-export const paymentLabel = (p: string) => PAYMENTS.find((x) => x.id === p)?.label ?? p;
+const PAYMENT_EN: Record<string, string> = { card: "Card online", cod: "Cash on delivery", transfer: "Bank transfer", etsy: "Via Etsy", cash: "Cash" };
+export const paymentLabel = (p: string, lang: Lang = "uk") => (lang === "en" && PAYMENT_EN[p]) || (PAYMENTS.find((x) => x.id === p)?.label ?? p);
 
 export const CARRIERS = [
   { id: "np", label: "Нова пошта" },
@@ -50,7 +55,8 @@ export const CARRIERS = [
   { id: "intl", label: "Міжнародна" },
   { id: "pickup", label: "Самовивіз" },
 ] as const;
-export const carrierLabel = (c: string) => CARRIERS.find((x) => x.id === c)?.label ?? (c || "—");
+const CARRIER_EN: Record<string, string> = { np: "Nova Poshta", ukrposhta: "Ukrposhta", intl: "International", pickup: "Pickup" };
+export const carrierLabel = (c: string, lang: Lang = "uk") => (lang === "en" && CARRIER_EN[c]) || (CARRIERS.find((x) => x.id === c)?.label ?? (c || "—"));
 
 export function trackingUrl(carrier: string, ttn: string) {
   if (!ttn) return "";

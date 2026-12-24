@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { useLang } from "./LangProvider";
 
 // 3D-примірка: модель куртки на скляному манекені без голови, рук і ніг.
 // Перенесено з 3d/viewer.html; модель стиснута draco + webp (63 МБ → 2,7 МБ).
@@ -11,6 +12,7 @@ const ANGLES: Record<View, number> = { front: 0, back: Math.PI, side: Math.PI / 
 export function Viewer3D({ src, title }: { src: string; title: string }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ view: (v: View) => void; setSpin: (on: boolean) => void } | null>(null);
+  const { t } = useLang();
   const [progress, setProgress] = useState(0);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -172,16 +174,16 @@ export function Viewer3D({ src, title }: { src: string; title: string }) {
 
   return (
     <div className="relative h-full w-full bg-surface-alt">
-      <div ref={host} className="h-full w-full touch-none" aria-label={`3D-модель: ${title}`} />
+      <div ref={host} className="h-full w-full touch-none" aria-label={`${t({ uk: "3D-модель", en: "3D model" })}: ${title}`} />
       {!ready && !failed && (
-        <div className="absolute inset-0 grid place-items-center body-s text-fg-muted">Завантаження моделі… {progress}%</div>
+        <div className="absolute inset-0 grid place-items-center body-s text-fg-muted">{t({ uk: "Завантаження моделі…", en: "Loading the model…" })} {progress}%</div>
       )}
-      {failed && <div className="absolute inset-0 grid place-items-center body-s text-error">Не вдалося завантажити 3D-модель</div>}
+      {failed && <div className="absolute inset-0 grid place-items-center body-s text-error">{t({ uk: "Не вдалося завантажити 3D-модель", en: "Couldn't load the 3D model" })}</div>}
       {ready && (
         <div className="absolute inset-x-0 bottom-4 flex flex-wrap justify-center gap-2 px-3">
           {(["front", "back", "side"] as View[]).map((v) => (
             <button key={v} onClick={() => api.current?.view(v)} className={`btn btn-s rounded-full ${active === v && !spin ? "btn-primary" : "btn-secondary bg-surface/90"}`}>
-              {v === "front" ? "Перед" : v === "back" ? "Спина" : "Бік"}
+              {v === "front" ? t({ uk: "Перед", en: "Front" }) : v === "back" ? t({ uk: "Спина", en: "Back" }) : t({ uk: "Бік", en: "Side" })}
             </button>
           ))}
           <button
@@ -193,7 +195,7 @@ export function Viewer3D({ src, title }: { src: string; title: string }) {
             className={`btn btn-s rounded-full ${spin ? "btn-primary" : "btn-secondary bg-surface/90"}`}
             aria-pressed={spin}
           >
-            <Icon name="rotate" size={14} /> Обертання
+            <Icon name="rotate" size={14} /> {t({ uk: "Обертання", en: "Rotate" })}
           </button>
         </div>
       )}

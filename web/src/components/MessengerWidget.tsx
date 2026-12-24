@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "./LangProvider";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { COMPANY } from "@/lib/company";
@@ -13,6 +14,7 @@ const ITEMS = [
 ] as const;
 
 export function MessengerWidget() {
+  const { t } = useLang();
   const [open, setOpen] = useState(false);
   // Поки показано банер cookie, кнопка ховається: на телефоні він закриває правий нижній кут.
   const [ready, setReady] = useState(false);
@@ -38,7 +40,7 @@ export function MessengerWidget() {
   return (
     <div ref={box} className="fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
       {open && (
-        <ul id="messenger-list" className="flex flex-col gap-2" aria-label="Месенджери">
+        <ul id="messenger-list" className="flex flex-col gap-2" aria-label={t({ uk: "Месенджери", en: "Messengers" })}>
           {ITEMS.map((m) => (
             <li key={m.key}>
               <a
@@ -61,8 +63,8 @@ export function MessengerWidget() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-controls="messenger-list"
-        aria-label={open ? "Закрити" : "Написати нам у месенджер"}
-        title="Написати нам"
+        aria-label={open ? t({ uk: "Закрити", en: "Close" }) : t({ uk: "Написати нам у месенджер", en: "Message us" })}
+        title={t({ uk: "Написати нам", en: "Message us" })}
         className="relative grid h-[52px] w-[52px] place-items-center rounded-full bg-primary text-on-primary shadow-[0_10px_30px_#2b3a5566] transition-transform hover:-translate-y-0.5 hover:scale-105 active:scale-95 sm:h-[60px] sm:w-[60px]"
       >
         {!open && <span className="pointer-events-none absolute inset-0 animate-[tabun-ping_2.4s_cubic-bezier(0,0,.2,1)_infinite] rounded-full bg-primary opacity-50 motion-reduce:hidden" />}

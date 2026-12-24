@@ -10,14 +10,15 @@ export const PANEL_PROJECT = "tabun";
 export const PANEL_PUBLIC = "https://smm.mycomputer.education";
 const base = () => (process.env.MAIL_PANEL_URL || "http://127.0.0.1:3210").replace(/\/$/, "");
 
-import { CONSENT_VERSION } from "./consent";
+import { CONSENT } from "./consent";
+import type { Lang } from "./i18n";
 
 export type SubscribeResult = { ok: boolean; code: string; message: string; suggestion?: string };
 
-export async function forwardSignup(input: { email: string; ip: string; page: string; honeypot: string; utm: Record<string, string>; referrer: string; landing: string }) {
+export async function forwardSignup(input: { email: string; ip: string; page: string; honeypot: string; utm: Record<string, string>; referrer: string; landing: string; lang: Lang }) {
   const site = process.env.SITE_URL || "https://tabun.mycomputer.education";
   const body = new URLSearchParams({
-    email: input.email, school: PANEL_PROJECT, consent_version: CONSENT_VERSION, lang: "uk", page: input.page, website: input.honeypot,
+    email: input.email, school: PANEL_PROJECT, consent_version: CONSENT[input.lang].version, lang: input.lang, page: input.page, website: input.honeypot,
     utm_source: input.utm.utm_source || "", utm_medium: input.utm.utm_medium || "", utm_campaign: input.utm.utm_campaign || "",
     utm_content: input.utm.utm_content || "", utm_term: input.utm.utm_term || "",
     referrer: input.referrer, landing_path: input.landing,

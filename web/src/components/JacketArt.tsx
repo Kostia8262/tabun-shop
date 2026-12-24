@@ -1,4 +1,5 @@
-import { DENIMS, type Product } from "@/lib/catalog";
+import { DENIMS, ptext, type Product } from "@/lib/catalog";
+import type { Lang } from "@/lib/i18n";
 
 // Ілюстрація-заглушка, поки немає фото товару: силует джинсової куртки зі спини
 // в кольорі деніму і «вишивкою» мотиву кольором нитки.
@@ -10,10 +11,11 @@ const MOTIF_SHAPES: Record<Product["motif"], React.ReactNode> = {
   lysytsia: <path d="M-22 20c-4-14 2-26 14-30l-4-14 12 10 12-10-4 14c12 4 18 16 14 30-10-6-18-6-22 0-4-6-12-6-22 0Z" />,
 };
 
-export function JacketArt({ product, className = "" }: { product: Product; className?: string }) {
+// lang — пропсом: компонент рендериться і на сервері (головна), і всередині клієнтських карток.
+export function JacketArt({ product, className = "", lang = "uk" }: { product: Product; className?: string; lang?: Lang }) {
   const denim = DENIMS[product.denim].hex;
   return (
-    <svg viewBox="0 0 300 375" className={className} role="img" aria-label={`${product.name} — ілюстрація`} preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 300 375" className={className} role="img" aria-label={`${ptext(product, lang).name} — ${lang === "en" ? "illustration" : "ілюстрація"}`} preserveAspectRatio="xMidYMid slice">
       <rect width="300" height="375" fill="var(--ws-surface-alt)" />
       <g transform="translate(150 196)">
         <path
