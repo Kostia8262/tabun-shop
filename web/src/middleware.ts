@@ -25,6 +25,10 @@ export function middleware(req: NextRequest) {
   }
   const url = req.nextUrl.clone();
   url.pathname = `/uk${pathname === "/" ? "" : pathname}`;
+  // За проксі LiteSpeed приходить x-forwarded-proto: https, і nextUrl стає https://localhost:3021/…
+  // Next вважає такий rewrite зовнішнім і проксює його сам собі по TLS — 500 (EPROTO). Сам застосунок
+  // слухає http, тож внутрішній rewrite — завжди http.
+  url.protocol = "http:";
   const headers = new Headers(req.headers);
   headers.set("x-tabun-rewrite", "1");
   return withAlternates(NextResponse.rewrite(url, { request: { headers } }), pathname);
