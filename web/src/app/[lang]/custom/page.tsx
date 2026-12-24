@@ -7,6 +7,7 @@ import { getAttribution } from "@/lib/attribution";
 import { trackPixel } from "@/components/Consent";
 import { Icon } from "@/components/Icon";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
+import { BackButton } from "@/components/BackButton";
 import { useLang } from "@/components/LangProvider";
 
 const T = {
@@ -141,7 +142,10 @@ export default function CustomPage() {
       <div className="grid gap-12 lg:grid-cols-[1fr_480px]">
         <div>
           <p className="label-s text-accent">{t.label}</p>
-          <h1 className="h2 mt-3">{t.h1}</h1>
+          <div className="mt-3 flex items-start gap-3">
+            <BackButton lang={lang} className="lg:mt-2" />
+            <h1 className="h2 min-w-0">{t.h1}</h1>
+          </div>
           <p className="body-l mt-4 max-w-(--measure-m) text-fg-muted">{t.lead}</p>
           <ol className="mt-10 grid gap-6 sm:grid-cols-2">
             {t.steps.map(([title, d], i) => (

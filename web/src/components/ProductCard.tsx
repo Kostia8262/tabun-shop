@@ -70,7 +70,7 @@ export function QuickBuy({ product, className = "" }: { product: Product; classN
   const pick = (size: Size) => { setOpen(false); add(product.slug, size); };
 
   return (
-    <div ref={box} className={`absolute bottom-0 right-0 ${className}`}>
+    <div ref={box} className={className || "relative"}>
       <button
         type="button"
         className="quick-buy grid h-10 w-10 place-items-center rounded-s border border-line bg-surface text-fg"
@@ -127,22 +127,28 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         )}
       </div>
-      <div className={`mt-3 space-y-1 ${inStock.length ? "pr-12" : ""}`}>
-        <p className="body-s font-medium text-fg">{txt.name}</p>
-        <p className="caption text-fg-subtle">{t({ uk: "Вишивка", en: "Embroidery" })}: {txt.embroidery}</p>
-        <p className="caption text-fg-muted">
-          {inStock.length ? (
-            <><span className="sr-only">{t({ uk: "Розміри в наявності: ", en: "Sizes in stock: " })}</span><span className="tracking-wide">{inStock.join(" ")}</span></>
-          ) : t({ uk: "Немає в наявності", en: "Out of stock" })}
-        </p>
-        <p className="body-s font-semibold">
-          <span className={discount ? "text-accent" : ""}>{formatPrice(product.price)}</span>
-          {product.oldPrice && <s className="caption ml-2 font-normal text-fg-subtle">{formatPrice(product.oldPrice)}</s>}
-        </p>
+      {/* Висота текстового блоку фіксована: назва — рівно 2 рядки, вишивка — 1, розміри з ціною — 1. Картки в ряду не «скачуть». */}
+      <div className="mt-3 space-y-1">
+        <p className="body-s line-clamp-2 min-h-[3em] font-medium text-fg" title={txt.name}>{txt.name}</p>
+        <p className="caption truncate text-fg-subtle" title={txt.embroidery}>{t({ uk: "Вишивка", en: "Embroidery" })}: {txt.embroidery}</p>
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="body-s shrink-0 whitespace-nowrap font-semibold">
+            <span className={discount ? "text-accent" : ""}>{formatPrice(product.price)}</span>
+            {product.oldPrice && <s className="caption ml-1.5 font-normal text-fg-subtle">{formatPrice(product.oldPrice)}</s>}
+          </p>
+          <p className="caption min-w-0 truncate text-fg-muted">
+            {inStock.length ? (
+              <><span className="sr-only">{t({ uk: "Розміри в наявності: ", en: "Sizes in stock: " })}</span><span className="tracking-wide">{inStock.join(" ")}</span></>
+            ) : t({ uk: "Немає", en: "Sold out" })}
+          </p>
+        </div>
       </div>
       </Link>
-      <FavoriteButton slug={product.slug} className="absolute right-2 top-2 sm:right-3 sm:top-3" />
-      <QuickBuy product={product} />
+      {/* Керування — на фото: обране вгорі, швидка покупка внизу праворуч. Тексту під фото дістається вся ширина. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5]">
+        <FavoriteButton slug={product.slug} className="pointer-events-auto absolute right-2 top-2 sm:right-3 sm:top-3" />
+        <QuickBuy product={product} className="pointer-events-auto absolute bottom-2 right-2 sm:bottom-3 sm:right-3" />
+      </div>
     </div>
     </div>
   );
