@@ -12,6 +12,7 @@ import { rateLimited } from "@/lib/server";
 import { createTtn, deleteTtn, npCheckSender, NpError, trackAll } from "@/lib/np";
 import { createOrder, receiveStock, setOrderStatus, setStock, ShopError, updateOrderFields } from "@/lib/shop";
 import { CARRIERS, CHANNELS, CUSTOM_STATUSES, isStatus, PAYMENTS } from "@/lib/shop-meta";
+import { MetaError, saveBadgeSettings, saveProductMeta } from "@/lib/productMeta";
 
 export type ActionState = { ok?: string; error?: string } | null;
 
@@ -70,6 +71,35 @@ export async function stockAction(_: ActionState, fd: FormData): Promise<ActionS
   } catch (e) {
     return fail(e);
   }
+}
+
+// ---------- Товари: мітки й акційна ціна ----------
+
+export async function productMetaAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    saveProductMeta(s(fd, "slug", 60), {
+      newMode: s(fd, "new_mode", 10), addedAt: s(fd, "added_at", 20), salePrice: s(fd, "sale_price", 20),
+      labelUk: s(fd, "label_uk", 60), labelEn: s(fd, "label_en", 60),
+    });
+  } catch (e) {
+    if (e instanceof MetaError) return { error: e.message };
+    return fail(e);
+  }
+  revalidatePath("/admin/products");
+  return { ok: "Збережено. На сайті — з наступного відкриття сторінки" };
+}
+
+export async function badgeSettingsAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  try {
+    saveBadgeSettings({ newDays: s(fd, "new_days", 10), hitSold: s(fd, "hit_sold", 10), hitDays: s(fd, "hit_days", 10), last: fd.get("last") === "on" });
+  } catch (e) {
+    if (e instanceof MetaError) return { error: e.message };
+    return fail(e);
+  }
+  revalidatePath("/admin/products");
+  return { ok: "Збережено" };
 }
 
 // ---------- Замовлення ----------

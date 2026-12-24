@@ -34,6 +34,7 @@ const PATHS: Record<string, React.ReactNode> = {
   upload: <path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4" />,
   download: <path d="M12 4v12m-5-5 5 5 5-5M4 16v4h16v-4" />,
   home: <path d="M4 11 12 4l8 7v9h-5v-6H9v6H4v-9Z" />,
+  tag: (<><path d="M3 12V4h8l9 9-8 8-9-9Z" /><circle cx="7.5" cy="8.5" r="1.5" /></>),
   box: (<><path d="M4 8 12 4l8 4v8l-8 4-8-4V8Z" /><path d="m4 8 8 4 8-4M12 12v8" /></>),
   bell: (<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16Z" /><path d="M10 20a2 2 0 0 0 4 0" /></>),
   settings: (<><circle cx="12" cy="12" r="3" /><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1" /></>),

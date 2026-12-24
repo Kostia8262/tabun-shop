@@ -59,6 +59,10 @@ export type Product = {
   oldPrice?: number;
   stock: Record<Size, number>;
   isNew?: boolean;
+  /** Живі мітки з адмінки (applyLiveMeta): хіт продажів, своя мітка, дата появи YYYY-MM-DD. */
+  isHit?: boolean;
+  label?: { uk: string; en: string };
+  addedAt?: string;
   description: string;
   /** Англійські тексти картки товару; без них /en показує українські. */
   en?: { name: string; embroidery: string; description: string };
@@ -129,6 +133,31 @@ export function applyLiveStock(map: Record<string, number>) {
       const v = map[`${p.slug}-${sz}`];
       if (typeof v === "number" && Number.isFinite(v)) p.stock[sz] = Math.max(0, v);
     }
+}
+
+/** Загальні перемикачі міток з адмінки; до відповіді /api/stock — типові. */
+export const BADGE_FLAGS = { last: true };
+
+type LiveMetaIn = { price?: unknown; oldPrice?: unknown; isNew?: unknown; isHit?: unknown; addedAt?: unknown; label?: { uk?: unknown; en?: unknown } | null };
+const str20 = (v: unknown) => (typeof v === "string" ? v.slice(0, 20) : "");
+
+// Живі ціни й мітки (GET /api/stock → meta): акційна ціна, новинка, хіт, своя мітка — те, що виставлено в адмінці.
+// Як і applyLiveStock, міняє PRODUCTS лише в браузері; на сервері PRODUCTS не чіпаємо.
+export function applyLiveMeta(meta: Record<string, LiveMetaIn>, flags?: { last?: unknown }) {
+  for (const p of PRODUCTS) {
+    const m = meta?.[p.slug];
+    if (!m || typeof m !== "object") continue;
+    if (typeof m.price === "number" && Number.isFinite(m.price) && m.price > 0) p.price = m.price;
+    if (typeof m.oldPrice === "number" && Number.isFinite(m.oldPrice) && m.oldPrice > p.price) p.oldPrice = m.oldPrice;
+    else delete p.oldPrice;
+    p.isNew = m.isNew === true;
+    p.isHit = m.isHit === true;
+    if (typeof m.addedAt === "string") p.addedAt = m.addedAt;
+    const uk = str20(m.label?.uk), en = str20(m.label?.en);
+    if (uk || en) p.label = { uk: uk || en, en: en || uk };
+    else delete p.label;
+  }
+  if (flags && typeof flags.last === "boolean") BADGE_FLAGS.last = flags.last;
 }
 
 export function totalStock(p: Product) {
@@ -228,7 +257,7 @@ export function applyFilters(f: Filters, ignore?: keyof Filters) {
   });
   if (f.sort === "price-asc") res = [...res].sort((a, b) => a.price - b.price);
   else if (f.sort === "price-desc") res = [...res].sort((a, b) => b.price - a.price);
-  else res = [...res].sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew));
+  else res = [...res].sort((a, b) => Number(!!b.isNew) - Number(!!a.isNew) || (b.addedAt ?? "").localeCompare(a.addedAt ?? ""));
   return res;
 }
 

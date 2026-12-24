@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { getProduct, SIZES, type Size } from "./catalog";
 import { getDb, now, skuOf, tx } from "./db";
 import { NEXT_STATUS, stockState, statusLabel } from "./shop-meta";
+import { livePrice } from "./productMeta";
 
 export class ShopError extends Error {
   constructor(message: string, public status = 409) {
@@ -112,7 +113,8 @@ export function createOrder(input: OrderInput) {
   for (const it of input.items) {
     const p = getProduct(it.slug);
     if (!p || !SIZES.includes(it.size) || !(it.qty >= 1 && it.qty <= 20)) throw new ShopError("У кошику є недоступний товар — оновіть сторінку", 422);
-    const price = it.price != null && it.price >= 0 ? Math.round(it.price) : p.price;
+    // Ціна з рядка — лише для ручних замовлень з адмінки; сайт ціну не передає: беремо живу (акція з адмінки), не p.price з коду.
+    const price = it.price != null && it.price >= 0 ? Math.round(it.price) : (livePrice(p.slug) ?? p.price);
     const same = merged.find((m) => m.slug === p.slug && m.size === it.size);
     if (same) same.qty += it.qty;
     else merged.push({ slug: p.slug, size: it.size, qty: it.qty, price, name: p.name });

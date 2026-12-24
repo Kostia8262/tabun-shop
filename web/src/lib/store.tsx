@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { applyLiveStock, getProduct, type Size } from "./catalog";
+import { applyLiveMeta, applyLiveStock, getProduct, type Size } from "./catalog";
 
 export type CartLine = { slug: string; size: Size; qty: number };
 type LastAdded = { slug: string; size: Size } | null;
@@ -82,9 +82,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const load = () =>
       fetch("/api/stock", { cache: "no-store" })
         .then((r) => (r.ok ? r.json() : null))
-        .then((map) => {
-          if (!alive || !map) return;
-          applyLiveStock(map);
+        .then((j) => {
+          if (!alive || !j || typeof j !== "object") return;
+          // Новий формат — { stock, meta, flags }; старий (до 24.12.2026) — плоска карта залишків.
+          const wrapped = typeof j.stock === "object" && j.stock !== null;
+          applyLiveStock(wrapped ? j.stock : j);
+          if (wrapped && j.meta && typeof j.meta === "object") applyLiveMeta(j.meta, j.flags);
           setStockVersion((v) => v + 1);
           setCart((c) => c.map((l) => ({ ...l, qty: Math.min(l.qty, getProduct(l.slug)?.stock[l.size] ?? 0) })).filter((l) => l.qty > 0));
         })

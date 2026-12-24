@@ -1,5 +1,7 @@
+import Link from "next/link";
 import { PRODUCTS, SIZES } from "@/lib/catalog";
 import { listVariants } from "@/lib/shop";
+import { liveMeta } from "@/lib/productMeta";
 import { Kpi, PageTitle } from "@/components/admin/blocks";
 import { money } from "@/components/admin/format";
 import { StockBoard } from "./StockBoard";
@@ -11,10 +13,11 @@ export default async function Stock() {
   await requireAdmin(); // перевірка в самій сторінці: RSC-запит може оминути layout
   const variants = listVariants();
   const bySku = Object.fromEntries(variants.map((v) => [v.sku, v]));
+  const meta = liveMeta(); // ціна продажу — з урахуванням акції з «Товарів»
   const rows = PRODUCTS.map((p) => ({
     slug: p.slug,
     name: p.name,
-    price: p.price,
+    price: meta[p.slug]?.price ?? p.price,
     cells: SIZES.map((s) => {
       const v = bySku[`${p.slug}-${s}`];
       return { sku: `${p.slug}-${s}`, size: s, onHand: v?.on_hand ?? 0, reserved: v?.reserved ?? 0, unitCost: v?.unit_cost ?? 0 };
@@ -28,7 +31,9 @@ export default async function Stock() {
 
   return (
     <div>
-      <PageTitle title="Склад" />
+      <PageTitle title="Склад">
+        <Link href="/admin/products" className="btn btn-secondary btn-s">Мітки й акційні ціни →</Link>
+      </PageTitle>
       <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="На складі" value={`${units} шт.`} hint={reserved ? `${reserved} у резерві` : "резервів немає"} />
         <Kpi label="Доступно до продажу" value={`${units - reserved} шт.`} hint={`${zero} розмірів закінчились`} />

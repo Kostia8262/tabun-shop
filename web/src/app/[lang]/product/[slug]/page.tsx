@@ -5,7 +5,7 @@ import { COD_PREPAY, FREE_SHIPPING_FROM, PRODUCTS, denimLabel, formatPrice, getP
 import { asLang, lhref } from "@/lib/i18n";
 import { BuyBox, SizeTable } from "@/components/BuyBox";
 import { ProductGallery } from "@/components/ProductGallery";
-import { ProductGrid } from "@/components/ProductCard";
+import { LiveProductGrid } from "@/components/LiveGrid";
 import { Benefits } from "@/components/Footer";
 import { Icon } from "@/components/Icon";
 import { Accordion } from "@/components/Accordion";
@@ -95,7 +95,7 @@ export default async function ProductPage({ params }: P) {
       {similar.length > 0 && (
         <section className="container-ws pb-[var(--ws-section-y)]">
           <SectionHeader lang={lang} title={t.similar} href={`/catalog?motif=${p.motif}`} linkLabel={t.seeAll} className="mb-8" />
-          <ProductGrid products={similar} />
+          <LiveProductGrid slugs={similar.map((x) => x.slug)} />
         </section>
       )}
       <Benefits />

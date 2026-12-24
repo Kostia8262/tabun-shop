@@ -5,7 +5,8 @@ import {
 } from "@/lib/catalog";
 import { featuredFaq, type Part } from "@/lib/faq";
 import { asLang, lhref, type Lang } from "@/lib/i18n";
-import { ProductGrid, ProductImage } from "@/components/ProductCard";
+import { ProductImage } from "@/components/ProductCard";
+import { FreshGrid } from "@/components/LiveGrid";
 import { HeroSlider } from "@/components/HeroSlider";
 import { Icon } from "@/components/Icon";
 import { JacketArt } from "@/components/JacketArt";
@@ -149,7 +150,6 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const t = T[lang];
   const h = (p: string) => lhref(lang, p);
   const hero = getProduct("kvitkovyi-kin")!;
-  const fresh = PRODUCTS.filter((p) => p.isNew).slice(0, 4);
   // Слайдер головного блоку: 5 курток різних мотивів, перша — з фото і 3D.
   const heroSlides = ["kvitkovyi-kin", "mustang", "siryi-vovk", "berkut", "lys"].filter((s) => getProduct(s));
   const motifs: MotifKey[] = ["koni", "vovky", "ptakhy", "hory"];
@@ -245,7 +245,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {/* 3. Новинки. */}
       <section className="container-ws section-y" aria-labelledby="home-fresh">
         <SectionHeader lang={lang} id="home-fresh" title={t.fresh} href="/catalog?sort=new" className="fade-up mb-8" />
-        <ProductGrid products={fresh} />
+        {/* Клієнтський блок: новинки — за мітками з адмінки (/api/stock), а не за isNew на момент збірки. */}
+        <FreshGrid />
       </section>
 
       {/* 4. Розмір, доставка, оплата — знімаємо сумніви одразу після товарів. На головній замість <Benefits />. */}

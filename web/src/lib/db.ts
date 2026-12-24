@@ -106,6 +106,16 @@ CREATE TABLE IF NOT EXISTS login_requests (
   ip TEXT, created_at TEXT NOT NULL, expires_at TEXT NOT NULL, used_at TEXT
 );
 CREATE INDEX IF NOT EXISTS login_requests_phone ON login_requests(phone, id);
+-- Мітки й акційна ціна товару, які власник змінює в адмінці («Товари»). Базова ціна й опис — у catalog.ts.
+CREATE TABLE IF NOT EXISTS product_meta (
+  slug TEXT PRIMARY KEY,
+  new_mode TEXT NOT NULL DEFAULT 'auto',   -- auto (за датою появи) | on | off
+  added_at TEXT NOT NULL,                  -- дата появи в магазині, YYYY-MM-DD
+  sale_price INTEGER,                      -- акційна ціна, ₴; NULL — без знижки
+  label_uk TEXT, label_en TEXT,            -- своя мітка, до 20 символів
+  updated_at TEXT NOT NULL,
+  CHECK (new_mode IN ('auto','on','off'))
+);
 `;
 
 let db: DatabaseSync | null = null;
@@ -121,6 +131,7 @@ export function getDb() {
   d.exec(SCHEMA);
   migrate(d);
   syncVariants(d);
+  syncProductMeta(d);
   db = d;
   return d;
 }
@@ -163,6 +174,22 @@ function syncVariants(d: DatabaseSync) {
   } catch (e) {
     d.exec("ROLLBACK");
     throw e;
+  }
+}
+
+// Рядок міток для кожного товару з каталогу — один раз, далі живе тільки в базі.
+// Перше заповнення (таблиця порожня): товари з isNew у catalog.ts — з'явились сьогодні (будуть новинкою
+// badge_new_days днів), решта — рік тому (на старті магазину вони вже були, новинкою не рахуються).
+// Товар, доданий у catalog.ts пізніше, — з'явився в день, коли його вперше побачив сервер: стає новинкою сам.
+export const ymd = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Kyiv" }); // YYYY-MM-DD за Києвом
+function syncProductMeta(d: DatabaseSync) {
+  const first = !(d.prepare("SELECT 1 FROM product_meta LIMIT 1").get());
+  const exists = d.prepare("SELECT 1 FROM product_meta WHERE slug = ?");
+  const ins = d.prepare("INSERT INTO product_meta (slug, new_mode, added_at, updated_at) VALUES (?, 'auto', ?, ?)");
+  const today = ymd(), yearAgo = ymd(new Date(Date.now() - 365 * 86_400_000));
+  for (const p of PRODUCTS) {
+    if (exists.get(p.slug)) continue;
+    ins.run(p.slug, first && !p.isNew ? yearAgo : today, now());
   }
 }
 
