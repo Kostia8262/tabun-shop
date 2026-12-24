@@ -30,7 +30,7 @@ export async function sendTelegram(text: string) {
   }
 }
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: ReturnType<typeof nodemailer.createTransport> | null = null;
 function mailer() {
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
   transporter ??= nodemailer.createTransport({
