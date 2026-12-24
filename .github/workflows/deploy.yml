@@ -1,25 +1,24 @@
-# Викатка TABUN: push у master (зміни в web/) → GitHub Actions → ssh на сервер.
-# Ключ у секреті TABUN_DEPLOY_KEY прив'язаний на сервері до forced command
-# /var/www/tabun-app/deploy-from-git.sh: нічого, крім викатки, цим ключем зробити не можна.
+# Викатка TABUN: push у master (зміни в web/) → раннер на самому сервері → збірка релізу.
+# Як у мережі my computer: SSH ззовні закритий, раннер (користувач tabun-runner, без прав)
+# може лише одне — sudo /usr/local/sbin/tabun-deploy (копія web/ops/deploy-from-git.sh):
+# той тягне master з GitHub, збирає реліз і відкочується, якщо сайт не відповів.
+# Тригерів pull_request тут немає навмисно: репозиторій відкритий, чужий код на сервері не запускаємо.
 name: deploy
 on:
   push:
     branches: [master]
     paths: ["web/**", ".github/workflows/deploy.yml"]
   workflow_dispatch: {}
+permissions:
+  contents: read
 concurrency:
   group: deploy-tabun
   cancel-in-progress: false
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    if: github.repository == 'Kostia8262/tabun-shop'
+    runs-on: [self-hosted, linux, tabun-vps]
     timeout-minutes: 25
     steps:
-      - name: Deploy on server
-        env:
-          KEY: ${{ secrets.TABUN_DEPLOY_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@62.72.21.71 "${GITHUB_SHA}"
+      - name: Build and release on server
+        run: sudo -n /usr/local/sbin/tabun-deploy

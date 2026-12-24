@@ -65,7 +65,7 @@ npm run dev          # http://localhost:3000, адмінка /admin, парол�
 
 ## Викатка
 
-Основний шлях — **push у `master`**. Якщо змінилось щось у `web/`, GitHub Actions (`.github/workflows/deploy.yml`) заходить на сервер ключем `TABUN_DEPLOY_KEY`. Ключ на сервері прив'язаний до однієї команди — `/var/www/tabun-app/deploy-from-git.sh`. Далі:
+Основний шлях — **push у `master`**. Якщо змінилось щось у `web/`, GitHub Actions (`.github/workflows/deploy.yml`) запускає завдання на раннері, що стоїть на самому сервері (як у мережі my computer: SSH ззовні закритий). Раннер працює від користувача `tabun-runner` без прав і може лише одне — `sudo /usr/local/sbin/tabun-deploy` (серверна копія `web/ops/deploy-from-git.sh`; змінили файл — оновіть і копію на сервері). Далі:
 
 1. Сервер тягне `master` з GitHub у `/var/www/tabun-app/repo`.
 2. `web/ops/build-release.sh` збирає реліз: `npm ci`, `next build`, копія в `current/`.
@@ -74,6 +74,7 @@ npm run dev          # http://localhost:3000, адмінка /admin, парол�
 
 Журнали: `/var/www/tabun-app/deploy.log`, `build.log`.
 Ручна викатка (запасний шлях): `bash web/deploy.sh` — запускає той самий скрипт на сервері.
+Репозиторій відкритий, тож у workflow навмисно немає тригерів `pull_request`: чужий код на раннері сервера не запускається.
 
 ## Сервер
 
