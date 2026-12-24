@@ -1,17 +1,35 @@
 // Реквізити продавця — ОДНЕ місце для всіх документів і сторінок.
-// Поки ФОП не зареєстровано, тут стоять позначки «уточнюється»: перед запуском вписати справжні дані.
+// ФОП і реквізити ті самі, що в My Computer Academy (рішення власника 24.12.2026):
+// звіряти з блоком «Реквізити Виконавця» оферти mycomputer.education, а не вигадувати.
 export const COMPANY = {
   brand: "TABUN",
-  seller: "ФОП [ПІБ — уточнюється]",
-  taxId: "[РНОКПП — уточнюється]",
-  address: "[поштова адреса — уточнюється]",
-  email: "hello@tabun.example", // замінити на справжню пошту
-  phone: "+38 (067) 000-00-00",
-  phoneHref: "tel:+380670000000",
+  seller: "ФОП Піменов К.Ю.",
+  registry: "запис в ЄДР № 2010350000000934653",
+  taxId: "3498404577",
+  address: "м. Дніпро, просп. Олександра Поля, буд. 28, корп. А, офіс 415",
+  iban: "UA903052990000026000050664206",
+  bank: "АТ КБ «ПРИВАТБАНК»",
+  email: "hello@tabun.example", // заглушка: справжню пошту дасть власник
+  phone: "+38 (068) 252-28-76",
+  phoneHref: "tel:+380682522876",
+  phone2: "+38 (095) 462-46-72",
+  phone2Href: "tel:+380954624672",
   hours: "щодня з 10:00 до 19:00",
   site: "tabun.mycomputer.education",
-  telegram: "https://t.me/",
-  instagram: "https://www.instagram.com/",
+  // Месенджери: Telegram і Viber — на 068, WhatsApp — на 095 (як у My Computer Academy).
+  // Посилання на Viber власник дасть окремо — поки відкриваємо чат за номером.
+  messengers: {
+    telegram: "https://t.me/+380682522876",
+    viber: "viber://chat?number=%2B380682522876",
+    whatsapp: "https://api.whatsapp.com/send?phone=380954624672",
+  },
+  // Соцмережі — поки заглушки (href "#"): сторінок бренду ще немає.
+  socials: [
+    { name: "Telegram", icon: "telegram", href: "#" },
+    { name: "Instagram", icon: "instagram", href: "#" },
+    { name: "Facebook", icon: "facebook", href: "#" },
+    { name: "TikTok", icon: "tiktok", href: "#" },
+  ],
   docsDate: "24.12.2026",
-  isDraft: true, // показувати плашку «чернетка» на юридичних сторінках
+  isDraft: true, // плашка «чернетка» на юридичних сторінках: пошта ще заглушка
 };

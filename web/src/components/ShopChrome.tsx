@@ -5,6 +5,7 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { MiniCart } from "./MiniCart";
 import { Consent } from "./Consent";
+import { MessengerWidget } from "./MessengerWidget";
 
 // Шапка, підвал, кошик і банер — тільки на вітрині. Адмінка (/admin) малює свій каркас.
 export function ShopChrome({ children }: { children: React.ReactNode }) {
@@ -19,6 +20,7 @@ export function ShopChrome({ children }: { children: React.ReactNode }) {
       <main id="main">{children}</main>
       <Footer />
       <MiniCart />
+      <MessengerWidget />
       <Consent />
     </>
   );

@@ -1,0 +1,73 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { Icon } from "./Icon";
+import { COMPANY } from "@/lib/company";
+
+// Плаваюча кнопка «Написати нам», як .tg-widget у My Computer Academy:
+// коло з пульсацією в правому нижньому куті; тут розкривається на три месенджери.
+const ITEMS = [
+  { key: "telegram", label: "Telegram", href: COMPANY.messengers.telegram, color: "#229ED9", blank: true },
+  { key: "viber", label: "Viber", href: COMPANY.messengers.viber, color: "#7360F2", blank: false },
+  { key: "whatsapp", label: "WhatsApp", href: COMPANY.messengers.whatsapp, color: "#25D366", blank: true },
+] as const;
+
+export function MessengerWidget() {
+  const [open, setOpen] = useState(false);
+  // Поки показано банер cookie, кнопка ховається: на телефоні він закриває правий нижній кут.
+  const [ready, setReady] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (localStorage.getItem("tabun_consent_v1")) setReady(true);
+    const onSeen = () => setReady(true);
+    window.addEventListener("tabun:consent-seen", onSeen);
+    return () => window.removeEventListener("tabun:consent-seen", onSeen);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
+  }, [open]);
+
+  if (!ready) return null;
+  return (
+    <div ref={box} className="fixed bottom-4 right-4 z-[60] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+      {open && (
+        <ul id="messenger-list" className="flex flex-col gap-2" aria-label="Месенджери">
+          {ITEMS.map((m) => (
+            <li key={m.key}>
+              <a
+                href={m.href}
+                {...(m.blank ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 rounded-full border border-line bg-surface py-2 pl-2 pr-4 shadow-[0_8px_24px_#1f1b1626] transition-transform hover:-translate-y-0.5"
+              >
+                <span className="grid h-9 w-9 place-items-center rounded-full text-white" style={{ background: m.color }}>
+                  <Icon name={m.key} size={18} strokeWidth={1.8} />
+                </span>
+                <span className="body-s font-semibold text-fg">{m.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls="messenger-list"
+        aria-label={open ? "Закрити" : "Написати нам у месенджер"}
+        title="Написати нам"
+        className="relative grid h-[52px] w-[52px] place-items-center rounded-full bg-primary text-on-primary shadow-[0_10px_30px_#2b3a5566] transition-transform hover:-translate-y-0.5 hover:scale-105 active:scale-95 sm:h-[60px] sm:w-[60px]"
+      >
+        {!open && <span className="pointer-events-none absolute inset-0 animate-[tabun-ping_2.4s_cubic-bezier(0,0,.2,1)_infinite] rounded-full bg-primary opacity-50 motion-reduce:hidden" />}
+        <Icon name={open ? "close" : "chat"} size={24} className="relative" />
+      </button>
+    </div>
+  );
+}

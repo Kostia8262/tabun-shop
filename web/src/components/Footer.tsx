@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Icon, Logo } from "./Icon";
+import { COMPANY } from "@/lib/company";
 
 const COLS = [
   { title: "Магазин", links: [["/catalog", "Усі куртки"], ["/catalog?sort=new", "Нові вишивки"], ["/custom", "Вишивка на замовлення"], ["/favorites", "Обране"]] },
@@ -39,8 +40,9 @@ export function Footer() {
           <Logo />
           <p className="body-s mt-4 max-w-[260px] text-fg-muted">Джинсові куртки з ручною вишивкою. Шиємо та вишиваємо в Україні — кожну окремо.</p>
           <div className="mt-4 flex gap-2">
-            <a href="https://www.instagram.com/" aria-label="Instagram" className="grid h-9 w-9 place-items-center rounded-full border border-line-strong"><Icon name="instagram" size={18} /></a>
-            <a href="https://t.me/" aria-label="Telegram" className="grid h-9 w-9 place-items-center rounded-full border border-line-strong"><Icon name="telegram" size={18} /></a>
+            {COMPANY.socials.map((s) => (
+              <a key={s.name} href={s.href} aria-label={s.name} title={s.name} className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-fg-muted transition-colors hover:border-primary hover:text-primary"><Icon name={s.icon} size={18} /></a>
+            ))}
           </div>
         </div>
         {COLS.map((c) => (

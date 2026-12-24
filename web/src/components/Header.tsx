@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { COMPANY } from "@/lib/company";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useDialog } from "@/lib/useDialog";
@@ -50,7 +51,7 @@ export function Header() {
           <div className="flex items-center gap-6">
             <LangSwitch />
             <span>10:00 – 19:00</span>
-            <a href="tel:+380000000000" className="font-semibold text-fg">(067) 000-00-00</a>
+            <a href={COMPANY.phoneHref} className="font-semibold text-fg">{COMPANY.phone.replace("+38 ", "")}</a>
           </div>
         </div>
       </div>
@@ -220,7 +221,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
             <LangSwitch />
-            <a href="tel:+380000000000" className="body-s font-semibold">(067) 000-00-00</a>
+            <a href={COMPANY.phoneHref} className="body-s font-semibold">{COMPANY.phone.replace("+38 ", "")}</a>
           </div>
         </nav>
       </div>

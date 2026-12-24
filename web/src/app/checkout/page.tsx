@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { COMPANY } from "@/lib/company";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FREE_SHIPPING_FROM, formatPrice, getProduct } from "@/lib/catalog";
@@ -80,7 +81,7 @@ export default function CheckoutPage() {
       clear();
       router.push(`/checkout/success?n=${encodeURIComponent(j.number)}`);
     } catch (err) {
-      setErrors({ form: (err as Error).message + ". Спробуйте ще раз або зателефонуйте (067) 000-00-00." });
+      setErrors({ form: (err as Error).message + ". Спробуйте ще раз або зателефонуйте " + COMPANY.phone + "." });
       setSending(false);
     }
   };

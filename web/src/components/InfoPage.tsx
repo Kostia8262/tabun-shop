@@ -18,7 +18,7 @@ export function InfoPage({
       {legal && (
         <p className="caption mt-4 text-fg-subtle">
           Редакція від {COMPANY.docsDate}
-          {COMPANY.isDraft && <span className="ml-3 rounded-xs bg-accent-soft px-2 py-1 text-accent">Чернетка: реквізити продавця вписуються перед запуском</span>}
+          {COMPANY.isDraft && <span className="ml-3 rounded-xs bg-accent-soft px-2 py-1 text-accent">Тестовий стенд: e-mail поки умовний</span>}
         </p>
       )}
       <div className={`mt-10 grid gap-10 ${toc ? "lg:grid-cols-[240px_1fr]" : ""}`}>

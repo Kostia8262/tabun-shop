@@ -120,10 +120,12 @@ export function OfferBody() {
 
       <Section id="seller" title="13. Реквізити продавця">
         <p>
-          {COMPANY.seller}<br />
+          {COMPANY.seller}, {COMPANY.registry}<br />
           РНОКПП: {COMPANY.taxId}<br />
           Адреса: {COMPANY.address}<br />
-          Телефон: <a href={COMPANY.phoneHref}>{COMPANY.phone}</a> · E-mail: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          IBAN: {COMPANY.iban}<br />
+          Банк: {COMPANY.bank}<br />
+          Телефон: <a href={COMPANY.phoneHref}>{COMPANY.phone}</a> · <a href={COMPANY.phone2Href}>{COMPANY.phone2}</a> · E-mail: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
         </p>
       </Section>
     </>

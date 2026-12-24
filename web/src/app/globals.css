@@ -151,3 +151,6 @@ body {
   .prose-ws .steps li::before { content: counter(s); position: absolute; left: 0; top: -2px; width: 30px; height: 30px; border-radius: 999px; background: var(--ws-surface-alt); color: var(--ws-fg); font-weight: 600; font-size: 14px; display: grid; place-items: center; }
   @media (min-width: 1024px) { .prose-ws h2 { font-size: 24px; } }
 }
+
+/* Пульсація плаваючої кнопки месенджерів (як .tg-widget__ping у My Computer Academy) */
+@keyframes tabun-ping { 0% { transform: scale(1); opacity: .5 } 75%, 100% { transform: scale(1.6); opacity: 0 } }

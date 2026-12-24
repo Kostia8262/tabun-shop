@@ -45,6 +45,7 @@ export function Consent() {
   const close = () => {
     localStorage.setItem(KEY, "seen");
     setState("yes");
+    window.dispatchEvent(new Event("tabun:consent-seen")); // MessengerWidget чекає, поки банер зникне
   };
   return (
     <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1626] sm:p-5" role="region" aria-label="Згода на cookie">

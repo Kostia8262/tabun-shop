@@ -1,34 +1,67 @@
 import { InfoPage, Section } from "@/components/InfoPage";
+import { Icon } from "@/components/Icon";
 import { COMPANY } from "@/lib/company";
 
 export const metadata = { title: "Контакти" };
 
 const card = "rounded-m border border-line bg-surface p-5 !no-underline transition-colors hover:border-line-strong";
+const msg = "flex items-center gap-3 rounded-m border border-line bg-surface p-4 !no-underline transition-colors hover:border-line-strong";
 
 export default function Contacts() {
+  const m = COMPANY.messengers;
   return (
     <InfoPage title="Контакти" crumb="Контакти" lead={`Відповідаємо ${COMPANY.hours}. Найшвидше — в месенджері.`}>
       <div className="grid gap-4 sm:grid-cols-2">
         <a href={COMPANY.phoneHref} className={card}>
-          <span className="caption block text-fg-subtle">Телефон, Viber</span>
+          <span className="caption block text-fg-subtle">Телефон · Telegram · Viber</span>
           <span className="h5 mt-1 block text-fg">{COMPANY.phone}</span>
         </a>
+        <a href={COMPANY.phone2Href} className={card}>
+          <span className="caption block text-fg-subtle">Телефон · WhatsApp</span>
+          <span className="h5 mt-1 block text-fg">{COMPANY.phone2}</span>
+        </a>
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+        <a href={m.telegram} target="_blank" rel="noopener noreferrer" className={msg}>
+          <Icon name="telegram" size={22} className="text-[#229ED9]" />
+          <span><span className="body-s block font-semibold text-fg">Telegram</span><span className="caption text-fg-subtle">068 252 28 76</span></span>
+        </a>
+        <a href={m.viber} className={msg}>
+          <Icon name="viber" size={22} className="text-[#7360F2]" />
+          <span><span className="body-s block font-semibold text-fg">Viber</span><span className="caption text-fg-subtle">068 252 28 76</span></span>
+        </a>
+        <a href={m.whatsapp} target="_blank" rel="noopener noreferrer" className={msg}>
+          <Icon name="whatsapp" size={22} className="text-[#25D366]" />
+          <span><span className="body-s block font-semibold text-fg">WhatsApp</span><span className="caption text-fg-subtle">095 462 46 72</span></span>
+        </a>
+      </div>
+
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <a href={`mailto:${COMPANY.email}`} className={card}>
           <span className="caption block text-fg-subtle">E-mail</span>
           <span className="h5 mt-1 block break-all text-fg">{COMPANY.email}</span>
         </a>
-        <a href={COMPANY.telegram} target="_blank" rel="noopener noreferrer" className={card}>
-          <span className="caption block text-fg-subtle">Telegram</span>
-          <span className="h5 mt-1 block text-fg">Написати →</span>
-        </a>
-        <a href={COMPANY.instagram} target="_blank" rel="noopener noreferrer" className={card}>
-          <span className="caption block text-fg-subtle">Instagram</span>
-          <span className="h5 mt-1 block text-fg">Роботи й новинки →</span>
-        </a>
+        <div className={card}>
+          <span className="caption block text-fg-subtle">Соцмережі</span>
+          <span className="mt-2 flex gap-2">
+            {COMPANY.socials.map((s) => (
+              <a key={s.name} href={s.href} aria-label={s.name} title={s.name} className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-fg-muted !no-underline hover:text-primary">
+                <Icon name={s.icon} size={18} />
+              </a>
+            ))}
+          </span>
+        </div>
       </div>
+
       <Section id="seller" title="Продавець">
-        <p>{COMPANY.seller}<br />РНОКПП: {COMPANY.taxId}<br />Адреса для листів і повернень: {COMPANY.address}</p>
-        {COMPANY.isDraft && <p className="note">Тестовий стенд: контакти й реквізити умовні, справжні зʼявляться перед запуском.</p>}
+        <p>
+          {COMPANY.seller}, {COMPANY.registry}
+          <br />РНОКПП: {COMPANY.taxId}
+          <br />Адреса: {COMPANY.address}
+          <br />IBAN: {COMPANY.iban}, {COMPANY.bank}
+        </p>
+        {COMPANY.isDraft && <p className="note">Тестовий стенд: пошта й сторінки в соцмережах поки умовні.</p>}
       </Section>
     </InfoPage>
   );
