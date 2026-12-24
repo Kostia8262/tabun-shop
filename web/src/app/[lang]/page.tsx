@@ -6,6 +6,7 @@ import {
 import { featuredFaq, type Part } from "@/lib/faq";
 import { asLang, lhref, type Lang } from "@/lib/i18n";
 import { ProductGrid, ProductImage } from "@/components/ProductCard";
+import { HeroSlider } from "@/components/HeroSlider";
 import { Icon } from "@/components/Icon";
 import { JacketArt } from "@/components/JacketArt";
 import { SectionHeader } from "@/components/SectionHeader";
@@ -35,7 +36,6 @@ const T = {
     trust: `Безкоштовна доставка від ${price(FREE_SHIPPING_FROM)} · Обмін ${RETURN_DAYS} днів · Оплата при отриманні`,
     toCatalog: "Перейти в каталог",
     custom: "Вишивка на замовлення",
-    spin: "покрутіть у 3D",
     fresh: "Нові вишивки",
     pickMotif: "Обери свій мотив",
     motifsHint: "Гортайте вбік — чотири мотиви",
@@ -91,7 +91,6 @@ const T = {
     trust: `Free delivery over ${price(FREE_SHIPPING_FROM)} · ${RETURN_DAYS}-day exchanges · Pay on delivery`,
     toCatalog: "Shop the catalogue",
     custom: "Custom embroidery",
-    spin: "spin it in 3D",
     fresh: "New embroidery",
     pickMotif: "Pick your motif",
     motifsHint: "Swipe to see all four motifs",
@@ -151,6 +150,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const h = (p: string) => lhref(lang, p);
   const hero = getProduct("kvitkovyi-kin")!;
   const fresh = PRODUCTS.filter((p) => p.isNew).slice(0, 4);
+  // Слайдер головного блоку: 5 курток різних мотивів, перша — з фото і 3D.
+  const heroSlides = ["kvitkovyi-kin", "mustang", "siryi-vovk", "berkut", "lys"].filter((s) => getProduct(s));
   const motifs: MotifKey[] = ["koni", "vovky", "ptakhy", "hory"];
   const faq = featuredFaq(lang);
 
@@ -195,12 +196,12 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
     <>
       {/* 1. Hero. Телефон: фото зверху обмеженої висоти, щоб у 812 px вмістились куртка, H1 і головна кнопка. Десктоп — як було. */}
       <section className="grid lg:grid-cols-2">
-        <div className="container-ws flex flex-col justify-center pt-6 pb-12 lg:py-24 lg:pr-16 lg:pl-[var(--ws-page-margin)]">
-          <span className="hero-in hero-in-1 label-s mb-6 w-fit rounded-xs bg-accent-soft px-2 py-1.5 text-accent max-sm:hidden">{t.badge}</span>
-          <h1 className="hero-in hero-in-2 h1 max-w-(--measure-m)">{t.h1}</h1>
-          <p className="hero-in hero-in-3 body-l mt-3 max-w-(--measure-m) text-fg-muted lg:mt-6">{t.lead}</p>
-          <p className="hero-in hero-in-3 caption mt-3 max-w-(--measure-m) text-fg-muted max-sm:hidden lg:mt-4">{t.trust}</p>
-          <div className="hero-in hero-in-4 mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-8 lg:gap-3">
+        <div className="container-ws flex flex-col justify-center pt-6 pb-12 lg:justify-start lg:pt-20 lg:pb-20 lg:pr-12 lg:pl-[calc(var(--ws-page-margin)+3rem)] xl:pt-24 xl:pl-[calc(var(--ws-page-margin)+6rem)]">
+          <span className="hero-in hero-in-1 label-s mb-5 w-fit rounded-xs bg-accent-soft px-2 py-1.5 text-accent max-sm:hidden">{t.badge}</span>
+          <h1 className="hero-in hero-in-2 h1 max-w-(--measure-s) lg:text-[52px] xl:text-[56px]">{t.h1}</h1>
+          <p className="hero-in hero-in-3 body-l mt-3 max-w-(--measure-s) text-fg-muted lg:mt-5 lg:text-base">{t.lead}</p>
+          <p className="hero-in hero-in-3 caption mt-3 max-w-(--measure-s) text-fg-muted max-sm:hidden lg:mt-3">{t.trust}</p>
+          <div className="hero-in hero-in-4 mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 lg:mt-7 lg:gap-3">
             <Link href={h("/catalog")} className="btn btn-primary btn-l max-sm:w-full">{t.toCatalog}</Link>
             <Link href={h("/custom")} className="btn btn-secondary btn-l max-lg:hidden">{t.custom}</Link>
             <Link href={h("/custom")} className="link-arrow lg:hidden">{t.custom} <Icon name="arrowRight" size={14} /></Link>
@@ -208,12 +209,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           {/* Телефон: рядок довіри під кнопкою, щоб кнопка вмістилась у перший екран */}
           <p className="hero-in hero-in-4 caption mt-4 text-fg-muted sm:hidden">{t.trust}</p>
         </div>
-        <Link href={h(`/product/${hero.slug}`)} className="hero-img-in group relative order-first block h-64 overflow-hidden bg-surface-alt sm:h-96 lg:order-none lg:h-auto lg:min-h-[640px]">
-          <ProductImage product={hero} priority className="absolute inset-0 transition-[scale] duration-700 ease-[var(--ease-out)] group-hover:scale-[1.03]" />
-          <span className="hero-in hero-in-4 absolute bottom-4 left-4 flex items-center gap-2 rounded-full bg-surface/90 px-4 py-2 body-s font-medium lg:bottom-5 lg:left-5">
-            <Icon name="cube" size={18} /> {ptext(hero, lang).name} — {t.spin}
-          </span>
-        </Link>
+        <HeroSlider slugs={heroSlides} className="hero-img-in order-first h-64 sm:h-96 lg:order-none lg:h-auto lg:min-h-[600px]" />
       </section>
 
       {/* 2. Мотиви. Телефон: горизонтальна стрічка зі snap, наступну плитку видно на чверть; від sm — сітка. */}
@@ -274,7 +270,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       {/* 5. Як народжується вишивка. */}
       <section className="bg-surface-alt section-y" id="how">
         <div className="container-ws grid items-center gap-10 lg:grid-cols-2">
-          <div className="fade-up aspect-square overflow-hidden rounded-s bg-surface">
+          <div className="fade-up aspect-square overflow-hidden rounded-m bg-surface">
             <ProductImage product={hero} index={1} />
           </div>
           <div>

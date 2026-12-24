@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { SIZES, formatPrice, ptext, type Product } from "@/lib/catalog";
+import { useEffect, useRef, useState } from "react";
+import { usePresence } from "@/lib/usePresence";
+import { SIZES, formatPrice, ptext, type Product, type Size } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
 import { JacketArt } from "./JacketArt";
@@ -36,12 +37,72 @@ export function FavoriteButton({ slug, className = "" }: { slug: string; classNa
       }}
       aria-pressed={on}
       aria-label={on ? t({ uk: "Прибрати з обраного", en: "Remove from favourites" }) : t({ uk: "Додати в обране", en: "Add to favourites" })}
-      className={`grid h-9 w-9 place-items-center rounded-full bg-surface/90 text-fg transition duration-150 hover:bg-surface active:scale-90 ${className}`}
+      className={`fav-btn grid h-10 w-10 place-items-center rounded-s bg-surface/90 text-fg ${className}`}
     >
       <svg key={pop} className={pop ? "anim-heart" : undefined} width="18" height="18" viewBox="0 0 24 24" fill={on ? "var(--ws-accent)" : "none"} stroke={on ? "var(--ws-accent)" : "currentColor"} strokeWidth="1.6" aria-hidden="true">
         <path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9Z" />
       </svg>
     </button>
+  );
+}
+
+// Швидка покупка з картки: розмір обов'язковий, тож кнопка відкриває вибір розміру (лише доступні активні).
+// Один розмір у наявності — кладемо одразу. Немає жодного — кнопки немає. Кошик відкривається сам (store.add).
+export function QuickBuy({ product, className = "" }: { product: Product; className?: string }) {
+  const { add } = useStore();
+  const { t, href } = useLang();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const pr = usePresence(open, 200);
+  const avail = SIZES.filter((s) => product.stock[s] > 0);
+  const name = ptext(product, useLang().lang).name;
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
+  }, [open]);
+
+  if (!avail.length) return null;
+  const pick = (size: Size) => { setOpen(false); add(product.slug, size); };
+
+  return (
+    <div ref={box} className={`absolute bottom-0 right-0 ${className}`}>
+      <button
+        type="button"
+        className="quick-buy grid h-10 w-10 place-items-center rounded-s border border-line bg-surface text-fg"
+        aria-label={t({ uk: `Швидка покупка: ${name}`, en: `Quick buy: ${name}` })}
+        aria-expanded={avail.length > 1 ? open : undefined}
+        aria-haspopup={avail.length > 1 ? "dialog" : undefined}
+        onClick={(e) => { e.preventDefault(); if (avail.length === 1) pick(avail[0]); else setOpen((v) => !v); }}
+      >
+        <Icon name="bag" size={18} />
+      </button>
+      {pr.mounted && (
+        <div
+          role="dialog"
+          aria-label={t({ uk: "Оберіть розмір", en: "Choose a size" })}
+          data-state={pr.state}
+          className="anim-fade absolute bottom-12 right-0 z-10 w-[min(15rem,calc(100vw-2rem))] rounded-m border border-line bg-surface p-3 shadow-(--ws-shadow-m)"
+        >
+          <p className="label-s mb-2 text-fg-subtle">{t({ uk: "Оберіть розмір", en: "Choose a size" })}</p>
+          <div className="flex flex-wrap gap-2">
+            {SIZES.map((s) => (
+              <button key={s} type="button" className="chip" disabled={product.stock[s] <= 0} onClick={() => pick(s)}
+                aria-label={product.stock[s] <= 0 ? t({ uk: `${s} — немає`, en: `${s} — sold out` }) : t({ uk: `Додати в кошик, розмір ${s}`, en: `Add to bag, size ${s}` })}>
+                {s}
+              </button>
+            ))}
+          </div>
+          <Link href={href("/sizes")} className="caption mt-3 inline-block text-fg-muted underline underline-offset-2 hover:text-fg">
+            {t({ uk: "Таблиця розмірів", en: "Size guide" })}
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -66,7 +127,7 @@ export function ProductCard({ product }: { product: Product }) {
           </div>
         )}
       </div>
-      <div className="mt-3 space-y-1">
+      <div className={`mt-3 space-y-1 ${inStock.length ? "pr-12" : ""}`}>
         <p className="body-s font-medium text-fg">{txt.name}</p>
         <p className="caption text-fg-subtle">{t({ uk: "Вишивка", en: "Embroidery" })}: {txt.embroidery}</p>
         <p className="caption text-fg-muted">
@@ -81,6 +142,7 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       </Link>
       <FavoriteButton slug={product.slug} className="absolute right-2 top-2 sm:right-3 sm:top-3" />
+      <QuickBuy product={product} />
     </div>
     </div>
   );

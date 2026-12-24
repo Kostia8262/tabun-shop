@@ -177,14 +177,14 @@ export function Viewer3D({ src, title }: { src: string; title: string }) {
       <div ref={host} className="h-full w-full touch-none" aria-label={`${t({ uk: "3D-модель", en: "3D model" })}: ${title}`} />
       {!ready && !failed && (
         <div className="skeleton absolute inset-0 grid place-items-center">
-          <span className="relative z-[1] rounded-full bg-surface/90 px-4 py-2 body-s text-fg-muted">{t({ uk: "Завантаження моделі…", en: "Loading the model…" })} {progress}%</span>
+          <span className="relative z-[1] rounded-s bg-surface/90 px-4 py-2 body-s text-fg-muted">{t({ uk: "Завантаження моделі…", en: "Loading the model…" })} {progress}%</span>
         </div>
       )}
       {failed && <div className="absolute inset-0 grid place-items-center body-s text-error">{t({ uk: "Не вдалося завантажити 3D-модель", en: "Couldn't load the 3D model" })}</div>}
       {ready && (
         <div className="absolute inset-x-0 bottom-4 flex flex-wrap justify-center gap-2 px-3">
           {(["front", "back", "side"] as View[]).map((v) => (
-            <button key={v} onClick={() => api.current?.view(v)} className={`btn btn-s rounded-full ${active === v && !spin ? "btn-primary" : "btn-secondary bg-surface/90"}`}>
+            <button key={v} onClick={() => api.current?.view(v)} className={`btn btn-s ${active === v && !spin ? "btn-primary" : "btn-secondary bg-surface/90"}`}>
               {v === "front" ? t({ uk: "Перед", en: "Front" }) : v === "back" ? t({ uk: "Спина", en: "Back" }) : t({ uk: "Бік", en: "Side" })}
             </button>
           ))}
@@ -194,7 +194,7 @@ export function Viewer3D({ src, title }: { src: string; title: string }) {
               setSpin(on);
               api.current?.setSpin(on);
             }}
-            className={`btn btn-s rounded-full ${spin ? "btn-primary" : "btn-secondary bg-surface/90"}`}
+            className={`btn btn-s ${spin ? "btn-primary" : "btn-secondary bg-surface/90"}`}
             aria-pressed={spin}
           >
             <Icon name="rotate" size={14} /> {t({ uk: "Обертання", en: "Rotate" })}

@@ -75,7 +75,7 @@ export default async function Contacts({ params }: P) {
           <span className="caption block text-fg-subtle">{t.socials}</span>
           <span className="mt-2 flex gap-2">
             {COMPANY.socials.map((s) => (
-              <a key={s.name} href={s.href} aria-label={s.name} title={s.name} className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-fg-muted !no-underline hover:text-primary">
+              <a key={s.name} href={s.href} aria-label={s.name} title={s.name} className="grid h-9 w-9 place-items-center rounded-s border border-line-strong text-fg-muted !no-underline hover:text-primary">
                 <Icon name={s.icon} size={18} />
               </a>
             ))}

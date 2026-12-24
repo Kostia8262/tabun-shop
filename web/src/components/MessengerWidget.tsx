@@ -50,7 +50,7 @@ export function MessengerWidget() {
                 href={m.href}
                 {...(m.blank ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-full border border-line bg-surface py-2 pl-2 pr-4 shadow-(--ws-shadow-m) transition-transform duration-150 hover:-translate-y-0.5 active:scale-[.97]"
+                className="flex items-center gap-3 rounded-s border border-line bg-surface py-2 pl-2 pr-4 shadow-(--ws-shadow-m) transition-transform duration-150 hover:-translate-y-0.5 active:scale-[.97]"
               >
                 <span className="grid h-9 w-9 place-items-center rounded-full text-white" style={{ background: m.color }}>
                   <Icon name={m.key} size={18} strokeWidth={1.8} />

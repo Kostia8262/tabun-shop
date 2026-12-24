@@ -49,7 +49,7 @@ export function Footer() {
           <p className="body-s mt-4 max-w-[260px] text-fg-muted">{t({ uk: "Джинсові куртки з вишивкою. Вишиваємо в Україні малими серіями.", en: "Embroidered denim jackets, made in Ukraine in small batches." })}</p>
           <div className="mt-4 flex gap-2">
             {COMPANY.socials.map((s) => (
-              <a key={s.name} href={s.href} aria-label={s.name} title={s.name} className="grid h-9 w-9 place-items-center rounded-full border border-line-strong text-fg-muted transition-colors hover:border-primary hover:text-primary"><Icon name={s.icon} size={18} /></a>
+              <a key={s.name} href={s.href} aria-label={s.name} title={s.name} className="grid h-9 w-9 place-items-center rounded-s border border-line-strong text-fg-muted transition-colors hover:border-primary hover:text-primary"><Icon name={s.icon} size={18} /></a>
             ))}
           </div>
         </div>

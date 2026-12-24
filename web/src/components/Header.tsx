@@ -242,7 +242,7 @@ function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState
           <p className="label-s mt-6 mb-2 text-fg-subtle">{t({ uk: "Мотиви вишивки", en: "Embroidery motifs" })}</p>
           <div className="flex flex-wrap gap-2">
             {(Object.keys(MOTIFS) as MotifKey[]).map((m) => (
-              <Link key={m} href={href(`/catalog?motif=${m}`)} className="body-s rounded-full border border-line px-3 py-1.5">
+              <Link key={m} href={href(`/catalog?motif=${m}`)} className="body-s rounded-s border border-line px-3 py-1.5">
                 {motifLabel(m, lang)}
               </Link>
             ))}
@@ -295,7 +295,7 @@ function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
 
   return (
     <div ref={box} className="relative">
-      <form onSubmit={submit} role="search" className="flex h-11 items-center gap-2 rounded-full border border-line bg-surface pl-4 pr-1 focus-within:border-focus">
+      <form onSubmit={submit} role="search" className="flex h-11 items-center gap-2 rounded-s border border-line bg-surface pl-3 pr-1 focus-within:border-focus">
         <Icon name="search" size={18} className="text-fg-subtle" />
         <input
           value={q}
@@ -310,7 +310,7 @@ function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
           maxLength={80}
           className="min-w-0 flex-1 truncate bg-transparent body-s outline-none placeholder:text-fg-subtle"
         />
-        <button className="btn btn-primary btn-s h-9 rounded-full">{t({ uk: "Знайти", en: "Search" })}</button>
+        <button className="btn btn-primary btn-s h-9 rounded-xs">{t({ uk: "Знайти", en: "Search" })}</button>
       </form>
       {open && term && (
         <div className="anim-dropdown absolute inset-x-0 top-[calc(100%+8px)] z-50 rounded-m border border-line bg-surface p-4 shadow-(--ws-shadow-m)">
