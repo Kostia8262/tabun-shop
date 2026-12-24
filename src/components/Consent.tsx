@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { captureFirstTouch } from "@/lib/attribution";
 
-// Згода на cookie. Піксель Meta вантажиться ТІЛЬКИ після згоди і тільки якщо задано NEXT_PUBLIC_META_PIXEL_ID.
+// Банер cookie. Рішення власника 24.12.2026: поки налагоджується статистика, піксель Meta вантажиться ВСІМ
+// (якщо задано NEXT_PUBLIC_META_PIXEL_ID), банер лише повідомляє. Повернути згоду — умова в useEffect нижче.
 // Події: Purchase (оформлення) і Lead (вишивка на замовлення) з event_id — trackPixel нижче.
 // Серверної половини (Conversions API) ще НЕМАЄ: потрібні ID пікселя й токен — додати в api/orders і api/custom перед рекламою.
 const KEY = "tabun_consent_v1";
@@ -36,24 +37,22 @@ export function Consent() {
   useEffect(() => {
     captureFirstTouch();
     const v = localStorage.getItem(KEY);
-    setState(v === "yes" ? "yes" : v === "no" ? "no" : "unknown");
-    if (v === "yes") loadPixel();
+    setState(v ? "yes" : "unknown");
+    loadPixel();
   }, []);
 
   if (state !== "unknown") return null;
-  const choose = (v: "yes" | "no") => {
-    localStorage.setItem(KEY, v);
-    setState(v);
-    if (v === "yes") loadPixel();
+  const close = () => {
+    localStorage.setItem(KEY, "seen");
+    setState("yes");
   };
   return (
     <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1626] sm:p-5" role="region" aria-label="Згода на cookie">
       <p className="body-s">
-        Ми використовуємо cookie, щоб кошик працював, і — з вашої згоди — щоб рахувати рекламу. <Link href="/legal/cookies" className="underline">Детальніше</Link>
+        Ми використовуємо cookie, щоб працював кошик і щоб рахувати, яка реклама приводить покупців. <Link href="/legal/cookies" className="underline">Детальніше</Link>
       </p>
       <div className="mt-3 flex gap-2">
-        <button className="btn btn-primary btn-s" onClick={() => choose("yes")}>Погоджуюсь</button>
-        <button className="btn btn-secondary btn-s" onClick={() => choose("no")}>Лише необхідні</button>
+        <button className="btn btn-primary btn-s" onClick={close}>Зрозуміло</button>
       </div>
     </div>
   );

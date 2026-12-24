@@ -11,7 +11,7 @@ import { ProductImage } from "./ProductCard";
 
 const UTIL_LINKS = [
   { href: "/delivery", label: "Доставка та оплата" },
-  { href: "/delivery#return", label: "Повернення та обмін" },
+  { href: "/returns", label: "Повернення та обмін" },
   { href: "/about", label: "Про майстерню" },
   { href: "/contacts", label: "Контакти" },
 ];

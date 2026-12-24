@@ -3,8 +3,8 @@ import { Icon, Logo } from "./Icon";
 
 const COLS = [
   { title: "Магазин", links: [["/catalog", "Усі куртки"], ["/catalog?sort=new", "Нові вишивки"], ["/custom", "Вишивка на замовлення"], ["/favorites", "Обране"]] },
-  { title: "Допомога", links: [["/delivery", "Доставка та оплата"], ["/delivery#return", "Обмін і повернення"], ["/delivery#sizes", "Таблиця розмірів"], ["/delivery#care", "Догляд за вишивкою"]] },
-  { title: "Про майстерню", links: [["/about", "Наші майстрині"], ["/about#how", "Як ми вишиваємо"], ["/contacts", "Контакти"]] },
+  { title: "Допомога", links: [["/delivery", "Доставка та оплата"], ["/returns", "Обмін і повернення"], ["/sizes", "Таблиця розмірів"], ["/care", "Догляд за вишивкою"]] },
+  { title: "Про майстерню", links: [["/about#masters", "Наші майстрині"], ["/about#how", "Як ми вишиваємо"], ["/contacts", "Контакти"]] },
 ];
 
 export function Benefits() {
