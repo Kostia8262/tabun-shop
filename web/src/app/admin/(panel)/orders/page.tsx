@@ -1,47 +1,63 @@
 import Link from "next/link";
 import { listOrders } from "@/lib/shop";
-import { CHANNELS, ORDER_STATUSES, carrierLabel, channelLabel } from "@/lib/shop-meta";
+import { ORDER_STATUSES, carrierLabel, channelLabel } from "@/lib/shop-meta";
+import { Board } from "./Board";
+import { ChannelSelect } from "./ChannelSelect";
 import { dt, money } from "@/components/admin/format";
 import { PageTitle, StatusBadge } from "@/components/admin/blocks";
 import { Icon } from "@/components/Icon";
 
 export const metadata = { title: "Замовлення" };
 
-export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; channel?: string; q?: string }> }) {
+export default async function Orders({ searchParams }: { searchParams: Promise<{ status?: string; channel?: string; q?: string; view?: string }> }) {
   const f = await searchParams;
-  const status = f.status ?? "", channel = f.channel ?? "", q = (f.q ?? "").slice(0, 60);
-  const orders = listOrders({ status, channel, q });
+  const view = f.view === "list" ? "list" : "board";
+  const status = view === "list" ? f.status ?? "" : "", channel = f.channel ?? "", q = (f.q ?? "").slice(0, 60);
+  // node:sqlite віддає обʼєкти без прототипу — у клієнтську дошку тільки копії
+  const orders = listOrders({ status, channel, q, limit: view === "board" ? 500 : 200 }).map((o) => ({ ...o }));
   const qs = (patch: Record<string, string>) => {
-    const p = new URLSearchParams({ ...(status && { status }), ...(channel && { channel }), ...(q && { q }), ...patch });
+    const p = new URLSearchParams({ ...(view === "list" && { view }), ...(status && { status }), ...(channel && { channel }), ...(q && { q }), ...patch });
     for (const [k, v] of [...p]) if (!v) p.delete(k);
     const s = p.toString();
     return `/admin/orders${s ? `?${s}` : ""}`;
   };
+  const base = new URLSearchParams({ ...(view === "list" && { view }), ...(status && { status }), ...(q && { q }) }).toString();
   const chips = [{ id: "", label: "Усі" }, { id: "active", label: "В роботі" }, ...ORDER_STATUSES];
+  const tab = (v: string) => `body-s rounded-s px-2.5 py-1.5 sm:px-3 ${view === v ? "bg-surface font-semibold text-fg shadow-[0_1px_2px_#1f1b161a]" : "text-fg-muted"}`;
 
   return (
     <div>
       <PageTitle title="Замовлення">
-        <form className="flex min-w-0 flex-1 gap-2 lg:max-w-[420px]" action="/admin/orders">
-          {status && <input type="hidden" name="status" value={status} />}
-          {channel && <input type="hidden" name="channel" value={channel} />}
-          <label className="relative min-w-0 flex-1">
-            <span className="sr-only">Пошук</span>
-            <Icon name="search" size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
-            <input name="q" defaultValue={q} placeholder="Номер, імʼя, телефон, ТТН" className="input !pl-10" />
-          </label>
-        </form>
-        <Link href="/admin/orders/new" className="btn btn-primary shrink-0"><Icon name="plus" size={16} /> <span className="hidden sm:inline">Нове</span></Link>
+        <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:flex-nowrap">
+          <form className="flex min-w-0 basis-full sm:basis-auto sm:flex-1 lg:w-[320px] lg:flex-none" action="/admin/orders">
+            {view === "list" && <input type="hidden" name="view" value="list" />}
+            {status && <input type="hidden" name="status" value={status} />}
+            {channel && <input type="hidden" name="channel" value={channel} />}
+            <label className="relative min-w-0 flex-1">
+              <span className="sr-only">Пошук</span>
+              <Icon name="search" size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-fg-subtle" />
+              <input name="q" defaultValue={q} placeholder="Номер, імʼя, телефон, ТТН" className="input !pl-10" />
+            </label>
+          </form>
+          <ChannelSelect value={channel} base={base} />
+          <nav aria-label="Вигляд" className="flex shrink-0 rounded-s bg-surface-alt p-1">
+            <Link href={qs({ view: "", status: "" })} aria-current={view === "board" ? "page" : undefined} className={tab("board")}>Дошка</Link>
+            <Link href={qs({ view: "list" })} aria-current={view === "list" ? "page" : undefined} className={tab("list")}>Список</Link>
+          </nav>
+          <Link href="/admin/orders/new" aria-label="Нове замовлення" className="btn btn-primary shrink-0 max-sm:!px-3.5"><Icon name="plus" size={16} /> <span className="hidden sm:inline">Нове</span></Link>
+        </div>
       </PageTitle>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-3 sm:mx-0 sm:px-0">
+      {view === "board" ? (
+        <>
+          <Board orders={orders} />
+          <p className="caption mt-1 text-fg-subtle">Скасовані й повернення — у <Link href={qs({ view: "list", status: "cancelled" })} className="underline">списку</Link>. Перетягніть картку в іншу колонку або натисніть кнопку наступного етапу.</p>
+        </>
+      ) : (
+      <>
+      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:-mx-1 sm:px-1">
         {chips.map((c) => (
           <Link key={c.id || "all"} href={qs({ status: c.id })} className={`body-s shrink-0 rounded-full border px-3.5 py-1.5 ${status === c.id ? "border-primary bg-primary text-on-primary" : "border-line bg-surface text-fg-muted"}`}>{c.label}</Link>
-        ))}
-      </div>
-      <div className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        {[{ id: "", label: "Усі канали" }, ...CHANNELS].map((c) => (
-          <Link key={c.id || "all"} href={qs({ channel: c.id })} className={`caption shrink-0 rounded-full px-3 py-1 ${channel === c.id ? "bg-fg text-bg" : "bg-surface-alt text-fg-muted"}`}>{c.label}</Link>
         ))}
       </div>
 
@@ -98,6 +114,8 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
             </tbody>
           </table>
         </div>
+      )}
+      </>
       )}
     </div>
   );
