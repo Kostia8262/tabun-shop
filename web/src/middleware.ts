@@ -18,10 +18,16 @@ export function middleware(req: NextRequest) {
 
   // Вітрина: /en/… — англійська як є; /uk/… — дубль української, ведемо на чисту адресу; решта — українська.
   if (pathname === "/en" || pathname.startsWith("/en/")) return withAlternates(NextResponse.next(), pathname === "/en" ? "/" : pathname.slice(3));
-  if (pathname === "/uk" || pathname.startsWith("/uk/")) return NextResponse.redirect(new URL((pathname.slice(3) || "/") + search, SITE()), 301);
+  if (pathname === "/uk" || pathname.startsWith("/uk/")) {
+    // Наш власний rewrite може прийти сюди вдруге (на сервері так і було 24.12) — його пропускаємо, інакше вічний 301.
+    if (req.headers.get("x-tabun-rewrite") === "1") return NextResponse.next();
+    return NextResponse.redirect(new URL((pathname.slice(3) || "/") + search, SITE()), 301);
+  }
   const url = req.nextUrl.clone();
   url.pathname = `/uk${pathname === "/" ? "" : pathname}`;
-  return withAlternates(NextResponse.rewrite(url), pathname);
+  const headers = new Headers(req.headers);
+  headers.set("x-tabun-rewrite", "1");
+  return withAlternates(NextResponse.rewrite(url, { request: { headers } }), pathname);
 }
 
 // Пари мовних версій для пошуковиків заголовком Link (замість <link rel="alternate"> у кожній сторінці).
