@@ -1,0 +1,65 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { captureFirstTouch } from "@/lib/attribution";
+
+// Згода на cookie. Піксель Meta вантажиться ТІЛЬКИ після згоди і тільки якщо задано NEXT_PUBLIC_META_PIXEL_ID.
+// Подія Lead/Purchase з event_id — у lib/pixel.ts; серверна половина (CAPI) — у api/orders.
+const KEY = "tabun_consent_v1";
+const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+
+declare global {
+  interface Window {
+    fbq?: ((...args: unknown[]) => void) & { q?: unknown[] };
+  }
+}
+
+function loadPixel() {
+  if (!PIXEL_ID || window.fbq) return;
+  const f = function (...args: unknown[]) {
+    (f.q = f.q || []).push(args);
+  } as ((...args: unknown[]) => void) & { q?: unknown[] };
+  window.fbq = f;
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://connect.facebook.net/en_US/fbevents.js";
+  document.head.appendChild(s);
+  window.fbq("init", PIXEL_ID);
+  window.fbq("track", "PageView");
+}
+
+export function Consent() {
+  const [state, setState] = useState<"unknown" | "yes" | "no" | "loading">("loading");
+
+  useEffect(() => {
+    captureFirstTouch();
+    const v = localStorage.getItem(KEY);
+    setState(v === "yes" ? "yes" : v === "no" ? "no" : "unknown");
+    if (v === "yes") loadPixel();
+  }, []);
+
+  if (state !== "unknown") return null;
+  const choose = (v: "yes" | "no") => {
+    localStorage.setItem(KEY, v);
+    setState(v);
+    if (v === "yes") loadPixel();
+  };
+  return (
+    <div className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-[640px] rounded-m border border-line bg-surface p-4 shadow-[0_12px_32px_#1f1b1626] sm:p-5" role="region" aria-label="Згода на cookie">
+      <p className="body-s">
+        Ми використовуємо cookie, щоб кошик працював, і — з вашої згоди — щоб рахувати рекламу. <Link href="/legal/cookies" className="underline">Детальніше</Link>
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button className="btn btn-primary btn-s" onClick={() => choose("yes")}>Погоджуюсь</button>
+        <button className="btn btn-secondary btn-s" onClick={() => choose("no")}>Лише необхідні</button>
+      </div>
+    </div>
+  );
+}
+
+export function trackPixel(event: string, data: Record<string, unknown>, eventId: string) {
+  if (typeof window !== "undefined" && window.fbq && localStorage.getItem(KEY) === "yes") {
+    window.fbq("track", event, data, { eventID: eventId });
+  }
+}

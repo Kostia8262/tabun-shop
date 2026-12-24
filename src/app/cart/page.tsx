@@ -1,0 +1,43 @@
+"use client";
+
+import Link from "next/link";
+import { formatPrice } from "@/lib/catalog";
+import { useStore } from "@/lib/store";
+import { CartLineRow, FreeShippingBar } from "@/components/MiniCart";
+import { Icon } from "@/components/Icon";
+
+export default function CartPage() {
+  const { cart, subtotal, ready, count } = useStore();
+  return (
+    <div className="container-ws pb-[var(--ws-section-y)]">
+      <h1 className="h2 py-8">Кошик{count ? ` · ${count}` : ""}</h1>
+      {!ready ? null : cart.length === 0 ? (
+        <div className="flex flex-col items-center rounded-m border border-dashed border-line-strong px-6 py-16 text-center">
+          <Icon name="bag" size={40} className="text-line-strong" />
+          <p className="h4 mt-4">У кошику поки порожньо</p>
+          <p className="body-s mt-2 text-fg-muted">Оберіть куртку в каталозі — або замовте вишивку за своїм ескізом.</p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/catalog" className="btn btn-primary">Перейти в каталог</Link>
+            <Link href="/custom" className="btn btn-secondary">Вишивка на замовлення</Link>
+          </div>
+        </div>
+      ) : (
+        <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
+          <div className="divide-y divide-line border-y border-line">
+            {cart.map((l) => (
+              <CartLineRow key={l.slug + l.size} {...l} />
+            ))}
+          </div>
+          <aside className="h-fit space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-[140px]">
+            <FreeShippingBar subtotal={subtotal} />
+            <div className="flex justify-between body-s"><span>Товари ({count})</span><span>{formatPrice(subtotal)}</span></div>
+            <div className="flex justify-between body-s"><span>Доставка</span><span className="text-fg-muted">{subtotal >= 3000 ? "безкоштовно" : "за тарифом Нової пошти"}</span></div>
+            <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-semibold">Разом</span><span className="h4">{formatPrice(subtotal)}</span></div>
+            <Link href="/checkout" className="btn btn-primary btn-l w-full">Оформити замовлення</Link>
+            <Link href="/catalog" className="body-s block text-center text-fg-muted underline underline-offset-4">Продовжити покупки</Link>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,26 +1,128 @@
 @import "tailwindcss";
 
+/* Токени TABUN з Figma (колекції TABUN · Color / Spacing / Radius / Size), 24.12.2026. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --ws-bg: #f6f1e9;
+  --ws-surface: #fbf8f3;
+  --ws-surface-alt: #ede5d8;
+  --ws-fg: #1f1b16;
+  --ws-fg-muted: #4a433a;
+  --ws-fg-subtle: #6b6255;
+  --ws-border: #ddd2c1;
+  --ws-border-strong: #9c8e79;
+  --ws-primary: #2b3a55;
+  --ws-primary-hover: #22304a;
+  --ws-primary-pressed: #1a2438;
+  --ws-on-primary: #fbf8f3;
+  --ws-primary-soft: #e3e8f1;
+  --ws-accent: #974225;
+  --ws-accent-hover: #7a341d;
+  --ws-on-accent: #fbf8f3;
+  --ws-accent-soft: #f6e3da;
+  --ws-focus: #5f75a0;
+  --ws-error: #b3261e;
+  --ws-success: #3f6b3a;
+  --ws-disabled-bg: #ede5d8;
+  --ws-disabled-fg: #9c8e79;
+  --ws-overlay: #1f1b1680;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --ws-page-margin: 16px;
+  --ws-section-y: 56px;
+  --ws-header-h: 56px;
 }
-
-@media (prefers-color-scheme: dark) {
+@media (min-width: 1024px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --ws-page-margin: 64px;
+    --ws-section-y: 96px;
+    --ws-header-h: 72px;
   }
 }
 
+@theme inline {
+  --color-bg: var(--ws-bg);
+  --color-surface: var(--ws-surface);
+  --color-surface-alt: var(--ws-surface-alt);
+  --color-fg: var(--ws-fg);
+  --color-fg-muted: var(--ws-fg-muted);
+  --color-fg-subtle: var(--ws-fg-subtle);
+  --color-line: var(--ws-border);
+  --color-line-strong: var(--ws-border-strong);
+  --color-primary: var(--ws-primary);
+  --color-primary-hover: var(--ws-primary-hover);
+  --color-primary-pressed: var(--ws-primary-pressed);
+  --color-on-primary: var(--ws-on-primary);
+  --color-primary-soft: var(--ws-primary-soft);
+  --color-accent: var(--ws-accent);
+  --color-accent-hover: var(--ws-accent-hover);
+  --color-accent-soft: var(--ws-accent-soft);
+  --color-focus: var(--ws-focus);
+  --color-error: var(--ws-error);
+  --color-success: var(--ws-success);
+  --color-disabled-bg: var(--ws-disabled-bg);
+  --color-disabled-fg: var(--ws-disabled-fg);
+
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+
+  --radius-xs: 2px;
+  --radius-s: 4px;
+  --radius-m: 8px;
+}
+
+html { scroll-behavior: smooth; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ws-bg);
+  color: var(--ws-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
+
+@layer components {
+  .container-ws { width: 100%; max-width: calc(1312px + 2 * var(--ws-page-margin)); margin-inline: auto; padding-inline: var(--ws-page-margin); }
+  .section-y { padding-block: var(--ws-section-y); }
+
+  .h1 { font-family: var(--font-display); font-weight: 500; font-size: 40px; line-height: 1.04; letter-spacing: -0.02em; }
+  .h2 { font-family: var(--font-display); font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: -0.015em; }
+  .h3 { font-family: var(--font-display); font-weight: 500; font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; }
+  .h4 { font-family: var(--font-display); font-weight: 500; font-size: 22px; line-height: 1.25; letter-spacing: -0.005em; }
+  .h5 { font-family: var(--font-display); font-weight: 500; font-size: 18px; line-height: 1.3; }
+  .quote { font-family: var(--font-display); font-style: italic; font-size: 20px; line-height: 1.4; }
+  .body-l { font-size: 16px; line-height: 1.6; }
+  .body-m { font-size: 15px; line-height: 1.55; }
+  .body-s { font-size: 14px; line-height: 1.5; }
+  .caption { font-size: 12px; line-height: 1.4; }
+  .label-l { font-size: 14px; font-weight: 600; line-height: 1.2; letter-spacing: 0.06em; text-transform: uppercase; }
+  .label-m { font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; }
+  .label-s { font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: 0.1em; text-transform: uppercase; }
+  @media (min-width: 1024px) {
+    .h1 { font-size: 72px; }
+    .h2 { font-size: 48px; }
+    .h3 { font-size: 36px; }
+    .h4 { font-size: 24px; }
+    .h5 { font-size: 20px; }
+    .quote { font-size: 24px; }
+    .body-l { font-size: 18px; }
+    .body-m { font-size: 16px; }
+  }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding-inline: 24px; border-radius: var(--radius-s); font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; transition: background-color .15s, color .15s, border-color .15s; white-space: nowrap; cursor: pointer; }
+  .btn-l { height: 52px; padding-inline: 32px; }
+  .btn-s { height: 36px; padding-inline: 16px; }
+  .btn-primary { background: var(--ws-primary); color: var(--ws-on-primary); }
+  .btn-primary:hover { background: var(--ws-primary-hover); }
+  .btn-primary:active { background: var(--ws-primary-pressed); }
+  .btn-secondary { background: transparent; color: var(--ws-fg); border: 1px solid var(--ws-border-strong); }
+  .btn-secondary:hover { background: #1f1b160f; }
+  .btn-accent { background: var(--ws-accent); color: var(--ws-on-accent); }
+  .btn-accent:hover { background: var(--ws-accent-hover); }
+  .btn:disabled { background: var(--ws-disabled-bg); color: var(--ws-disabled-fg); border-color: transparent; cursor: not-allowed; }
+
+  .input { height: 44px; width: 100%; border: 1px solid var(--ws-border); background: var(--ws-surface); border-radius: var(--radius-s); padding-inline: 12px; font-size: 15px; color: var(--ws-fg); }
+  .input:hover { border-color: var(--ws-border-strong); }
+  .input:focus { outline: none; border-color: var(--ws-focus); box-shadow: 0 0 0 3px #5f75a033; }
+  .input[aria-invalid="true"] { border-color: var(--ws-error); }
+  textarea.input { height: auto; padding-block: 10px; }
+
+  .link-arrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
 }

@@ -1,103 +1,115 @@
-import Image from "next/image";
+import Link from "next/link";
+import { MOTIFS, PRODUCTS, getProduct, type MotifKey } from "@/lib/catalog";
+import { ProductGrid, ProductImage } from "@/components/ProductCard";
+import { Benefits } from "@/components/Footer";
+import { Icon } from "@/components/Icon";
+import { JacketArt } from "@/components/JacketArt";
+
+const REVIEWS = [
+  { text: "Ношу третій сезон — жодна нитка не вилізла. Вовки на спині як живі.", who: "Андрій, Львів", what: "Куртка «Сірий вовк»" },
+  { text: "Взяла «Мустанг» у розмірі M — сіла ідеально. На вулиці питають, де купила.", who: "Олена, Київ", what: "Джинсова куртка «Мустанг»" },
+  { text: "Подарувала чоловікові на річницю. Він не знімає її навіть удома.", who: "Марта, Одеса", what: "Куртка «Біг табуна»" },
+];
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const hero = getProduct("kvitkovyi-kin")!;
+  const fresh = PRODUCTS.filter((p) => p.isNew).slice(0, 4);
+  const motifs: MotifKey[] = ["koni", "vovky", "ptakhy", "hory"];
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  return (
+    <>
+      <section className="grid lg:grid-cols-2">
+        <div className="container-ws flex flex-col justify-center py-14 lg:py-24 lg:pr-16 lg:pl-[var(--ws-page-margin)]">
+          <span className="label-s w-fit rounded-xs bg-accent-soft px-2 py-1.5 text-accent">Ручна вишивка</span>
+          <h1 className="h1 mt-6 max-w-[560px]">Джинсові куртки з ручною вишивкою</h1>
+          <p className="body-l mt-6 max-w-[480px] text-fg-muted">Коні, вовки, птахи й гори — готові моделі S–XXL, вишиті вручну. Відправка за 1–2 дні.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/catalog" className="btn btn-primary btn-l">Перейти в каталог</Link>
+            <Link href="/custom" className="btn btn-secondary btn-l">Вишивка на замовлення</Link>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+        <Link href={`/product/${hero.slug}`} className="group relative block aspect-[4/5] overflow-hidden bg-surface-alt lg:aspect-auto lg:min-h-[640px]">
+          <ProductImage product={hero} className="absolute inset-0" />
+          <span className="absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-surface/90 px-4 py-2 body-s font-medium">
+            <Icon name="cube" size={18} /> {hero.name} — покрутіть у 3D
+          </span>
+        </Link>
+      </section>
+
+      <section className="container-ws section-y">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <h2 className="h2">Нові вишивки</h2>
+          <Link href="/catalog?sort=new" className="link-arrow shrink-0">Дивитися всі <Icon name="arrowRight" size={14} /></Link>
+        </div>
+        <ProductGrid products={fresh} />
+      </section>
+
+      <section className="bg-surface section-y">
+        <div className="container-ws">
+          <h2 className="h2 mb-8">Обери свій мотив</h2>
+          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+            {motifs.map((m) => {
+              const p = PRODUCTS.find((x) => x.motif === m && !x.images)!;
+              const n = PRODUCTS.filter((x) => x.motif === m).length;
+              return (
+                <Link key={m} href={`/catalog?motif=${m}`} className="group block">
+                  <div className="aspect-[4/5] overflow-hidden rounded-s">
+                    <JacketArt product={p} className="h-full w-full transition duration-500 group-hover:scale-[1.03]" />
+                  </div>
+                  <div className="mt-3 flex items-baseline justify-between">
+                    <span className="h4">{MOTIFS[m]}</span>
+                    <span className="caption text-fg-subtle">{n} моделей</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-surface-alt section-y" id="how">
+        <div className="container-ws grid items-center gap-10 lg:grid-cols-2">
+          <div className="aspect-square overflow-hidden rounded-s bg-surface">
+            <ProductImage product={hero} index={1} />
+          </div>
+          <div>
+            <p className="label-s text-accent">Як ми вишиваємо</p>
+            <h2 className="h2 mt-4">Від ескізу до останнього стібка — 3 тижні</h2>
+            <div className="mt-10 grid gap-8 sm:grid-cols-2">
+              {[
+                ["01", "Ескіз", "Малюємо візерунок під конкретну куртку: розмір спинки, кишені, комір."],
+                ["02", "Нитки", "Підбираємо до 20 відтінків на одну вишивку й переносимо малюнок на денім."],
+                ["03", "Вишивка", "Майстриня вишиває гладдю вручну: 12–20 годин на спинку."],
+                ["04", "Перевірка", "Закріплюємо шви з виворіту, перевіряємо кожен стібок і пакуємо."],
+              ].map(([n, t, d]) => (
+                <div key={n} className="border-t border-line-strong pt-4">
+                  <p className="h3 text-accent">{n}</p>
+                  <p className="body-s mt-2 font-semibold">{t}</p>
+                  <p className="body-s mt-1 text-fg-muted">{d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-ws section-y">
+        <h2 className="h2 mb-8">Що кажуть власники</h2>
+        <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
+          {REVIEWS.map((r) => (
+            <figure key={r.who} className="rounded-m border border-line bg-surface p-6">
+              <blockquote className="quote">«{r.text}»</blockquote>
+              <figcaption className="mt-6">
+                <p className="body-s font-semibold">{r.who}</p>
+                <p className="caption text-fg-subtle">{r.what}</p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <p className="caption mt-4 text-fg-subtle">Відгуки-приклади для тестового стенду — замінимо справжніми перед запуском.</p>
+      </section>
+
+      <Benefits />
+    </>
   );
 }

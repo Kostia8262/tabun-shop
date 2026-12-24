@@ -1,0 +1,58 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { useState } from "react";
+import { getProduct } from "@/lib/catalog";
+import { Icon } from "./Icon";
+import { ProductImage } from "./ProductCard";
+
+const Viewer3D = dynamic(() => import("./Viewer3D").then((m) => m.Viewer3D), { ssr: false });
+
+export function ProductGallery({ slug }: { slug: string }) {
+  const p = getProduct(slug)!;
+  const count = p.images?.length || 1;
+  const [mode, setMode] = useState<"photo" | "3d">("photo");
+  const [idx, setIdx] = useState(0);
+
+  return (
+    <div>
+      {p.model3d && (
+        <div className="mb-3 inline-flex rounded-full border border-line bg-surface p-1" role="tablist">
+          <button role="tab" aria-selected={mode === "photo"} onClick={() => setMode("photo")} className={`btn btn-s rounded-full ${mode === "photo" ? "btn-primary" : ""}`}>Фото</button>
+          <button role="tab" aria-selected={mode === "3d"} onClick={() => setMode("3d")} className={`btn btn-s rounded-full ${mode === "3d" ? "btn-primary" : ""}`}>
+            <Icon name="cube" size={16} /> 3D-примірка
+          </button>
+        </div>
+      )}
+
+      {mode === "3d" && p.model3d ? (
+        <div className="aspect-[4/5] overflow-hidden rounded-s lg:aspect-auto lg:h-[min(78vh,760px)]">
+          <Viewer3D src={p.model3d} title={p.name} />
+        </div>
+      ) : (
+        <>
+          {/* Телефон: одне фото + перемикач; комп'ютер: сітка 2×2 як у макеті */}
+          <div className="lg:hidden">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
+              <ProductImage product={p} index={idx} />
+              {count > 1 && (
+                <div className="absolute inset-x-0 bottom-3 flex justify-center gap-2">
+                  {Array.from({ length: count }, (_, i) => (
+                    <button key={i} onClick={() => setIdx(i)} aria-label={`Фото ${i + 1}`} className={`h-2 rounded-full transition-all ${i === idx ? "w-6 bg-fg" : "w-2 bg-fg/30"}`} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className={`hidden gap-3 lg:grid ${count > 1 ? "grid-cols-2" : ""}`}>
+            {Array.from({ length: count }, (_, i) => (
+              <div key={i} className="aspect-[4/5] overflow-hidden rounded-s bg-surface-alt">
+                <ProductImage product={p} index={i} />
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
