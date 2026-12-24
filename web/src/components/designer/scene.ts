@@ -83,18 +83,35 @@ function tubePoint(f: SleeveFrame, s: number, phi: number, extra: number, out: T
   const r = sleeveR(s) + extra;
   return out.copy(f.S).addScaledVector(f.d, s).addScaledVector(f.e2, Math.cos(phi) * r).addScaledVector(f.e1, Math.sin(phi) * r * 0.94);
 }
-// Посадка рукава: від початку рукава (S0) до SB труба плавно «прилипає» до тулуба — шов пройми лежить на тілі.
+// Посадка рукава. Пройма — овал на тулубі від плечової точки до пахви; головка рукава йде від шва
+// кривою Безьє: спершу вздовж тулуба й трохи назовні (окат), далі вливається в трубу рукава в точці SB.
 const S0 = -0.03, SB = 0.15;
-const _bp = new THREE.Vector3(), _bn = new THREE.Vector3();
+const ARM = { yc: 0.5, ry: 0.095, dth: 0.42 };
+const _a = new THREE.Vector3(), _an = new THREE.Vector3(), _t = new THREE.Vector3(), _c1 = new THREE.Vector3(), _c2 = new THREE.Vector3();
+// +1 — верх рукава, −1 — пахва (у лівого й правого рукава φ = 0 дивиться в різні боки).
+const armUp = (f: SleeveFrame, phi: number) => Math.cos(phi) * Math.sign(f.e2.y);
+function armhole(f: SleeveFrame, phi: number, extra: number, out: THREE.Vector3, n: THREE.Vector3) {
+  const side = Math.sign(f.S.x);
+  const y = ARM.yc + ARM.ry * armUp(f, phi);
+  const th = side * (HALF - ARM.dth * Math.sin(phi));
+  bodyPoint(th, y, out);
+  bodyNormal(th, y, n);
+  return out.addScaledVector(n, extra + 0.0018);
+}
 export function sleevePoint(f: SleeveFrame, s: number, phi: number, extra = 0, out = new THREE.Vector3()) {
-  tubePoint(f, s, phi, extra, out);
-  if (s >= SB) return out;
-  const t = Math.max(0, (s - S0) / (SB - S0));
-  const w = t * t * (3 - 2 * t);
-  const y = Math.min(out.y, NECK_Y - 0.012);
-  const { th } = bodyCoords(_bp.set(out.x, y, out.z));
-  bodyPoint(th, y, _bp).addScaledVector(bodyNormal(th, y, _bn), extra + 0.0015);
-  return out.lerpVectors(_bp, out, w);
+  if (s >= SB) return tubePoint(f, s, phi, extra, out);
+  const t = Math.max(0, (s - S0) / (SB - S0)), u = 1 - t;
+  armhole(f, phi, extra, _a, _an);
+  tubePoint(f, SB, phi, extra, _t);
+  // окат: від шва — по нормалі тулуба й у бік труби; до труби — уздовж осі рукава
+  // старт — у бік труби з невеликим відходом від тулуба (без «бортика» на шві), на верху — окат над плечем
+  const top = Math.max(0, armUp(f, phi));
+  _c1.copy(_a).lerp(_t, 0.3).addScaledVector(_an, 0.004 + 0.012 * top);
+  _c2.copy(_t).addScaledVector(f.d, -0.055);
+  return out.copy(_a).multiplyScalar(u * u * u)
+    .addScaledVector(_c1, 3 * u * u * t)
+    .addScaledVector(_c2, 3 * u * t * t)
+    .addScaledVector(_t, t * t * t);
 }
 const sleeveNormal = (f: SleeveFrame, phi: number, out = new THREE.Vector3()) => out.copy(f.e2).multiplyScalar(Math.cos(phi)).addScaledVector(f.e1, Math.sin(phi)).normalize();
 
@@ -134,6 +151,17 @@ function gridGeometry(nu: number, nv: number, at: (i: number, j: number, p: THRE
 }
 const R_UV = 0.21; // середній «радіус» тулуба: u = θ·R ≈ метри по колу
 
+// Тулуб усередині пройми ховається під рукав: інакше він прошиває окат.
+function armholeSink(th: number, y: number) {
+  const t = ((th % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  const dth = Math.min(Math.abs(t - HALF), Math.abs(t - Math.PI * 1.5));
+  const q = Math.hypot((y - ARM.yc) / ARM.ry, dth / ARM.dth);
+  if (q >= 0.97) return 0;
+  const k = Math.min(1, (0.97 - q) / 0.25);
+  // лише верх пройми: на боках окат і так іде під тулуб, там просідання відкрило б щілину
+  const up = Math.min(1, Math.max(0, (y - ARM.yc) / (0.45 * ARM.ry)));
+  return 0.035 * k * k * (3 - 2 * k) * up * up * (3 - 2 * up);
+}
 function bodyPatch(th0: number, th1: number, y0: (th: number) => number, y1: (th: number) => number, off: number, nu = 48, nv = 36) {
   return gridGeometry(nu, nv, (fu, fv, p, n) => {
     const th = th0 + (th1 - th0) * fu;
@@ -141,7 +169,7 @@ function bodyPatch(th0: number, th1: number, y0: (th: number) => number, y1: (th
     const y = lo + (hi - lo) * fv;
     bodyPoint(th, y, p);
     bodyNormal(th, y, n);
-    p.addScaledVector(n, off);
+    p.addScaledVector(n, off - armholeSink(th, y));
     return [th * R_UV, y];
   });
 }
@@ -356,6 +384,8 @@ export class JacketScene {
     for (const t of [-pk + 0.008, pk - 0.008]) {
       line(Array.from({ length: 41 }, (_, i) => { const y = 0.06 + (i / 40) * (NECK_Y - 0.08); return bodyPoint(t, y).addScaledVector(bodyNormal(t, y), 0.0034); }));
     }
+    // шов пройми
+    for (const f of [FR.L, FR.R]) line(Array.from({ length: 97 }, (_, i) => sleevePoint(f, S0 + 0.006, (i / 96) * Math.PI * 2, 0.0022)));
     for (const f of [FR.L, FR.R]) for (const s of [0.16, SLEEVE_L - 0.065]) {
       line(Array.from({ length: 61 }, (_, i) => sleevePoint(f, s + 0.005, (i / 60) * Math.PI * 2, 0.0025)));
     }
