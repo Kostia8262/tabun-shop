@@ -33,7 +33,7 @@ const T = {
     codHint: (prepay: string, up: boolean, fee: string) =>
       `Передоплата ${prepay} на картку, решта — ${up ? `післяплатою Укрпошти (комісія ${fee})` : `накладеним платежем Нової пошти (комісія ${fee})`}. Передоплата покриває доставку туди й назад, якщо посилку не заберете`,
     comment: "Коментар до замовлення", yourOrder: "Ваше замовлення", pcs: "шт.",
-    promo: "Промокод", apply: "Застосувати", promoBad: "Промокод не діє або вже закінчився", promoOk: (p: number) => `Знижка ${p}% застосована`,
+    promo: "Промокод", apply: "Застосувати", promoBad: "Промокод не діє або вже закінчився", promoOk: (p: number) => `Знижка ${p}% застосована`, promoSale: "Промокод не діє на товари зі знижкою", promoOnlySale: "Промокод не діє на товари зі знижкою — у кошику лише вони",
     items: "Товари", discount: "Знижка", shipping: "Доставка", prepayNow: "Передоплата зараз", onDelivery: "При отриманні", plusFee: "+ комісія",
     toPay: "До сплати", agreePre: "Погоджуюсь з ", offer: "публічною офертою", and: " та ", privacy: "політикою конфіденційності", agreePost: "",
     sending: "Надсилаємо…", confirm: "Підтвердити замовлення", callback: "Менеджер зателефонує протягом години в робочий час",
@@ -53,7 +53,7 @@ const T = {
     codHint: (prepay: string, up: boolean, fee: string) =>
       `${prepay} prepayment by card, the rest as ${up ? `Ukrposhta cash on delivery (fee ${fee})` : `Nova Poshta cash on delivery (fee ${fee})`}. The prepayment covers shipping both ways if the parcel isn't collected`,
     comment: "Order notes", yourOrder: "Your order", pcs: "pcs",
-    promo: "Promo code", apply: "Apply", promoBad: "This promo code isn't valid or has expired", promoOk: (p: number) => `${p}% discount applied`,
+    promo: "Promo code", apply: "Apply", promoBad: "This promo code isn't valid or has expired", promoOk: (p: number) => `${p}% discount applied`, promoSale: "Promo codes don't apply to discounted items", promoOnlySale: "Promo codes don't apply to discounted items, and your bag has only those",
     items: "Items", discount: "Discount", shipping: "Delivery", prepayNow: "Prepayment now", onDelivery: "On delivery", plusFee: "+ fee",
     toPay: "Total", agreePre: "I agree to the ", offer: "public offer", and: " and the ", privacy: "privacy policy", agreePost: "",
     sending: "Sending…", confirm: "Place order", callback: "Our manager will call you within an hour during working hours",
@@ -87,7 +87,10 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
 
-  const discount = promoState && promoState !== "bad" ? Math.round((subtotal * promoState.percent) / 100) : 0;
+  // Промокод — лише на товари за повною ціною (як на сервері у createOrder); акційні не знижуються вдруге.
+  const promoBase = cart.reduce((n, l) => { const p = getProduct(l.slug); return n + (p && !(p.oldPrice && p.oldPrice > p.price) ? p.price * l.qty : 0); }, 0);
+  const hasSale = cart.some((l) => { const p = getProduct(l.slug); return !!(p?.oldPrice && p.oldPrice > p.price); });
+  const discount = promoState && promoState !== "bad" ? Math.round((promoBase * promoState.percent) / 100) : 0;
   const total = subtotal - discount;
 
   const checkPromo = async () => {
@@ -255,7 +258,10 @@ export default function CheckoutPage() {
               <button type="button" onClick={checkPromo} className="btn btn-secondary btn-m">{t.apply}</button>
             </div>
             {promoState === "bad" && <p className="caption mt-1 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{t.promoBad}</p>}
-            {promoState && promoState !== "bad" && <p className="caption mt-1 text-success">{t.promoOk(promoState.percent)}</p>}
+            {promoState && promoState !== "bad" && (promoBase > 0
+              ? <p className="caption mt-1 text-success">{t.promoOk(promoState.percent)}{hasSale ? ` · ${t.promoSale.toLowerCase()}` : ""}</p>
+              : <p className="caption mt-1 text-fg-muted">{t.promoOnlySale}</p>)}
+            {!promoState && hasSale && <p className="caption mt-1 text-fg-subtle">{t.promoSale}</p>}
           </div>
           <div className="space-y-2 border-t border-line pt-4 body-s">
             <div className="flex justify-between"><span>{t.items}</span><span>{formatPrice(subtotal)}</span></div>

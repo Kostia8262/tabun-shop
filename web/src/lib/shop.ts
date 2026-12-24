@@ -109,7 +109,7 @@ export function findByEvent(eventId: string) {
 
 // Створення замовлення: перевірка залишку і резерв — в одній транзакції.
 export function createOrder(input: OrderInput) {
-  const merged: { slug: string; size: Size; qty: number; price: number; name: string }[] = [];
+  const merged: { slug: string; size: Size; qty: number; price: number; name: string; sale: boolean }[] = [];
   for (const it of input.items) {
     const p = getProduct(it.slug);
     if (!p || !SIZES.includes(it.size) || !(it.qty >= 1 && it.qty <= 20)) throw new ShopError("У кошику є недоступний товар — оновіть сторінку", 422);
@@ -117,11 +117,13 @@ export function createOrder(input: OrderInput) {
     const price = it.price != null && it.price >= 0 ? Math.round(it.price) : (livePrice(p.slug) ?? p.price);
     const same = merged.find((m) => m.slug === p.slug && m.size === it.size);
     if (same) same.qty += it.qty;
-    else merged.push({ slug: p.slug, size: it.size, qty: it.qty, price, name: p.name });
+    else merged.push({ slug: p.slug, size: it.size, qty: it.qty, price, name: p.name, sale: price < p.price });
   }
   if (!merged.length) throw new ShopError("Кошик порожній", 422);
   const subtotal = merged.reduce((n, i) => n + i.price * i.qty, 0);
-  const discount = Math.round((subtotal * (input.discountPercent || 0)) / 100);
+  // Промокод не діє на товари зі знижкою (рішення власника 24.12): відсоток — лише від рядків за повною ціною.
+  const promoBase = merged.reduce((n, i) => n + (i.sale ? 0 : i.price * i.qty), 0);
+  const discount = Math.round((promoBase * (input.discountPercent || 0)) / 100);
   const status = input.status && stockState(input.status) !== "none" ? input.status : "new";
   const state = stockState(status);
 
