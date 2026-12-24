@@ -18,8 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   const m = META[isLang(lang) ? lang : "uk"];
   return {
+    metadataBase: new URL(process.env.SITE_URL || "https://tabun.mycomputer.education"),
     title: { default: m.title, template: "%s · TABUN" },
     description: m.description,
+    openGraph: { siteName: "TABUN", type: "website", locale: lang === "en" ? "en_GB" : "uk_UA", title: m.title, description: m.description },
     robots: { index: false, follow: false }, // тестовий стенд
   };
 }

@@ -39,4 +39,4 @@ function withAlternates(res: NextResponse, bare: string) {
 }
 
 // Статика (_next, файли з крапкою: картинки, моделі, favicon) — повз middleware.
-export const config = { matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)"] };
+export const config = { matcher: ["/((?!_next/|apple-icon|.*\\.[a-zA-Z0-9]+$).*)"] };
