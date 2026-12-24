@@ -1,0 +1,25 @@
+# Викатка TABUN: push у master (зміни в web/) → GitHub Actions → ssh на сервер.
+# Ключ у секреті TABUN_DEPLOY_KEY прив'язаний на сервері до forced command
+# /var/www/tabun-app/deploy-from-git.sh: нічого, крім викатки, цим ключем зробити не можна.
+name: deploy
+on:
+  push:
+    branches: [master]
+    paths: ["web/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch: {}
+concurrency:
+  group: deploy-tabun
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Deploy on server
+        env:
+          KEY: ${{ secrets.TABUN_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 root@62.72.21.71 "${GITHUB_SHA}"
