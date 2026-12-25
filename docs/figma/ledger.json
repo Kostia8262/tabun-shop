@@ -81,7 +81,23 @@
     "PromoCode": "78:496",
     "PromoCode.GiftApplied": "162:17167",
     "Header.Desktop.Utility": "97:1424",
-    "Footer.ColShop": "79:311"
+    "Footer.ColShop": "79:311",
+    "CatalogBar": "164:2560",
+    "MessengerWidget": "164:2808",
+    "MessengerWidget.Closed": "164:2763",
+    "MessengerWidget.Open": "164:2767",
+    "MessengerWidget.List": "164:2789",
+    "Icon.chat": "164:2540",
+    "Icon.viber": "164:2543",
+    "Icon.whatsapp": "164:2547",
+    "PageHeader.Mobile": "83:1124",
+    "StickyBuyBar.ChooseSize": "89:1379",
+    "StickyBuyBar.SizeSelected": "131:1779",
+    "GatewayPicker": "165:2571",
+    "OrderPay": "165:2622",
+    "PayRow": "165:2623",
+    "Footer.Desktop": "79:294",
+    "Footer.Mobile": "79:343"
   },
   "frames": {
     "_note": "Кадры шаблонов на 81:2 называются «NN Экран · Desktop|Mobile[ · стан]» — искать по имени; id ниже — из памяти, сверить при разведке.",
@@ -98,18 +114,30 @@
     "gift_section": "161:16732",
     "gift_desktop": "161:16734",
     "gift_mobile": "161:16955",
-    "checkout_gift_only_desktop": "162:17534"
+    "checkout_gift_only_desktop": "162:17534",
+    "catalog_mobile_loading": "106:11394",
+    "catalog_mobile_empty": "106:11657",
+    "product_mobile_messengers": "164:17931",
+    "success_desktop": "85:7738",
+    "success_mobile": "85:7932",
+    "success_desktop_unpaid": "165:19901",
+    "success_mobile_unpaid": "165:20004",
+    "track_result_desktop": "137:15134",
+    "track_result_mobile": "137:15287"
   },
   "gotchas": [
     "Jost в Figma без украинской «І/і»: глиф пропадает, текст в узле верный — не чинить, сообщать.",
     "Header 79:293, Hero 79:529, Logo 75:767 — общие мастера с инстансами во всех кадрах: правка только по полям пункта и по явным id.",
-    "Инстанс ProductCard 78:214: высоту Media при изменении ширины карточки поменять нельзя — держать натуральные 312 (L) / 171 (S)."
+    "Инстанс ProductCard 78:214: высоту Media при изменении ширины карточки поменять нельзя — держать натуральные 312 (L) / 171 (S).",
+    "Первый снимок только что созданного текста может терять «і» (рендер), на повторном снимке буква на месте.",
+    "OrderSuccess 83:1553 стоит и в «Заявку надіслано» (вишивка) — кадры заказа брать по id success_*.",
+    "Рост общего мастера (подвал) выталкивает кадры за секции 81:2 — после правки пересчитать высоты секций и сдвинуть нижние."
   ],
   "sync": {
-    "commit": "3a2a7046a7d93093ba7a571bc0c357048639e1c6",
-    "short": "3a2a704",
-    "date": "2026-12-25T12:23:40Z",
+    "commit": "ece674cf35b9f9c105044afe5d763a6fd12652b2",
+    "short": "ece674c",
+    "date": "2026-12-25T13:07:42Z",
     "branch": "HEAD",
-    "note": "сертификат и быстрая покупка (Figma 25.12)"
+    "note": "мобильная версия, оплата из корзины, сертификаты выключены (Figma 25.12)"
   }
 }
