@@ -294,7 +294,7 @@ export default function CheckoutPage() {
           </a>
           <fieldset className="space-y-4" key={acc ? "acc" : "anon"}>
             <legend className="h5 mb-4">{t.contacts}</legend>
-            {!acc && <p className="caption -mt-2 text-fg-subtle">{t.returning}<Link href={href("/account")} className="underline">{t.signIn}</Link>{t.returningPost}</p>}
+            {!acc && <p className="caption -mt-2 text-fg-subtle">{t.returning}<Link href={href("/account")} className="link-quiet">{t.signIn}</Link>{t.returningPost}</p>}
             {/* Телефон першим (як у Prom): з ним швидше передзвонити, а автозаповнення телефону підставить і решту. */}
             <Field label={t.phone} error={errors.phone} hint={t.phoneHint}><input name="phone" {...phoneProps} defaultValue={fmtPhone(draft.phone || (acc ? `+${acc.phone}` : ""))} autoComplete="tel" className="input" aria-invalid={!!errors.phone} /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -413,11 +413,11 @@ export default function CheckoutPage() {
             {pay === "cod" && <div className="flex justify-between"><span>{t.prepayNow}</span><span>{formatPrice(COD_PREPAY)}</span></div>}
             {pay === "cod" && <div className="flex justify-between"><span>{t.onDelivery}</span><span>{formatPrice(Math.max(0, total - COD_PREPAY))} {t.plusFee}</span></div>}
           </div>
-          <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-bold">{t.toPay}</span><span className="h4">{formatPrice(total)}</span></div>
+          <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-bold">{t.toPay}</span><span className="body-l font-bold">{formatPrice(total)}</span></div>
           {/* Уся підпис — зона натискання (≥44 px), галочка 20 px: без неї замовлення не йде. */}
           <label className="-my-2 flex cursor-pointer gap-3 py-2 caption text-fg-muted">
             <input type="checkbox" name="agree" className="mt-px h-5 w-5 shrink-0 accent-[var(--ws-primary)]" aria-invalid={!!errors.agree} />
-            <span>{t.agreePre}<Link href={href("/legal/offer")} className="underline">{t.offer}</Link>{t.and}<Link href={href("/legal/privacy")} className="underline">{t.privacy}</Link>{t.agreePost}</span>
+            <span>{t.agreePre}<Link href={href("/legal/offer")} className="link-quiet">{t.offer}</Link>{t.and}<Link href={href("/legal/privacy")} className="link-quiet">{t.privacy}</Link>{t.agreePost}</span>
           </label>
           {errors.agree && <p className="caption flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{errors.agree}</p>}
           {errors.form && <p className="caption rounded-s bg-accent-soft p-3 text-error" role="alert">{errors.form}</p>}

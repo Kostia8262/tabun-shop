@@ -132,7 +132,7 @@ export function GiftView() {
             <ul className="caption list-disc space-y-1.5 pl-5 text-fg-muted">
               {t.terms.map((x) => <li key={x}>{x}</li>)}
             </ul>
-            <p className="caption mt-4">{t.questions} <Link href={href("/contacts")} className="font-bold underline underline-offset-2">{t.contacts}</Link></p>
+            <p className="caption mt-4">{t.questions} <Link href={href("/contacts")} className="link-quiet font-bold">{t.contacts}</Link></p>
           </section>
         </form>
       </div>

@@ -30,9 +30,10 @@ export function ProductGallery({ slug }: { slug: string }) {
           <Viewer3D src={p.model3d} title={ptext(p, lang).name} />
         </div>
       ) : (
-        // Карусель: стрілки, перетягування, лупа (25.12.2026). Телефон — квадрат не вище половини екрана, щоб назва й ціна
-        // були в першому екрані; комп'ютер — 4:5 до висоти вікна.
-        <PhotoCarousel key="photo" product={p} className="anim-photo aspect-square max-h-[48svh] w-full lg:aspect-[4/5] lg:max-h-[min(80vh,780px)]" />
+        // Карусель: стрілки, перетягування, лупа (25.12.2026). Рамка рівно 4:5, як самі фото 960×1200, — інакше object-cover
+        // обрізає кадр з усіх боків. Задаємо висоту, ширина — з пропорції. Телефон — до половини екрана, щоб назва й ціна
+        // були в першому екрані; комп'ютер — до 520 px (у 1,5 раза менше за колишні 780, рішення власника 25.12).
+        <PhotoCarousel key="photo" product={p} className="anim-photo mx-auto aspect-[4/5] h-[min(50svh,calc((100vw-32px)*1.25))] w-auto max-w-full lg:h-[min(64vh,520px)]" />
       )}
     </div>
   );

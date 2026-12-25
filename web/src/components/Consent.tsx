@@ -66,7 +66,7 @@ export function Consent() {
       <p className="caption min-w-0 flex-1 sm:text-sm">
         <span className="sm:hidden">{t({ uk: "Ми використовуємо cookie для кошика й статистики реклами.", en: "We use cookies for your bag and ad statistics." })}</span>
         <span className="hidden sm:inline">{t({ uk: "Ми використовуємо cookie, щоб працював кошик і щоб рахувати, яка реклама приводить покупців.", en: "We use cookies to keep your bag working and to see which ads bring us customers." })}</span>{" "}
-        <Link href={href("/legal/cookies")} className="underline">{t({ uk: "Детальніше", en: "Learn more" })}</Link>
+        <Link href={href("/legal/cookies")} className="link-quiet">{t({ uk: "Детальніше", en: "Learn more" })}</Link>
       </p>
       <button className="btn btn-primary btn-s shrink-0" onClick={close}>{t({ uk: "Зрозуміло", en: "Got it" })}</button>
     </div>

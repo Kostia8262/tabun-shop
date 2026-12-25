@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: P) {
 }
 
 // Посилання у відповіді — з мовним префіксом; стиль посилань дає .prose-ws.
-const answer = (a: Part[], lang: Lang) => a.map((x, k) => (typeof x === "string" ? x : <Link key={k} href={lhref(lang, x.href)}>{x.text}</Link>));
+const answer = (a: Part[], lang: Lang) => a.map((x, k) => (typeof x === "string" ? x : <Link key={k} href={lhref(lang, x.href)} className="link">{x.text}</Link>));
 
 export default async function Faq({ params }: P) {
   const lang = asLang((await params).lang);

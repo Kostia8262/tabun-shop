@@ -1,9 +1,10 @@
 "use client";
 
+import { useId, useState } from "react";
 import Link from "next/link";
 import { useDialog } from "@/lib/useDialog";
 import { usePresence } from "@/lib/usePresence";
-import { FREE_SHIPPING_FROM, SIZES, formatPrice, getProduct, ptext, type Size } from "@/lib/catalog";
+import { COD_FEE, COD_FEE_EN, FREE_SHIPPING_FROM, SHIP_ESTIMATE, SHIP_ESTIMATE_EN, SIZES, formatPrice, getProduct, ptext, type Size } from "@/lib/catalog";
 import { useLang } from "./LangProvider";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
@@ -89,8 +90,48 @@ export function UndoRemoved() {
   return (
     <div className="anim-notify flex items-center justify-between gap-3 rounded-s bg-surface-alt px-4 py-3 body-s" role="status">
       <span className="min-w-0 truncate">{t({ uk: "Видалено", en: "Removed" })}: {ptext(p, lang).name}, {removed.size}</span>
-      <button className="shrink-0 font-bold text-primary underline underline-offset-2" onClick={undoRemove}>{t({ uk: "Повернути", en: "Undo" })}</button>
+      <button className="link shrink-0 font-bold" onClick={undoRemove}>{t({ uk: "Повернути", en: "Undo" })}</button>
     </div>
+  );
+}
+
+// Інформер «i» над смужкою: правила оплати доставки. Наведення, фокус або тап (на телефоні); Esc закриває.
+function ShippingInfo() {
+  const { t, lang } = useLang();
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const est = lang === "en" ? SHIP_ESTIMATE_EN : SHIP_ESTIMATE;
+  const cod = lang === "en" ? COD_FEE_EN : COD_FEE;
+  return (
+    <span className="relative -my-1 -mr-1 shrink-0" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button
+        type="button"
+        aria-label={t({ uk: "Скільки коштує доставка", en: "How much delivery costs" })}
+        aria-expanded={open}
+        aria-describedby={open ? id : undefined}
+        onClick={() => setOpen((v) => !v)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }}
+        className="flex size-7 items-center justify-center rounded-full text-fg-muted transition-colors hover:text-fg focus-visible:text-fg"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="7" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M8 7.2v4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          <circle cx="8" cy="4.8" r="0.95" fill="currentColor" />
+        </svg>
+      </button>
+      {open && (
+        <span id={id} role="tooltip" className="caption absolute bottom-full right-0 z-20 mb-2 block w-[min(18rem,calc(100vw-3rem))] rounded-s bg-primary p-3 text-left text-on-primary shadow-lg">
+          <b className="block">{t({ uk: `Від ${formatPrice(FREE_SHIPPING_FROM)} — доставка безкоштовна`, en: `Free delivery from ${formatPrice(FREE_SHIPPING_FROM)}` })}</b>
+          <span className="mt-1 block text-on-primary/80">{t({ uk: "Менше — доставку оплачуєте при отриманні за тарифом перевізника:", en: "Below that, you pay the carrier's rate on delivery:" })}</span>
+          <span className="mt-1 block">{t({ uk: "Нова пошта, відділення", en: "Nova Poshta, branch" })} {est["np-branch"]}</span>
+          <span className="block">{t({ uk: "Нова пошта, курʼєр", en: "Nova Poshta, courier" })} {est["np-courier"]}</span>
+          <span className="block">{t({ uk: "Укрпошта", en: "Ukrposhta" })} {est["up-branch"]}</span>
+          <span className="mt-1 block text-on-primary/80">{t({ uk: `Точну суму рахує перевізник за вагою. При оплаті при отриманні — ще комісія переказу (Нова пошта ${cod.np}).`, en: `The carrier sets the exact price by weight. Cash on delivery adds a transfer fee (Nova Poshta ${cod.np}).` })}</span>
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -101,7 +142,10 @@ export function FreeShippingBar({ subtotal }: { subtotal: number }) {
   const pct = Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100);
   return (
     <div className="rounded-s bg-surface-alt p-3">
-      <p className="caption">{left > 0 ? <>{t({ uk: "До безкоштовної доставки — ще", en: "Free delivery in another" })} <b>{formatPrice(left)}</b></> : <b>{t({ uk: "Доставка безкоштовна", en: "Delivery is free" })}</b>}</p>
+      <div className="flex items-start justify-between gap-2">
+        <p className="caption">{left > 0 ? <>{t({ uk: "До безкоштовної доставки — ще", en: "Free delivery in another" })} <b>{formatPrice(left)}</b></> : <b>{t({ uk: "Доставка безкоштовна", en: "Delivery is free" })}</b>}</p>
+        <ShippingInfo />
+      </div>
       <div className="mt-2 h-1 rounded-full bg-line">
         <div className="h-1 origin-left rounded-full bg-success transition-transform duration-[400ms] ease-[var(--ease-out)]" style={{ width: "100%", transform: `scaleX(${pct / 100})` }} />
       </div>
@@ -155,7 +199,7 @@ export function MiniCart() {
               {cart.length > 0 && <FreeShippingBar subtotal={subtotal} />}
               <div className="flex items-center justify-between">
                 <span className="body-m">{t({ uk: "Разом", en: "Total" })}</span>
-                <span className="h5">{formatPrice(subtotal + giftsTotal)}</span>
+                <span className="body-l font-bold">{formatPrice(subtotal + giftsTotal)}</span>
               </div>
               <Link href={href("/checkout")} onClick={() => setCartOpen(false)} className="btn btn-primary btn-l w-full">{t({ uk: "Оформити замовлення", en: "Checkout" })}</Link>
               <button type="button" onClick={() => setCartOpen(false)} className="btn btn-secondary btn-l w-full">{t({ uk: "Продовжити покупки", en: "Continue shopping" })}</button>

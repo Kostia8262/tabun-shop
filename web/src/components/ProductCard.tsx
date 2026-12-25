@@ -97,7 +97,7 @@ export function QuickBuy({ product, className = "" }: { product: Product; classN
               </button>
             ))}
           </div>
-          <Link href={href("/sizes")} className="caption mt-3 inline-block text-fg-muted underline underline-offset-2 hover:text-fg">
+          <Link href={href("/sizes")} className="link-quiet caption mt-3 inline-block text-fg-muted">
             {t({ uk: "Таблиця розмірів", en: "Size guide" })}
           </Link>
         </div>

@@ -120,7 +120,7 @@ export function TrackForm() {
 
         {res.t && res.payDue ? <OrderPay number={res.number} token={res.t} amount={res.payDue} kind={res.payKind || "full"} className="mt-5" /> : null}
 
-        <p className="body-s mt-5 text-fg-muted">{t.accountPre}<Link href={href("/account")} className="underline underline-offset-4">{t.accountLink}</Link>{t.accountPost}</p>
+        <p className="body-s mt-5 text-fg-muted">{t.accountPre}<Link href={href("/account")} className="link-quiet">{t.accountLink}</Link>{t.accountPost}</p>
         <button type="button" onClick={() => { setRes(null); setErr(""); }} className="btn btn-secondary mt-5">{t.again}</button>
       </div>
     );
@@ -140,7 +140,7 @@ export function TrackForm() {
         <button className="btn btn-primary btn-l w-full" disabled={busy}>{busy ? t.wait : t.submit}</button>
         {err && <p role="alert" className="body-s flex items-center gap-2 text-error"><Icon name="alert" size={18} />{err}</p>}
       </form>
-      <p className="body-s mt-8 text-fg-muted">{t.accountPre}<Link href={href("/account")} className="underline underline-offset-4">{t.accountLink}</Link>{t.accountPost}</p>
+      <p className="body-s mt-8 text-fg-muted">{t.accountPre}<Link href={href("/account")} className="link-quiet">{t.accountLink}</Link>{t.accountPost}</p>
     </>
   );
 }

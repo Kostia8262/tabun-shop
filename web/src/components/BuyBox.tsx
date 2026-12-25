@@ -204,7 +204,7 @@ export function BuyBox({ slug }: { slug: string }) {
         <li className="flex items-center gap-1.5"><Icon name="tag" size={16} className="shrink-0 text-accent" /> {t.facts.denim}</li>
         {p.insulated && <li className="flex items-center gap-1.5"><Icon name="check" size={16} className="shrink-0 text-accent" /> {t.facts.sherpa}</li>}
       </ul>
-      <p className="h4 mt-4">
+      <p className="price mt-4">
         <span className={p.oldPrice ? "text-accent" : ""}>{formatPrice(p.price)}</span>
         {p.oldPrice && <s className="body-m ml-3 text-fg-subtle">{formatPrice(p.oldPrice)}</s>}
       </p>
@@ -286,7 +286,7 @@ export function BuyBox({ slug }: { slug: string }) {
       </div>
 
       <p className="body-s mt-4 text-fg-muted">
-        {t.customQ} <a href={href(`/custom?ref=${slug}`)} className="text-accent underline underline-offset-2">{t.customLink}</a>
+        {t.customQ} <a href={href(`/custom?ref=${slug}`)} className="link">{t.customLink}</a>
       </p>
 
       <TrustList lang={lang} variant="compact" className="mt-6" />
@@ -310,7 +310,7 @@ export function BuyBox({ slug }: { slug: string }) {
             </button>
             {/* Лише ціна: з «Додати в кошик · XL» на назву лишалось ~55 px і вона різалась до кількох літер. */}
             <div className="min-w-0 flex-1">
-              <p className="h5 whitespace-nowrap">
+              <p className="body-l whitespace-nowrap font-bold">
                 <span className={p.oldPrice ? "text-accent" : ""}>{formatPrice(p.price)}</span>
                 {p.oldPrice && <s className="caption ml-2 font-normal text-fg-subtle">{formatPrice(p.oldPrice)}</s>}
               </p>

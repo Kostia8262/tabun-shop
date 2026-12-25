@@ -184,6 +184,8 @@ body {
   .body-m { font: var(--type-jost-14-22-regular); }
   .body-s { font: var(--type-jost-14-22-regular); }
   .caption { font: var(--type-jost-12-16-regular); }
+  /* Ціна — рубленим жирним (Jost), як заголовки акордеона; у Cormorant цифри старостильні й читаються курсивом (25.12.2026). */
+  .price { font: 700 20px/28px var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
   .label-l { font: var(--type-jost-14-16-bold); letter-spacing: var(--track-caps-14); text-transform: uppercase; }
   .label-m { font: var(--type-jost-12-16-bold); letter-spacing: var(--track-caps-12); text-transform: uppercase; }
   .label-s { font: var(--type-jost-12-16-medium); letter-spacing: var(--track-caps-12-wide); text-transform: uppercase; }
@@ -196,6 +198,7 @@ body {
     .quote { font: var(--type-cormorant-24-32-medium-italic); }
     .body-l { font: var(--type-jost-18-28-regular); }
     .body-m { font: var(--type-jost-16-24-regular); }
+    .price { font: 700 24px/32px var(--font-sans); }
   }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding-inline: 24px; border-radius: var(--radius-s); font: var(--type-jost-12-16-bold); letter-spacing: var(--track-caps-12); text-transform: uppercase; transition: background-color .15s, color .15s, border-color .15s; white-space: nowrap; cursor: pointer; }
@@ -218,7 +221,20 @@ body {
   .input[aria-invalid="true"] { border-color: var(--ws-error); }
   textarea.input { height: auto; padding-block: 10px; }
 
-  .link-arrow { display: inline-flex; align-items: center; gap: 8px; font: var(--type-jost-12-16-bold); letter-spacing: var(--track-caps-12); text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 2px; }
+  /* ── Посилання — компонент ДС (25.12.2026). Три варіанти, однакові стани:
+       default — підкреслення 1px; hover — колір accent-hover і лінія 2px; focus-visible — рамка focus;
+       active — колір fg; aria-disabled — сірий, без лінії, не клікається.
+       .link        — посилання в тексті, колір accent («Вишивка на замовлення від 21 дня»);
+       .link-quiet  — у кольорі тексту навколо (згода, оферта, «Детальніше»); на hover стає accent;
+       .link-arrow  — капс-посилання з іконкою («Таблиця розмірів», «Усі куртки →»). */
+  .link, .link-quiet { text-decoration-line: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in oklab, currentColor 55%, transparent); transition: color .15s, text-decoration-color .15s, text-decoration-thickness .15s; cursor: pointer; border-radius: 2px; }
+  .link { color: var(--ws-accent); }
+  .link-quiet { color: inherit; }
+  .link-arrow { display: inline-flex; align-items: center; gap: 8px; font: var(--type-jost-12-16-bold); letter-spacing: var(--track-caps-12); text-transform: uppercase; border-bottom: 1px solid currentColor; padding-bottom: 2px; transition: color .15s, border-color .15s, border-width .15s; cursor: pointer; }
+  .link-arrow:hover svg { translate: 2px 0; }
+  .link-arrow svg { transition: translate .15s; }
+  .link-arrow:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 3px; border-radius: 2px; }
+  @media (prefers-reduced-motion: reduce) { .link, .link-quiet, .link-arrow, .link-arrow svg { transition: none; } .link-arrow:hover svg { translate: none; } }
 
   /* Середня кнопка: 40 px — між .btn-s (36) і .btn (44), для рядків з іконками й чипами. */
   .btn-m { height: 40px; padding-inline: 20px; }
@@ -257,7 +273,9 @@ body {
   .prose-ws ol { list-style: decimal; }
   .prose-ws li + li { margin-top: 6px; }
   .prose-ws b, .prose-ws strong { color: var(--ws-fg); font-weight: 700; }
-  .prose-ws a { color: var(--ws-fg); text-decoration: underline; text-underline-offset: 3px; }
+  .prose-ws a { color: var(--ws-fg); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: color .15s, text-decoration-thickness .15s; }
+  .prose-ws a:hover { color: var(--ws-accent-hover); text-decoration-thickness: 2px; }
+  .prose-ws a:active { color: var(--ws-fg); }
   .prose-ws .note { border-radius: var(--radius-m); background: var(--ws-surface-alt); padding: 16px 20px; font: var(--type-jost-14-22-regular); }
   .prose-ws table { width: 100%; border-collapse: collapse; font: var(--type-jost-14-22-regular); min-width: 480px; }
   .prose-ws th { text-align: left; font: var(--type-jost-12-16-bold); color: var(--ws-fg-subtle); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--ws-border); }
@@ -441,3 +459,11 @@ body {
 .head-icon { border-radius: var(--radius-s); transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out); }
 @media (hover: hover) { .head-icon:hover { background: var(--ws-hover-tint); } }
 .head-icon:active { background: var(--ws-hover-tint); }
+
+/* Стани посилань — поза @layer, щоб перекривати утиліти кольору (text-fg-muted тощо) на hover/active. Опис — у компоненті .link вище. */
+.link:hover, .link-quiet:hover { color: var(--ws-accent-hover); text-decoration-color: currentColor; text-decoration-thickness: 2px; }
+.link:focus-visible, .link-quiet:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; text-decoration-color: currentColor; }
+.link:active, .link-quiet:active { color: var(--ws-fg); }
+.link-arrow:hover { color: var(--ws-accent-hover); }
+.link-arrow:active { color: var(--ws-fg); }
+.link[aria-disabled="true"], .link-quiet[aria-disabled="true"], .link-arrow[aria-disabled="true"] { color: var(--ws-disabled-fg); text-decoration-line: none; border-bottom-color: transparent; pointer-events: none; }

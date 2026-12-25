@@ -83,7 +83,7 @@ export function LoginFlow({ enabled }: { enabled: boolean }) {
       <PageHead lang={lang} crumbs={[{ label: t.cabinet }]} title={t.title} lead={t.lead} />
       <div className="w-full max-w-(--measure-s)">
         {!enabled ? (
-          <p className="note mt-6">{t.soonPre}<Link href={href("/catalog")} className="underline">{t.soonLink}</Link>{t.soonPost}</p>
+          <p className="note mt-6">{t.soonPre}<Link href={href("/catalog")} className="link-quiet">{t.soonLink}</Link>{t.soonPost}</p>
         ) : !step ? (
           <form onSubmit={start} className="mt-8 space-y-4">
             <label className="block">
@@ -105,7 +105,7 @@ export function LoginFlow({ enabled }: { enabled: boolean }) {
                 <a href={step.link} target="_blank" rel="noopener noreferrer" className="btn btn-secondary mt-4 w-full"><Icon name="telegram" size={18} /> {t.openBot}</a>
               </div>
             ) : (
-              <p className="body-s rounded-s bg-primary-soft p-4">{t.sentPre}<a href={step.link} target="_blank" rel="noopener noreferrer" className="underline">{t.sentLink}</a>{t.sentPost}</p>
+              <p className="body-s rounded-s bg-primary-soft p-4">{t.sentPre}<a href={step.link} target="_blank" rel="noopener noreferrer" className="link-quiet">{t.sentLink}</a>{t.sentPost}</p>
             )}
             <label className="block">
               <span className="body-s mb-1.5 block font-medium">{t.codeLabel}</span>
@@ -113,7 +113,7 @@ export function LoginFlow({ enabled }: { enabled: boolean }) {
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} aria-invalid={!!err} />
             </label>
             <button className="btn btn-primary btn-l w-full" disabled={busy || code.length !== 6}>{busy ? t.checking : t.signIn}</button>
-            <button type="button" className="body-s w-full text-fg-muted underline underline-offset-4" onClick={() => { setStep(null); setErr(""); }}>{t.changePhone}</button>
+            <button type="button" className="link-quiet body-s w-full text-fg-muted" onClick={() => { setStep(null); setErr(""); }}>{t.changePhone}</button>
           </form>
         )}
         {err && <p role="alert" className="body-s mt-4 flex items-center gap-2 text-error"><Icon name="alert" size={18} />{err}</p>}
@@ -201,7 +201,7 @@ export function Profile({ phone, initial, orders }: { phone: string; initial: In
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                       <span className="body-s">{t.total} <b>{formatPrice(o.total)}</b>{due > 0 && <span className="text-fg-muted"> · {t.onDelivery} {formatPrice(due)}</span>}</span>
                       {o.ttn && (track
-                        ? <a href={track} target="_blank" rel="noopener noreferrer" className="caption font-bold text-primary underline underline-offset-2">{t.ttn} {o.ttn}{o.np_status ? ` · ${o.np_status}` : ""}</a>
+                        ? <a href={track} target="_blank" rel="noopener noreferrer" className="link caption font-bold">{t.ttn} {o.ttn}{o.np_status ? ` · ${o.np_status}` : ""}</a>
                         : <span className="caption">{t.ttn} {o.ttn}</span>)}
                     </div>
                   </li>

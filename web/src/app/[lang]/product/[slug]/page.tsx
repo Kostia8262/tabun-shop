@@ -11,6 +11,7 @@ import { Benefits } from "@/components/Footer";
 import { Icon } from "@/components/Icon";
 import { Accordion } from "@/components/Accordion";
 import { SectionHeader } from "@/components/SectionHeader";
+import { PLACES, getStory } from "@/lib/stories";
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
@@ -42,7 +43,7 @@ const T = {
   },
 };
 
-const answer = (a: Part[], lang: Lang) => a.map((x, k) => (typeof x === "string" ? x : <Link key={k} href={lhref(lang, x.href)}>{x.text}</Link>));
+const answer = (a: Part[], lang: Lang) => a.map((x, k) => (typeof x === "string" ? x : <Link key={k} href={lhref(lang, x.href)} className="link">{x.text}</Link>));
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang: l, slug } = await params;
@@ -71,7 +72,10 @@ export default async function ProductPage({ params }: P) {
           <Link href={lhref(lang, `/catalog?motif=${p.motif}`)} className="hover:text-fg">{motifLabel(p.motif, lang)}</Link>
         </nav>
         <div className="grid gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
-          <ProductGallery slug={p.slug} />
+          <div className="min-w-0">
+            <ProductGallery slug={p.slug} />
+            <ProductStory slug={p.slug} motif={p.motif} name={txt.name} lang={lang} />
+          </div>
           <div className="lg:sticky lg:top-(--ws-sticky-top) lg:self-start">
             <BuyBox slug={p.slug} />
             <Accordion
@@ -91,7 +95,7 @@ export default async function ProductPage({ params }: P) {
                   ),
                 },
                 { id: "care", q: t.care, a: t.careText },
-                { id: "ship", q: t.ship, a: <>{t.shipText}{t.abroad} <Link href={lhref(lang, "/delivery")} className="underline underline-offset-2">{t.more}</Link></> },
+                { id: "ship", q: t.ship, a: <>{t.shipText}{t.abroad} <Link href={lhref(lang, "/delivery")} className="link-quiet">{t.more}</Link></> },
               ]}
             />
           </div>
@@ -117,5 +121,40 @@ export default async function ProductPage({ params }: P) {
       )}
       <Benefits />
     </>
+  );
+}
+
+// Історія куртки — під галереєю, до частих питань (рішення власника 25.12.2026). Тексти й «образи місць» — lib/stories.ts.
+function ProductStory({ slug, motif, name, lang }: { slug: string; motif: Parameters<typeof getStory>[1]; name: string; lang: Lang }) {
+  const s = getStory(slug, motif);
+  if (!s) return null;
+  const place = PLACES[s.placeKey];
+  const short = name.match(/«([^»]+)»|"([^"]+)"/)?.slice(1).find(Boolean) ?? name;
+  const L = lang === "en"
+    ? { label: "The story", title: "Why this jacket", why: `Why “${short}”`, think: "Something to think about" }
+    : { label: "Історія куртки", title: "Чому саме ця куртка", why: `Чому «${short}»`, think: "Про що варто задуматися" };
+  return (
+    <section aria-labelledby="product-story" className="mt-12 border-t border-line pt-10 lg:mt-16">
+      <p className="label-s text-fg-subtle">{L.label}</p>
+      <h2 id="product-story" className="h3 mt-3">{L.title}</h2>
+      <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:gap-10">
+        <div className="max-w-(--measure-m) space-y-6">
+          <p className="body-l">{s.story[lang]}</p>
+          <div>
+            <h3 className="label-m">{L.why}</h3>
+            <p className="body-m mt-2 text-fg-muted">{s.why[lang]}</p>
+          </div>
+          <div className="border-l-2 border-accent pl-4">
+            <h3 className="label-m">{L.think}</h3>
+            <p className="quote mt-2">{s.think[lang]}</p>
+          </div>
+        </div>
+        <figure className="md:self-start">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={place.src} alt={place.caption[lang]} loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-s object-cover" />
+          <figcaption className="caption mt-2 text-fg-subtle">{place.caption[lang]}</figcaption>
+        </figure>
+      </div>
+    </section>
   );
 }

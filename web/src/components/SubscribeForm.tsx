@@ -21,7 +21,7 @@ export function SubscribeForm({ id = "subscribe", className = "" }: { id?: strin
         <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
         <button className="btn btn-primary shrink-0">{t({ uk: "Підписатися", en: "Subscribe" })}</button>
       </form>
-      <p className="caption mt-2 text-fg-subtle">{CONSENT[lang].text} <Link href={href("/legal/privacy")} className="underline">{t({ uk: "Конфіденційність", en: "Privacy" })}</Link></p>
+      <p className="caption mt-2 text-fg-subtle">{CONSENT[lang].text} <Link href={href("/legal/privacy")} className="link-quiet">{t({ uk: "Конфіденційність", en: "Privacy" })}</Link></p>
     </div>
   );
 }

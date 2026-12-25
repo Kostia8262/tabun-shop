@@ -192,7 +192,7 @@ export default function CustomPage() {
               <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
               {err.form && <p className="caption rounded-s bg-accent-soft p-3 text-error" role="alert">{err.form}</p>}
               <button className="btn btn-primary btn-l w-full" disabled={sending}>{sending ? t.sending : t.submit}</button>
-              <p className="caption text-fg-subtle">{t.consent}<Link href={href("/legal/privacy")} className="underline">{t.privacy}</Link>.</p>
+              <p className="caption text-fg-subtle">{t.consent}<Link href={href("/legal/privacy")} className="link-quiet">{t.privacy}</Link>.</p>
             </form>
           )}
         </div>
