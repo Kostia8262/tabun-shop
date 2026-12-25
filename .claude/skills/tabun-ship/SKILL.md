@@ -48,12 +48,19 @@ bash .claude/skills/tabun-ship/scripts/local-stand.sh --stop --port 3061   # в 
   которые уедут вместе, — сказать пользователю.
 
 ### 5. Викатка и проверка
+- **С 25.12 push в `master` с правкой `web/**` выкатывает сам**: раннер `tabun-vps` на VPS (служба
+  `actions.runner.Kostia8262-tabun-shop.tabun-vps`), прогон ~1,5 мин. Коммиты без `web/**` (`.claude`, `docs`,
+  `[skip ci]`) не выкатывают. Ручной `tabun-deploy` поверх идущего прогона не запускать — две сборки разом.
+- Дождаться прогона (`gh run list -R Kostia8262/tabun-shop -L 3` — success) и проверить **без** выкатки:
 ```bash
-bash .claude/skills/tabun-ship/scripts/check-stand.sh                 # tabun-deploy + коды страниц
-bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /product/kviten /en   # только проверка
+bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy                     # коды страниц
+bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /admin/designer /en  # свои страницы
 ```
-- Раннер GitHub Actions (`tabun-vps`) на 25.12 не зарегистрирован — push сам не выкатывает, нужен этот шаг.
-- Ждём `OK: 127.0.0.1:3021 → 200` и 200 на страницах (`/admin` — 303 на вход). Упало — скрипт сервера сам
+- `check-stand.sh` без `--no-deploy` — запасной путь, когда раннер лежит (прогон висит в `queued`/`pending`).
+- Пуш при чужой выкатке: хук coord отвечает «выкатку держит вкладка …» — не повторять в цикле, а
+  `SendMessage(to: "<вкладка>", …, notify_when_idle: true)` и ждать; потом `git fetch` и `rebase origin/master`
+  (из worktree — `push origin HEAD:master`). 25.12 так ждали соседнюю вкладку трижды.
+- Ждём коммит на сервере = свой и 200 на страницах (`/admin` — 303 на вход). Упало — скрипт сервера сам
   вернул прошлый релиз; читать `/var/www/tabun-app/build.log`.
 - Проверка идёт с `x-forwarded-proto: https`, как от LiteSpeed: без заголовка 500 от rewrite не видно.
 - Вид на стенде — https://tabun.mycomputer.education (basic auth, пароль — `/root/secrets/tabun-basic-auth.txt`).
@@ -76,3 +83,5 @@ bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /product/kvite
 - **25.12.2026** — создан куратором (C-791) по серии 24–25.12: ~25 ручных сборок стенда и ~15 выкаток
   с проверкой в сессии 9aaae61e и её агентах, стенд и ручная выкатка в c7ce8db1. Скрипты проверены:
   `--dry` и `check-stand.sh --no-deploy` на живом сервере; полная сборка скриптом не запускалась.
+- **25.12.2026** — шаг 5 (C-797): раннер `tabun-vps` включён (25.12, run 51777119455), push выкатывает сам;
+  `check-stand.sh` — с `--no-deploy`; ожидание чужого замка deploy (3 отказа хука в c7ce8db1).
