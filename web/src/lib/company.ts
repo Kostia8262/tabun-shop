@@ -30,7 +30,7 @@ export const COMPANY = {
     { name: "Facebook", icon: "facebook", href: "#" },
     { name: "TikTok", icon: "tiktok", href: "#" },
   ],
-  docsDate: "24.12.2026",
+  docsDate: "25.12.2026",
   isDraft: true, // плашка «чернетка» на юридичних сторінках: пошта ще заглушка
 };
 

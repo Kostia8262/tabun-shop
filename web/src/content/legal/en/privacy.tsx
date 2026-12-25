@@ -37,7 +37,7 @@ export function PrivacyBody() {
           <li><b>For custom embroidery:</b> a description of the idea and links to the photo or sketch you send.</li>
           <li><b>When you subscribe:</b> email.</li>
           <li><b>In the customer account:</b> phone number, the ID of your chat with our Telegram bot (to send login codes), as well as the delivery details, favourites and cart you have saved — so they are available on all your devices.</li>
-          <li><b>Technical data:</b> IP address (to protect against spam and abuse), landing page, traffic source (utm tags, ad click IDs gclid and fbclid) — to understand which advertising works.</li>
+          <li><b>Technical data:</b> IP address (to protect against spam and abuse), landing page, traffic source (utm tags, ad click IDs gclid and fbclid), browser type (User-Agent) and the Meta advertising cookies _fbp and _fbc — to understand which advertising works.</li>
         </ul>
         <p>We do not receive bank card details: payment is accepted by the payment service on its own secure page.</p>
       </Section>
@@ -65,7 +65,16 @@ export function PrivacyBody() {
           <li>the hosting provider whose server runs the website;</li>
           <li>Telegram — only the login code that our bot sends to your chat;</li>
           <li>the mailing service on our server — the subscriber’s email, to send emails and process unsubscribes;</li>
-          <li>Meta Platforms (advertising pixel) — page view and purchase events without your name, phone number or email;</li>
+          <li>
+            Meta Platforms Ireland Ltd. (advertising pixel and Conversions API) — events: page views, placed orders (amount and currency)
+            and embroidery requests. Together with an order or request event, our server sends your phone number and email only as an
+            irreversible SHA-256 hash — Meta does not see them in plain form and only matches them against its own users’ data — as well
+            as your IP address, browser type, page address and the advertising cookies _fbp and _fbc. We do not send your name, delivery
+            address or order contents. The purpose is to see which advertising brings in buyers and to show it more relevantly. Meta then
+            processes this data under its{" "}
+            <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener noreferrer">own policy</a>;
+            you can object to this transfer as described in section 7;
+          </li>
           <li>public authorities — only in cases expressly provided for by law.</li>
         </ul>
         <p>We do not sell personal data or share it for other parties’ advertising.</p>

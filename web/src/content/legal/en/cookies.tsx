@@ -49,7 +49,12 @@ export function CookiesBody() {
       </Section>
 
       <Section id="ads" title="3. Advertising">
-        <p>The website uses Meta Pixel. It helps us understand which advertising brings in buyers and show it to people who are interested. Your name, phone number and email are not passed to the pixel.</p>
+        <p>The website uses Meta Pixel. It helps us understand which advertising brings in buyers and show it to people who are interested. The pixel in your browser does not receive your name, phone number or email.</p>
+        <p>
+          When you place an order or an embroidery request, our server also sends this event to Meta via the Conversions API: your phone
+          number and email only as an irreversible SHA-256 hash, plus your IP address, browser type, page address and the values of the
+          _fbp and _fbc cookies. See section 5 of the Privacy Policy for details.
+        </p>
         <Table rows={ADS} />
       </Section>
 
@@ -57,6 +62,7 @@ export function CookiesBody() {
         <ul>
           <li>You can block advertising cookies in your browser settings (blocking third-party cookies) or with a blocker extension — the cart will still work.</li>
           <li>You can limit advertising based on your activity outside Facebook in your Meta account settings.</li>
+          <li>Blocking cookies does not stop the server-side order event. To object to your data being sent to Meta, write to us (section 7 of the Privacy Policy).</li>
           <li>If you block all cookies and local storage, the cart will not work.</li>
         </ul>
         <p>How we process personal data is described in the <Link href={lhref("en", "/legal/privacy")}>Privacy Policy</Link>.</p>
