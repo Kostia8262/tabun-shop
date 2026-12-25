@@ -66,7 +66,22 @@
     "SizeGuide.How.Mobile": "158:2468",
     "SizeTabs": "158:2392",
     "FaqBlock.Desktop": "132:2030",
-    "FaqBlock.Mobile": "132:2082"
+    "FaqBlock.Mobile": "132:2082",
+    "QuickBuy": "160:2465",
+    "QuickBuy.Default": "160:2428",
+    "Icon.gift": "160:2424",
+    "Icon.mail": "161:16725",
+    "GiftCard": "160:2519",
+    "GiftCard.L": "160:2490",
+    "GiftCard.M": "160:2502",
+    "GiftCard.Compact": "160:2514",
+    "GiftLine": "162:17208",
+    "GiftLine.Page": "162:17179",
+    "GiftLine.Drawer": "162:17194",
+    "PromoCode": "78:496",
+    "PromoCode.GiftApplied": "162:17167",
+    "Header.Desktop.Utility": "97:1424",
+    "Footer.ColShop": "79:311"
   },
   "frames": {
     "_note": "Кадры шаблонов на 81:2 называются «NN Экран · Desktop|Mobile[ · стан]» — искать по имени; id ниже — из памяти, сверить при разведке.",
@@ -79,7 +94,11 @@
     "catalog_desktop": "84:4763",
     "catalog_mobile": "84:5117",
     "size_guide_desktop": "84:7122",
-    "size_guide_mobile": "84:7324"
+    "size_guide_mobile": "84:7324",
+    "gift_section": "161:16732",
+    "gift_desktop": "161:16734",
+    "gift_mobile": "161:16955",
+    "checkout_gift_only_desktop": "162:17534"
   },
   "gotchas": [
     "Jost в Figma без украинской «І/і»: глиф пропадает, текст в узле верный — не чинить, сообщать.",
@@ -87,10 +106,10 @@
     "Инстанс ProductCard 78:214: высоту Media при изменении ширины карточки поменять нельзя — держать натуральные 312 (L) / 171 (S)."
   ],
   "sync": {
-    "commit": "891b994e8428ac00738fdadbcf26262ace145ed3",
-    "short": "891b994",
-    "date": "2026-12-25T12:16:07Z",
+    "commit": "3a2a7046a7d93093ba7a571bc0c357048639e1c6",
+    "short": "3a2a704",
+    "date": "2026-12-25T12:23:40Z",
     "branch": "HEAD",
-    "note": "карточка по референсам: посадка, waitlist, вкладки размеров, FAQ, фильтр наличия (Figma 25.12)"
+    "note": "сертификат и быстрая покупка (Figma 25.12)"
   }
 }
