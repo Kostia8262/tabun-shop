@@ -10,7 +10,6 @@ import { FreshGrid } from "@/components/LiveGrid";
 import { HeroSlider } from "@/components/HeroSlider";
 import { activeHeroSlides } from "@/lib/hero";
 import { Icon } from "@/components/Icon";
-import { JacketArt } from "@/components/JacketArt";
 import { SectionHeader } from "@/components/SectionHeader";
 import { Accordion } from "@/components/Accordion";
 
@@ -153,6 +152,14 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   const heroSlides = ["kvitkovyi-kin", "kviten"].filter((s) => getProduct(s));
   const uploaded = activeHeroSlides(lang); // порожньо — показуємо ці 5 курток
   const motifs: MotifKey[] = ["koni", "vovky", "ptakhy", "hory"];
+  // Лайфстайл-кадри мотивів (Magnific, 25.12.2026; стиль — Alan Paine / Fairfax & Favor / Holland Cooper / Dubarry).
+  // Це настрій мотиву, а не фото конкретної моделі з каталогу.
+  const motifAlt: Record<string, { uk: string; en: string }> = {
+    koni: { uk: "Жінка в блакитній джинсовці з табуном коней на спинці поруч із конем у степу на заході сонця", en: "A woman in a light denim jacket with a herd of horses embroidered on the back, beside a horse in the steppe at sunset" },
+    vovky: { uk: "Чоловік у темній джинсовці з вовком і місяцем на спинці йде сосновим лісом у тумані", en: "A man in a dark denim jacket with a wolf and the moon on the back, walking through a misty pine forest" },
+    ptakhy: { uk: "Жінка в блакитній джинсовці з беркутом на спинці серед очерету біля озера", en: "A woman in a light denim jacket with a golden eagle on the back, among the reeds by a lake" },
+    hory: { uk: "Чоловік у темній джинсовці з горами й смереками на спинці на полонині в Карпатах", en: "A man in a dark denim jacket with mountains and spruces on the back, on a Carpathian meadow" },
+  };
   const faq = featuredFaq(lang);
 
   const sure = [
@@ -221,13 +228,21 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
             className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 no-scrollbar sm:mx-0 sm:grid sm:snap-none sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4 lg:gap-6"
           >
             {motifs.map((m) => {
-              const p = PRODUCTS.find((x) => x.motif === m && !x.images)!;
               const n = PRODUCTS.filter((x) => x.motif === m).length;
               return (
                 <li key={m} className="fade-up w-3/4 shrink-0 snap-start sm:w-auto">
                   <Link href={h(`/catalog?motif=${m}`)} className="press group block">
                     <div className="aspect-[4/5] overflow-hidden rounded-s">
-                      <JacketArt product={p} lang={lang} className="h-full w-full transition-[scale] duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]" />
+                      <img
+                        src={`/motifs/${m}-480.webp`}
+                        srcSet={`/motifs/${m}-480.webp 480w, /motifs/${m}-960.webp 960w`}
+                        sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 75vw"
+                        alt={motifAlt[m][lang === "en" ? "en" : "uk"]}
+                        loading="lazy"
+                        width={480}
+                        height={600}
+                        className="h-full w-full bg-surface-alt object-cover transition-[scale] duration-500 ease-[var(--ease-out)] group-hover:scale-[1.04]"
+                      />
                     </div>
                     <div className="mt-3 flex items-baseline justify-between gap-3">
                       <span className="h4">{motifLabel(m, lang)}</span>
