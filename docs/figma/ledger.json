@@ -101,7 +101,16 @@
     "MessengerButton": "167:2617",
     "MobileMenu.Messengers": "167:2618",
     "MobileMenu.Phones": "167:20809",
-    "PayDialog": "167:2663"
+    "PayDialog": "167:2663",
+    "RecipientBlock": "169:20608",
+    "MotifsBlock": "79:750",
+    "CategoryTile": "78:341",
+    "OrderSuccess": "83:1553",
+    "OrderSuccess.Desktop": "83:1497",
+    "OrderSuccess.Mobile": "83:1525",
+    "CheckoutForm.Desktop": "80:1126",
+    "CheckoutForm.Mobile": "80:1225",
+    "Chip": "75:674"
   },
   "frames": {
     "_note": "Кадры шаблонов на 81:2 называются «NN Экран · Desktop|Mobile[ · стан]» — искать по имени; id ниже — из памяти, сверить при разведке.",
@@ -127,7 +136,13 @@
     "success_desktop_unpaid": "165:19901",
     "success_mobile_unpaid": "165:20004",
     "track_result_desktop": "137:15134",
-    "track_result_mobile": "137:15287"
+    "track_result_mobile": "137:15287",
+    "checkout_desktop": "85:6485",
+    "checkout_mobile": "85:6778",
+    "checkout_desktop_errors": "85:7050",
+    "checkout_mobile_errors": "85:7289",
+    "cookie_desktop": "90:10147",
+    "cookie_mobile": "90:10208"
   },
   "gotchas": [
     "Jost в Figma без украинской «І/і»: глиф пропадает, текст в узле верный — не чинить, сообщать.",
