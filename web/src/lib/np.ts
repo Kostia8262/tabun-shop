@@ -152,8 +152,9 @@ export async function createTtn(number: string, by: string) {
   const st = npSettings();
   if (!st.cityRef || !st.whRef) throw new NpError("Вкажіть у Налаштуваннях відділення, звідки відправляєте");
   const s = await sender();
-  const name = splitName(o.customer_name);
-  const phone = normPhone(o.customer_phone);
+  // Отримувач — інша людина, якщо покупець так обрав в оформленні (подарунок).
+  const name = splitName(o.recipient_name || o.customer_name);
+  const phone = normPhone(o.recipient_phone || o.customer_phone);
   if (phone.length !== 12) throw new NpError("Телефон одержувача має бути українським: +380…");
 
   const rec = await npCall<{ Ref: string; ContactPerson?: { data?: { Ref: string }[] } }>("Counterparty", "save", {

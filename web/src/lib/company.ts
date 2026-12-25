@@ -45,3 +45,6 @@ export const COMPANY_EN = {
   bank: "JSC CB PrivatBank",
   hours: "daily, 10:00–19:00 (Kyiv time)",
 };
+
+// Поки пошта — заглушка, її не показуємо на сторінках (UX-аудит 25.12: mailto на .example — тупик для покупця).
+export const HAS_EMAIL = !COMPANY.email.endsWith(".example");

@@ -91,7 +91,7 @@ export type OrderInput = {
   payment: string;
   paid?: boolean;
   customer: { name: string; phone: string; email?: string };
-  delivery: { carrier: string; type: string; city: string; branch: string; npCityRef?: string; npWhRef?: string };
+  delivery: { carrier: string; type: string; city: string; branch: string; npCityRef?: string; npWhRef?: string; recipientName?: string; recipientPhone?: string };
   items: { slug: string; size: Size; qty: number; price?: number }[];
   gifts?: GiftLine[];           // подарункові сертифікати, які купують цим замовленням
   giftCode?: string;            // сертифікат, яким оплачують частину замовлення
@@ -150,12 +150,13 @@ export function createOrder(input: OrderInput) {
     const t = now();
     const number = newNumber(input.channel === "site" ? "T" : "M");
     const res = d.prepare(`INSERT INTO orders (number, event_id, channel, external_id, status, payment, paid, customer_name, customer_phone, customer_email,
-      carrier, delivery_type, city, branch, np_city_ref, np_wh_ref, subtotal, discount, promo, total, comment, attribution, ip, ua, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
+      carrier, delivery_type, city, branch, np_city_ref, np_wh_ref, recipient_name, recipient_phone, subtotal, discount, promo, total, comment, attribution, ip, ua, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
       number, input.eventId || null, input.channel, input.externalId || null, status, input.payment, input.paid ? 1 : 0,
       input.customer.name, input.customer.phone, input.customer.email || null,
       input.delivery.carrier, input.delivery.type, input.delivery.city, input.delivery.branch,
       input.delivery.npCityRef || null, input.delivery.npWhRef || null,
+      input.delivery.recipientName || null, input.delivery.recipientPhone || null,
       subtotal, discount, discount ? input.promo || null : null, subtotal - discount, input.comment || null,
       JSON.stringify(input.attribution || {}), input.ip || null, input.ua || null, t, t,
     );
@@ -203,7 +204,7 @@ export function createOrder(input: OrderInput) {
 
 export type OrderRow = {
   id: number; number: string; channel: string; external_id: string | null; status: string; payment: string; paid: number;
-  customer_name: string; customer_phone: string; customer_email: string | null; carrier: string; delivery_type: string; city: string; branch: string; ttn: string | null;
+  customer_name: string; customer_phone: string; customer_email: string | null; recipient_name: string | null; recipient_phone: string | null; carrier: string; delivery_type: string; city: string; branch: string; ttn: string | null;
   np_city_ref: string | null; np_wh_ref: string | null; np_doc_ref: string | null; np_status: string | null; np_status_code: string | null; np_checked_at: string | null; prepaid: number;
   subtotal: number; discount: number; promo: string | null; gift_code: string | null; gift_amount: number; total: number; currency: string; shipping_cost: number; fees: number; cogs: number;
   comment: string | null; manager_note: string | null; attribution: string; created_at: string; updated_at: string;

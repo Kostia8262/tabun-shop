@@ -11,6 +11,8 @@ import { useLang } from "@/components/LangProvider";
 type City = { ref: string; name: string; label: string; area: string };
 type Wh = { ref: string; number: string; name: string; short: string; kind: string; maxKg: number };
 export type NpMode = "np-branch" | "np-courier" | "up-branch";
+// Швидкий вибір: найчастіші міста кнопками (як у Rozetka і Prom) — назва йде в пошук, збіг обираємо сам.
+const POPULAR = ["Київ", "Львів", "Одеса", "Дніпро", "Харків"];
 
 function useDebounced<T>(v: T, ms = 250) {
   const [d, setD] = useState(v);
@@ -90,6 +92,7 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
   const [down, setDown] = useState(false);
   const cq = useDebounced(city), wq = useDebounced(branch);
   const picked = useRef({ city: initial?.city || "", branch: initial?.branch || "" });
+  const autoPick = useRef("");
 
   // Пошук міста — лише поки текст не збігається з обраним зі списку.
   useEffect(() => {
@@ -98,7 +101,14 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
     setCLoad(true);
     fetch(`/api/np/cities?q=${encodeURIComponent(cq)}`, { signal: ac.signal })
       .then((r) => r.json())
-      .then((j) => { setCities(j.items || []); setDown(!!j.error); })
+      .then((j) => {
+        const items: City[] = j.items || [];
+        setDown(!!j.error);
+        const hit = autoPick.current && items.find((c) => c.name === autoPick.current);
+        autoPick.current = "";
+        if (hit) { pickCity(hit); setCOpen(false); return; }
+        setCities(items);
+      })
       .catch(() => {})
       .finally(() => setCLoad(false));
     return () => ac.abort();
@@ -117,11 +127,27 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
     return () => ac.abort();
   }, [wq, cityRef, mode]);
 
+  function pickCity(c: City) {
+    picked.current.city = c.label; setCity(c.label); setCityRef(c.ref); setBranch(""); setWhRef(""); picked.current.branch = ""; setCities([]);
+  }
+
   const branchLabel = mode === "np-courier" ? t({ uk: "Вулиця, будинок, квартира", en: "Street, building, flat" }) : mode === "up-branch" ? t({ uk: "Індекс або адреса відділення", en: "Postcode or branch address" }) : t({ uk: "Відділення або поштомат", en: "Branch or parcel locker" });
-  const cityHint = np && !cityRef && city.length > 1 && !down ? t({ uk: "Оберіть місто зі списку — так швидше відправимо", en: "Pick your city from the list so we can ship faster" }) : undefined;
+  // Довідник НП знає лише кирилицю: «Kyiv» — порожньо. Кажемо прямо, а не мовчимо (UX-аудит 25.12.2026, /en).
+  const latin = /[a-z]/i.test(city) && !/[а-яіїєґ]/i.test(city);
+  const cityHint = !np ? undefined
+    : down ? t({ uk: "Довідник Нової пошти не відповідає — впишіть місто й відділення вручну, ми перевіримо", en: "Nova Poshta's directory isn't responding. Type the city and branch yourself and we'll check them" })
+    : latin && !cityRef ? t({ uk: "Пишіть назву українською, напр. Київ", en: "Type the city in Ukrainian, e.g. Київ (Kyiv), Львів (Lviv)" })
+    : !cityRef && city.length > 1 ? t({ uk: "Оберіть місто зі списку — так швидше відправимо", en: "Pick your city from the list so we can ship faster" }) : undefined;
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
+      {np && !cityRef && !city && !down && (
+        <div className="flex flex-wrap gap-2 sm:col-span-2" aria-label={t({ uk: "Популярні міста", en: "Popular cities" })}>
+          {POPULAR.map((c) => (
+            <button key={c} type="button" className="chip h-10 min-w-0 px-3 font-normal" onClick={() => { autoPick.current = c; setCity(c); }}>{c}</button>
+          ))}
+        </div>
+      )}
       <input type="hidden" name="npCityRef" value={np ? cityRef : ""} />
       <input type="hidden" name="npWhRef" value={mode === "np-branch" ? whRef : ""} />
       {np ? (
@@ -129,7 +155,7 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
           name="city" label={t({ uk: "Місто", en: "City" })} value={city} maxLength={80} autoComplete="off" placeholder={t({ uk: "Почніть вводити назву", en: "Start typing the name" })}
           setValue={(v) => { setCity(v); if (v !== picked.current.city) { setCityRef(""); setWhRef(""); } }}
           items={cities} loading={cLoad} open={cOpen} setOpen={setCOpen} error={errors.city} hint={cityHint}
-          onPick={(c) => { picked.current.city = c.label; setCity(c.label); setCityRef(c.ref); setBranch(""); setWhRef(""); picked.current.branch = ""; setCities([]); }}
+          onPick={pickCity}
           render={(c) => <><span className="body-s block">{c.name}</span><span className="caption text-fg-subtle">{c.label}</span></>}
         />
       ) : (

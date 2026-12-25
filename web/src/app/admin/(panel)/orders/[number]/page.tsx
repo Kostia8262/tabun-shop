@@ -25,8 +25,8 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
   const attribution = JSON.parse(o.attribution || "{}") as Record<string, string>;
   const margin = o.total - o.cogs - o.fees - o.shipping_cost;
   const shipText = [
-    o.customer_name,
-    o.customer_phone,
+    o.recipient_name || o.customer_name, // текст для накладної — на отримувача, якщо це інша людина
+    o.recipient_phone || o.customer_phone,
     `${carrierLabel(o.carrier)}: ${o.city}, ${o.branch}`,
     o.payment === "cod" && !o.paid ? `Накладений платіж: ${o.total - (o.prepaid || 0)} грн${o.prepaid ? ` (передоплата ${o.prepaid} грн)` : ""}` : "Оплачено, без накладеного платежу",
     `Опис: ${items.map((i) => `куртка джинсова ${i.size}`).join(", ")}; оголошена вартість ${o.total + (o.gift_amount || 0)} грн`,
@@ -39,6 +39,12 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
               {o.customer_phone && <a href={`tel:${o.customer_phone.replace(/[^\d+]/g, "")}`} className="btn btn-secondary btn-s"><Icon name="phone" size={16} /> {o.customer_phone}</a>}
               {o.customer_phone && <a href={`viber://chat?number=${o.customer_phone.replace(/\D/g, "")}`} className="btn btn-secondary btn-s">Viber</a>}
             </div>
+            {o.recipient_name && (
+              <p className="body-s mt-3 rounded-s bg-accent-soft p-3">
+                <span className="caption block text-fg-subtle">Отримувач — інша людина (на нього ТТН)</span>
+                {o.recipient_name} · <a href={`tel:${(o.recipient_phone || "").replace(/[^\d+]/g, "")}`} className="underline">{o.recipient_phone}</a>
+              </p>
+            )}
             {o.customer_email && <a href={`mailto:${o.customer_email}`} className="body-s mt-3 block break-all underline">{o.customer_email}</a>}
             {o.comment && <p className="body-s mt-3 rounded-s bg-surface-alt p-3"><span className="caption block text-fg-subtle">Коментар покупця</span>{o.comment}</p>}
           </Card>

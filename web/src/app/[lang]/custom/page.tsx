@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { SIZES } from "@/lib/catalog";
 import { getAttribution } from "@/lib/attribution";
-import { trackPixel } from "@/components/Consent";
+import { metaPayload, trackPixel } from "@/components/Consent";
 import { Icon } from "@/components/Icon";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { BackButton } from "@/components/BackButton";
@@ -121,7 +121,7 @@ export default function CustomPage() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           eventId, name: v("name"), phone: v("phone"), contact: v("contact"), size: v("size"), base: v("base"),
-          motif: v("motif"), idea: v("idea"), photoLink: v("photoLink"), website: v("website"), ref, attribution: { ...getAttribution(), lang },
+          motif: v("motif"), idea: v("idea"), photoLink: v("photoLink"), website: v("website"), ref, attribution: { ...getAttribution(), lang }, meta: metaPayload(),
         }),
       });
       const j = await r.json().catch(() => ({}));
@@ -173,8 +173,8 @@ export default function CustomPage() {
           ) : (
             <form onSubmit={submit} noValidate className="space-y-4">
               <p className="h5">{t.formTitle}</p>
-              <label className="block"><span className="body-s mb-1.5 block font-medium">{t.name}</span><input name="name" className="input" aria-invalid={!!err.name} maxLength={80} />{err.name && <span className="caption text-error" role="alert">{err.name}</span>}</label>
-              <label className="block"><span className="body-s mb-1.5 block font-medium">{t.phone}</span><input name="phone" type="tel" placeholder="+380" className="input" aria-invalid={!!err.phone} maxLength={20} />{err.phone && <span className="caption text-error" role="alert">{err.phone}</span>}</label>
+              <label className="block"><span className="body-s mb-1.5 block font-medium">{t.name}</span><input name="name" autoComplete="name" className="input" aria-invalid={!!err.name} maxLength={80} />{err.name && <span className="caption text-error" role="alert">{err.name}</span>}</label>
+              <label className="block"><span className="body-s mb-1.5 block font-medium">{t.phone}</span><input name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+380" className="input" aria-invalid={!!err.phone} maxLength={20} />{err.phone && <span className="caption text-error" role="alert">{err.phone}</span>}</label>
               <label className="block"><span className="body-s mb-1.5 block font-medium">{t.contact}</span>
                 <select name="contact" className="input"><option value="telegram">Telegram</option><option value="viber">Viber</option><option value="phone">{t.call}</option></select>
               </label>

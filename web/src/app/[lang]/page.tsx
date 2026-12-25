@@ -151,6 +151,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
   // Поки фото є лише у двох курток — у слайдері тільки вони (власник 25.12).
   const heroSlides = ["kvitkovyi-kin", "kviten"].filter((s) => getProduct(s));
   const uploaded = activeHeroSlides(lang); // порожньо — показуємо ці 5 курток
+  const SHOW_REVIEWS = false;
   const motifs: MotifKey[] = ["koni", "vovky", "ptakhy", "hory"];
   // Лайфстайл-кадри мотивів (Magnific, 25.12.2026; стиль — Alan Paine / Fairfax & Favor / Holland Cooper / Dubarry).
   // Це настрій мотиву, а не фото конкретної моделі з каталогу.
@@ -329,8 +330,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
         </div>
       </section>
 
-      {/* 7. Відгуки. */}
-      <section className="container-ws section-y" aria-labelledby="home-reviews">
+      {/* 7. Відгуки — лише справжні. Поки їх немає (рішення власника 25.12), блок не показуємо: приклади = вигадка. */}
+      {SHOW_REVIEWS && <section className="container-ws section-y" aria-labelledby="home-reviews">
         <SectionHeader lang={lang} id="home-reviews" title={t.reviewsTitle} className="fade-up mb-8" />
         <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
           {t.reviews.map((r) => (
@@ -344,7 +345,7 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
           ))}
         </div>
         <p className="caption mt-4 text-fg-subtle">{t.reviewsNote}</p>
-      </section>
+      </section>}
 
       {/* 8. Питання перед покупкою. FAQPage у JSON-LD — лише на /faq, тут не дублюємо. */}
       <section className="bg-surface section-y" aria-labelledby="home-faq">

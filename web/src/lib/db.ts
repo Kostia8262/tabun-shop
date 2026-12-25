@@ -204,6 +204,8 @@ const ADD_COLUMNS: [string, string, string][] = [
   ["variants", "restocked_at", "TEXT"],  // коли розмір знову з'явився після нуля — мітка «Знову в наявності»     // мова сторінки, з якої почали вхід: тексти бота (uk | en)
   ["orders", "gift_code", "TEXT"],        // сертифікат, яким оплачено частину замовлення
   ["orders", "gift_amount", "INTEGER NOT NULL DEFAULT 0"], // скільки списано з сертифіката, ₴ (total вже без неї)
+  ["orders", "recipient_name", "TEXT"],   // отримувач — інша людина (подарунок): на нього ТТН; порожньо — отримує сам покупець
+  ["orders", "recipient_phone", "TEXT"],
 ];
 function migrate(d: DatabaseSync) {
   for (const [table, col, type] of ADD_COLUMNS) {

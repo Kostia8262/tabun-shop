@@ -353,6 +353,7 @@ function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState
           </div>
           <div className="mt-6 flex flex-col gap-3 body-m text-fg-muted">
             <Link href={href("/account")}>{t({ uk: "Кабінет", en: "Account" })}</Link>
+            <Link href={href("/track")}>{t({ uk: "Відстежити замовлення", en: "Track your order" })}</Link>
             {UTIL_LINKS.filter((l) => l.href !== "/gift").map((l) => (
               <Link key={l.href} href={href(l.href)}>{t(l.label)}</Link>
             ))}
@@ -422,7 +423,7 @@ function SearchBox({ autoFocus }: { autoFocus?: boolean }) {
           placeholder={t({ uk: "Пошук курток і мотивів…", en: "Search jackets and motifs…" })}
           aria-label={t({ uk: "Пошук", en: "Search" })}
           maxLength={80}
-          className="search-box__input min-w-0 flex-1 truncate bg-transparent body-s placeholder:text-fg-subtle"
+          className="search-box__input min-w-0 flex-1 truncate bg-transparent body-s placeholder:text-fg-subtle max-lg:text-[16px]"
         />
         <button className="search-box__btn grid h-9 w-9 shrink-0 place-items-center" aria-label={t({ uk: "Знайти", en: "Search" })}>
           <Icon name="search" size={18} />

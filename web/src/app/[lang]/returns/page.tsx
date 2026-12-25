@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { InfoPage, Section } from "@/components/InfoPage";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, HAS_EMAIL } from "@/lib/company";
 import { asLang, lhref } from "@/lib/i18n";
 
 type P = { params: Promise<{ lang: string }> };
@@ -36,7 +36,7 @@ export default async function Returns({ params }: P) {
         </Section>
         <Section id="how" title="How to return">
           <ol className="steps">
-            <li>Get in touch with your order number, what you’re returning and why — <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or <a href={COMPANY.phoneHref}>{COMPANY.phone}</a>.</li>
+            <li>Get in touch with your order number, what you’re returning and why — {HAS_EMAIL && <><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or </>}<a href={COMPANY.phoneHref}>{COMPANY.phone}</a>{!HAS_EMAIL && " or any messenger"}.</li>
             <li>We’ll send you the branch address and confirm the exchange or return.</li>
             <li>Send the jacket by Nova Poshta or Ukrposhta and let us know the tracking number.</li>
             <li>Once it arrives and we’ve checked it, we’ll tell you when to expect the refund or when the new size is on its way.</li>
@@ -78,7 +78,7 @@ export default async function Returns({ params }: P) {
       </Section>
       <Section id="how" title="Як повернути">
         <ol className="steps">
-          <li>Напишіть нам: номер замовлення, що повертаєте і чому — <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> або <a href={COMPANY.phoneHref}>{COMPANY.phone}</a>.</li>
+          <li>Напишіть нам: номер замовлення, що повертаєте і чому — {HAS_EMAIL && <><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> або </>}<a href={COMPANY.phoneHref}>{COMPANY.phone}</a>{!HAS_EMAIL && " або в будь-який месенджер"}.</li>
           <li>Ми надішлемо адресу відділення й підтвердимо обмін або повернення.</li>
           <li>Відправте куртку «Новою поштою» чи «Укрпоштою» і надішліть номер накладної.</li>
           <li>Отримаємо, перевіримо — і повідомимо, коли надійдуть гроші або виїде новий розмір.</li>

@@ -65,7 +65,7 @@ export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: 
           <label className="caption flex items-center gap-1 text-fg-muted">
             {t({ uk: "Розмір", en: "Size" })}
             <select value={size} onChange={(e) => changeSize(slug, size, e.target.value as Size)} aria-label={t({ uk: `Розмір ${tx.name}`, en: `Size, ${tx.name}` })}
-              className="h-8 rounded-xs border border-line bg-surface px-1.5 font-bold text-fg">
+              className="h-10 rounded-s border border-line bg-surface px-2 font-bold text-fg max-lg:text-[16px]">
               {SIZES.map((s) => <option key={s} value={s} disabled={s !== size && p.stock[s] <= 0}>{s}{s !== size && p.stock[s] <= 0 ? t({ uk: " — немає", en: " — sold out" }) : ""}</option>)}
             </select>
           </label>

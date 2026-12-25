@@ -245,7 +245,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
         <label className="label-m relative flex h-11 items-center justify-center gap-1 border-l border-line">
           <span className="truncate">{sorts[f.sort]}</span>
           <Icon name="chevronDown" size={16} />
-          <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="absolute inset-0 cursor-pointer opacity-0">
+          <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="absolute inset-0 cursor-pointer text-[16px] opacity-0">
             {(Object.keys(SORTS) as SortKey[]).map((k) => (
               <option key={k} value={k}>{sorts[k]}</option>
             ))}

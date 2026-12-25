@@ -1,6 +1,6 @@
 import { InfoPage } from "@/components/InfoPage";
 import { Icon } from "@/components/Icon";
-import { COMPANY, COMPANY_EN } from "@/lib/company";
+import { COMPANY, COMPANY_EN, HAS_EMAIL } from "@/lib/company";
 import { asLang } from "@/lib/i18n";
 
 type P = { params: Promise<{ lang: string }> };
@@ -67,10 +67,12 @@ export default async function Contacts({ params }: P) {
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <a href={`mailto:${COMPANY.email}`} className={card}>
-          <span className="caption block text-fg-subtle">E-mail</span>
-          <span className="body-l mt-1 block break-all font-bold text-fg">{COMPANY.email}</span>
-        </a>
+        {HAS_EMAIL && (
+          <a href={`mailto:${COMPANY.email}`} className={card}>
+            <span className="caption block text-fg-subtle">E-mail</span>
+            <span className="body-l mt-1 block break-all font-bold text-fg">{COMPANY.email}</span>
+          </a>
+        )}
         <div className={card}>
           <span className="caption block text-fg-subtle">{t.socials}</span>
           <span className="mt-2 flex gap-2">

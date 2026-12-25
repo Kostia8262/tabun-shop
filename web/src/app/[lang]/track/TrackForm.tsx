@@ -47,6 +47,12 @@ export function TrackForm() {
   const head = useRef<HTMLHeadingElement>(null);
   // Після пошуку переводимо фокус на заголовок картки, щоб читач екрана одразу почув результат.
   useEffect(() => { if (res) head.current?.focus(); }, [res]);
+  // Прийшли зі сторінки «Дякуємо» (?n=T-…) — номер уже в полі, лишається телефон.
+  const numRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const n = new URLSearchParams(location.search).get("n");
+    if (n && numRef.current && !numRef.current.value) numRef.current.value = n.replace(/[^A-Z0-9-]/gi, "").slice(0, 20).toUpperCase();
+  }, []);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -125,7 +131,7 @@ export function TrackForm() {
       <form onSubmit={submit} className="mt-8 space-y-4">
         <label className="block">
           <span className="body-s mb-1.5 block font-medium">{t.number}</span>
-          <input name="number" required className="input uppercase placeholder:normal-case" placeholder={t.numberPh} autoComplete="off" spellCheck={false} maxLength={40} aria-invalid={!!err} />
+          <input ref={numRef} name="number" required className="input uppercase placeholder:normal-case" placeholder={t.numberPh} autoComplete="off" spellCheck={false} maxLength={40} aria-invalid={!!err} />
         </label>
         <label className="block">
           <span className="body-s mb-1.5 block font-medium">{t.phone}</span>

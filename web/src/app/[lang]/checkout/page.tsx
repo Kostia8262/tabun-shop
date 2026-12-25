@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { COMPANY } from "@/lib/company";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { COD_FEE, COD_FEE_EN, COD_PREPAY, FREE_SHIPPING_FROM, SHIP_ESTIMATE, SHIP_ESTIMATE_EN, formatPrice, getProduct, ptext } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { getAttribution } from "@/lib/attribution";
-import { trackPixel } from "@/components/Consent";
+import { metaPayload, trackPixel } from "@/components/Consent";
 import { ProductImage } from "@/components/ProductCard";
 import { Icon } from "@/components/Icon";
 import { NpAddress } from "@/components/NpAddress";
@@ -22,12 +22,15 @@ import { GatewayPicker, rememberPayToken, startOrderPay, type Gateway } from "@/
 type DOpts = readonly (readonly ["np-branch" | "np-courier" | "up-branch", string, string])[];
 const T = {
   uk: {
-    errName: "Вкажіть імʼя та прізвище", errPhone: "Номер у форматі +380 XX XXX XX XX", errEmail: "Перевірте e-mail", errCity: "Вкажіть місто",
+    errLast: "Вкажіть прізвище — як у паспорті, для накладної", errFirst: "Вкажіть імʼя", errPhone: "Український мобільний: +380 XX XXX XX XX", errEmail: "Перевірте e-mail", errCity: "Вкажіть місто",
     errAddress: "Вкажіть адресу", errBranch: "Вкажіть відділення", errAgree: "Потрібна згода з умовами",
     sendFail: "Не вдалося надіслати замовлення", retry: (phone: string) => `. Спробуйте ще раз або зателефонуйте ${phone}.`,
     cartEmpty: "Кошик порожній", cartEmptyHint: "Оберіть куртку в каталозі — і повертайтесь оформлювати.", toCatalog: "Перейти в каталог", title: "Оформлення замовлення", bag: "Кошик",
     contacts: "1. Контакти", returning: "Купували раніше? ", signIn: "Увійдіть", returningPost: " — підставимо дані й покажемо замовлення в кабінеті.",
-    name: "Імʼя та прізвище", phone: "Телефон", phoneHint: undefined as string | undefined, emailHint: "Необовʼязково — пришлемо номер ТТН",
+    lastName: "Прізвище", firstName: "Імʼя", phone: "Телефон", phoneHint: "На нього прийде SMS від Нової пошти" as string | undefined,
+    recToggle: "Отримувач — інша людина (подарунок)", recHint: "Посилку оформимо на отримувача, а дзвонитимемо вам", recPhone: "Телефон отримувача",
+    errRecLast: "Вкажіть прізвище отримувача", errRecFirst: "Вкажіть імʼя отримувача", errRecPhone: "Телефон отримувача: +380 XX XXX XX XX",
+    summaryTop: (n: number, sum: string) => `Ваше замовлення: ${n} шт. · ${sum}`, emailHint: "Необовʼязково — пришлемо номер ТТН",
     delivery: "2. Доставка", abroad: "Замовлення з-за кордону — напишіть нам, підберемо спосіб.",
     options: [["np-branch", "Нова пошта: відділення або поштомат", "1–3 дні"], ["np-courier", "Нова пошта: курʼєр", "1–3 дні"], ["up-branch", "Укрпошта: відділення", "3–5 днів"]] as DOpts,
     free: "безкоштовно", carrierRate: (s: string) => `за тарифом перевізника (${s})`, rate: (s: string) => `за тарифом (${s})`,
@@ -47,12 +50,15 @@ const T = {
     sending: "Надсилаємо…", toBank: "Відкриваємо оплату…", confirm: "Підтвердити замовлення", confirmPay: "Оформити й оплатити", confirmPrepay: "Оформити й внести передоплату", callback: "Менеджер зателефонує протягом години в робочий час",
   },
   en: {
-    errName: "Enter your first and last name", errPhone: "Use the format +380 XX XXX XX XX", errEmail: "Please check your email", errCity: "Enter your city",
+    errLast: "Enter your last name, as in your ID (for the waybill)", errFirst: "Enter your first name", errPhone: "A Ukrainian mobile: +380 XX XXX XX XX", errEmail: "Please check your email", errCity: "Enter your city",
     errAddress: "Enter your address", errBranch: "Enter the branch", errAgree: "Please accept the terms",
     sendFail: "Couldn't send your order", retry: (phone: string) => `. Try again or call us on ${phone}.`,
     cartEmpty: "Your bag is empty", cartEmptyHint: "Pick a jacket from the catalogue, then come back to check out.", toCatalog: "Go to the catalogue", title: "Checkout", bag: "Bag",
     contacts: "1. Contact details", returning: "Ordered before? ", signIn: "Sign in", returningPost: " and we'll fill in your details and show the order in your account.",
-    name: "First and last name", phone: "Phone", phoneHint: "Ukrainian number, +380 …" as string | undefined, emailHint: "Optional: we'll send you the tracking number",
+    lastName: "Last name", firstName: "First name", phone: "Phone", phoneHint: "Nova Poshta will text this number" as string | undefined,
+    recToggle: "Someone else will collect it (a gift)", recHint: "We’ll ship to the recipient and call you", recPhone: "Recipient’s phone",
+    errRecLast: "Enter the recipient’s last name", errRecFirst: "Enter the recipient’s first name", errRecPhone: "Recipient’s phone: +380 XX XXX XX XX",
+    summaryTop: (n: number, sum: string) => `Your order: ${n} pcs · ${sum}`, emailHint: "Optional: we'll send you the tracking number",
     delivery: "2. Delivery", abroad: "Ordering from abroad? Message us and we'll find a way.",
     options: [["np-branch", "Nova Poshta: branch or parcel locker", "1–3 days"], ["np-courier", "Nova Poshta: courier", "1–3 days"], ["up-branch", "Ukrposhta: branch", "3–5 days"]] as DOpts,
     free: "free", carrierRate: (s: string) => `carrier rates (${s})`, rate: (s: string) => `carrier rates (${s})`,
@@ -73,7 +79,37 @@ const T = {
   },
 };
 
-type Errors = Partial<Record<"name" | "phone" | "email" | "city" | "branch" | "agree" | "form", string>>;
+type Errors = Partial<Record<"lastName" | "firstName" | "phone" | "email" | "city" | "branch" | "recLast" | "recFirst" | "recPhone" | "agree" | "form", string>>;
+
+// Телефон: будь-який ввід (0671234567, 671234567, +38 067…) → «+380 67 123 45 67». Лише український мобільний.
+const phoneDigits = (raw: string) => {
+  let d = raw.replace(/\D/g, "");
+  if (d.startsWith("0")) d = "38" + d;
+  else if (d.startsWith("80")) d = "3" + d;
+  else if (d && !d.startsWith("380")) d = "380" + d;
+  return d.slice(0, 12);
+};
+const fmtPhone = (raw: string) => {
+  const d = phoneDigits(raw);
+  if (!d) return "";
+  const r = d.slice(3);
+  return ["+380", r.slice(0, 2), r.slice(2, 5), r.slice(5, 7), r.slice(7, 9)].filter(Boolean).join(" ");
+};
+const phoneOk = (raw: string) => /^380\d{9}$/.test(phoneDigits(raw));
+const nameOk = (v: string) => /^[\p{L}][\p{L}'ʼ’ -]{1,}$/u.test(v);
+const phoneProps = {
+  type: "tel", inputMode: "tel" as const, maxLength: 17, placeholder: "+380 __ ___ __ __",
+  onFocus: (e: React.FocusEvent<HTMLInputElement>) => { if (!e.currentTarget.value) e.currentTarget.value = "+380 "; },
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => { const el = e.currentTarget; const v = el.value; if (v.trim() === "+380" || v.trim() === "+38") return; el.value = fmtPhone(v); },
+};
+
+// Чернетка форми в sessionStorage: пішли в кошик і повернулись «назад» — введене на місці (UX-аудит 25.12.2026).
+const DRAFT = "tabun_checkout_draft_v1";
+const DRAFT_KEYS = ["lastName", "firstName", "phone", "email", "city", "branch", "npCityRef", "npWhRef", "recLast", "recFirst", "recPhone", "comment"] as const;
+type Draft = Partial<Record<(typeof DRAFT_KEYS)[number] | "rec", string>>;
+function readDraft(): Draft {
+  try { return JSON.parse(sessionStorage.getItem(DRAFT) || "{}"); } catch { return {}; }
+}
 
 function Field({ label, error, children, hint }: { label: string; error?: string; children: React.ReactNode; hint?: string }) {
   return (
@@ -102,6 +138,38 @@ export default function CheckoutPage() {
   const pay = hasGifts ? "card" : payment; // сертифікат — лише карткою онлайн
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState<false | "order" | "bank">(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [errTick, setErrTick] = useState(0);
+  const draft = useMemo(() => (ready ? readDraft() : {}), [ready]);
+  const [rec, setRec] = useState(false);
+  useEffect(() => { if (draft.rec === "1") setRec(true); }, [draft]);
+  // Імʼя з кабінету — «Імʼя Прізвище» (так його читає накладна НП).
+  const accFirst = acc?.name?.trim().split(/\s+/)[0] ?? "", accLast = acc?.name?.trim().split(/\s+/).slice(1).join(" ") ?? "";
+
+  // Після невдалої відправки — до першого поля з помилкою: прокрутка й фокус (раніше шукали [role=alert] до перемальовки й не знаходили).
+  useEffect(() => {
+    if (!errTick) return;
+    const f = formRef.current;
+    const bad = f?.querySelector<HTMLElement>('[aria-invalid="true"]') ?? f?.querySelector<HTMLElement>('[role="alert"]');
+    if (!bad) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    bad.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    if (bad.matches("input, textarea, select")) bad.focus({ preventScroll: true });
+  }, [errTick]);
+
+  // Чернетка: раз на секунду, поки сторінка відкрита (місто й відділення обирають кліком — події input тоді немає).
+  useEffect(() => {
+    if (!ready) return;
+    const id = window.setInterval(() => {
+      const f = formRef.current;
+      if (!f) return;
+      const fd = new FormData(f);
+      const d: Draft = { rec: rec ? "1" : "" };
+      for (const k of DRAFT_KEYS) { const v = fd.get(k); if (typeof v === "string" && v) d[k] = v; }
+      try { sessionStorage.setItem(DRAFT, JSON.stringify(d)); } catch {}
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [ready, rec]);
 
   // Промокод — лише на товари за повною ціною (як на сервері у createOrder); акційні не знижуються вдруге.
   const promoBase = cart.reduce((n, l) => { const p = getProduct(l.slug); return n + (p && !(p.oldPrice && p.oldPrice > p.price) ? p.price * l.qty : 0); }, 0);
@@ -125,25 +193,31 @@ export default function CheckoutPage() {
     const fd = new FormData(e.currentTarget);
     const v = (k: string) => String(fd.get(k) || "").trim();
     const errs: Errors = {};
-    if (v("name").length < 2) errs.name = t.errName;
-    if (v("phone").replace(/\D/g, "").length < 10) errs.phone = t.errPhone;
+    if (!nameOk(v("lastName"))) errs.lastName = t.errLast;
+    if (!nameOk(v("firstName"))) errs.firstName = t.errFirst;
+    if (!phoneOk(v("phone"))) errs.phone = t.errPhone;
+    if (rec && !giftsOnly) {
+      if (!nameOk(v("recLast"))) errs.recLast = t.errRecLast;
+      if (!nameOk(v("recFirst"))) errs.recFirst = t.errRecFirst;
+      if (!phoneOk(v("recPhone"))) errs.recPhone = t.errRecPhone;
+    }
     if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) errs.email = t.errEmail;
     if (!giftsOnly && !v("city")) errs.city = t.errCity;
     if (!giftsOnly && !v("branch")) errs.branch = delivery === "np-courier" ? t.errAddress : t.errBranch;
     if (!fd.get("agree")) errs.agree = t.errAgree;
     setErrors(errs);
-    if (Object.keys(errs).length) {
-      document.querySelector('[role="alert"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
+    if (Object.keys(errs).length) { setErrTick((n) => n + 1); return; }
     setSending("order");
     const eventId = crypto.randomUUID();
     const body = {
       eventId,
       items: cart,
       gifts: gifts.map(({ amount, toName, fromName, message, recipient }) => ({ amount, toName, fromName, message, recipient })),
-      customer: { name: v("name"), phone: v("phone"), email: v("email") },
-      delivery: giftsOnly ? {} : { type: delivery, city: v("city"), branch: v("branch"), npCityRef: v("npCityRef"), npWhRef: v("npWhRef") },
+      customer: { name: `${v("firstName")} ${v("lastName")}`, phone: v("phone"), email: v("email") },
+      delivery: giftsOnly ? {} : {
+        type: delivery, city: v("city"), branch: v("branch"), npCityRef: v("npCityRef"), npWhRef: v("npWhRef"),
+        ...(rec ? { recipient: { name: `${v("recFirst")} ${v("recLast")}`, phone: v("recPhone") } } : {}),
+      },
       payment: pay,
       promo: promoState?.kind === "promo" ? promoState.code : "",
       giftCode: giftUse > 0 && promoState?.kind === "gift" ? promoState.code : "",
@@ -152,12 +226,14 @@ export default function CheckoutPage() {
       attribution: { ...getAttribution(), lang }, // мова сторінки — у джерелі замовлення
       lang,
       page: window.location.pathname,
+      meta: metaPayload(), // fbp/fbc/адреса — для Purchase з сервера (Conversions API), той самий eventId
     };
     try {
       const r = await fetch("/api/orders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || t.sendFail);
       trackPixel("Purchase", { value: j.total, currency: "UAH" }, eventId);
+      try { sessionStorage.removeItem(DRAFT); } catch {}
       clear();
       const done = href(`/checkout/success?n=${encodeURIComponent(j.number)}${hasGifts ? `&g=${giftsOnly ? 2 : 1}` : ""}`);
       if (j.t) rememberPayToken(j.number, j.t); // не в адресі: адресу сторінки бачить піксель Meta (аудит, Гігієна 3)
@@ -209,15 +285,24 @@ export default function CheckoutPage() {
   return (
     <div className="container-ws pb-[var(--ws-section-y)]">
       {head}
-      <form onSubmit={submit} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <form ref={formRef} onSubmit={submit} noValidate className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="min-w-0 space-y-10">
+          {/* Телефон: підсумок нагорі — сума видно одразу, сам кошик і кнопка внизу форми. */}
+          <a href="#order-summary" className="-mt-4 flex items-center justify-between rounded-s border border-line bg-surface px-4 py-3 body-s lg:hidden">
+            <span>{t.summaryTop(cart.reduce((n, l) => n + l.qty, 0) + gifts.length, formatPrice(total))}</span>
+            <Icon name="chevronDown" size={16} />
+          </a>
           <fieldset className="space-y-4" key={acc ? "acc" : "anon"}>
             <legend className="h5 mb-4">{t.contacts}</legend>
             {!acc && <p className="caption -mt-2 text-fg-subtle">{t.returning}<Link href={href("/account")} className="underline">{t.signIn}</Link>{t.returningPost}</p>}
-            <Field label={t.name} error={errors.name}><input name="name" defaultValue={acc?.name ?? ""} autoComplete="name" className="input" aria-invalid={!!errors.name} maxLength={80} /></Field>
+            {/* Телефон першим (як у Prom): з ним швидше передзвонити, а автозаповнення телефону підставить і решту. */}
+            <Field label={t.phone} error={errors.phone} hint={t.phoneHint}><input name="phone" {...phoneProps} defaultValue={fmtPhone(draft.phone || (acc ? `+${acc.phone}` : ""))} autoComplete="tel" className="input" aria-invalid={!!errors.phone} /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.phone} error={errors.phone} hint={t.phoneHint}><input name="phone" type="tel" defaultValue={acc ? `+${acc.phone}` : ""} autoComplete="tel" placeholder="+380" className="input" aria-invalid={!!errors.phone} maxLength={20} /></Field>
-              <Field label="E-mail" error={errors.email} hint={hasGifts ? t.giftEmailHint : t.emailHint}><input name="email" type="email" defaultValue={acc?.email ?? ""} autoComplete="email" className="input" aria-invalid={!!errors.email} maxLength={120} /></Field>
+              <Field label={t.lastName} error={errors.lastName}><input name="lastName" defaultValue={draft.lastName ?? accLast} autoComplete="family-name" autoCapitalize="words" className="input" aria-invalid={!!errors.lastName} maxLength={40} /></Field>
+              <Field label={t.firstName} error={errors.firstName}><input name="firstName" defaultValue={draft.firstName ?? accFirst} autoComplete="given-name" autoCapitalize="words" className="input" aria-invalid={!!errors.firstName} maxLength={40} /></Field>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="E-mail" error={errors.email} hint={hasGifts ? t.giftEmailHint : t.emailHint}><input name="email" type="email" inputMode="email" defaultValue={draft.email ?? acc?.email ?? ""} autoComplete="email" className="input" aria-invalid={!!errors.email} maxLength={120} /></Field>
             </div>
           </fieldset>
 
@@ -233,7 +318,22 @@ export default function CheckoutPage() {
               ))}
             </div>
             <NpAddress key={acc ? "acc" : "anon"} mode={delivery} errors={{ city: errors.city, branch: errors.branch }}
-              initial={acc && delivery === "np-branch" ? { city: acc.city ?? "", branch: acc.branch ?? "", cityRef: acc.npCityRef ?? "", whRef: acc.npWhRef ?? "" } : undefined} />
+              initial={draft.city ? { city: draft.city, branch: draft.branch ?? "", cityRef: draft.npCityRef ?? "", whRef: draft.npWhRef ?? "" }
+                : acc && delivery === "np-branch" ? { city: acc.city ?? "", branch: acc.branch ?? "", cityRef: acc.npCityRef ?? "", whRef: acc.npWhRef ?? "" } : undefined} />
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 body-s">
+              <input type="checkbox" checked={rec} onChange={(e) => setRec(e.target.checked)} className="h-5 w-5 shrink-0 accent-[var(--ws-primary)]" />
+              <span>{t.recToggle}</span>
+            </label>
+            {rec && (
+              <div className="anim-fade space-y-4 rounded-m border border-line bg-surface-alt p-4">
+                <p className="caption text-fg-muted">{t.recHint}</p>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t.lastName} error={errors.recLast}><input name="recLast" defaultValue={draft.recLast ?? ""} autoComplete="off" autoCapitalize="words" className="input" aria-invalid={!!errors.recLast} maxLength={40} /></Field>
+                  <Field label={t.firstName} error={errors.recFirst}><input name="recFirst" defaultValue={draft.recFirst ?? ""} autoComplete="off" autoCapitalize="words" className="input" aria-invalid={!!errors.recFirst} maxLength={40} /></Field>
+                </div>
+                <Field label={t.recPhone} error={errors.recPhone}><input name="recPhone" {...phoneProps} defaultValue={fmtPhone(draft.recPhone ?? "")} autoComplete="off" className="input" aria-invalid={!!errors.recPhone} /></Field>
+              </div>
+            )}
           </fieldset>}
 
           <fieldset className="space-y-3">
@@ -251,11 +351,11 @@ export default function CheckoutPage() {
             </div>
           </fieldset>
 
-          <Field label={t.comment}><textarea name="comment" rows={3} maxLength={1000} className="input" /></Field>
+          <Field label={t.comment}><textarea name="comment" defaultValue={draft.comment ?? ""} rows={3} maxLength={1000} className="input" /></Field>
           <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
         </div>
 
-        <aside className="h-fit min-w-0 space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-(--ws-sticky-top)">
+        <aside id="order-summary" className="h-fit min-w-0 scroll-mt-20 space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-(--ws-sticky-top)">
           <p className="h5">{t.yourOrder}</p>
           <ul className="divide-y divide-line">
             {cart.map((l) => {
@@ -314,8 +414,9 @@ export default function CheckoutPage() {
             {pay === "cod" && <div className="flex justify-between"><span>{t.onDelivery}</span><span>{formatPrice(Math.max(0, total - COD_PREPAY))} {t.plusFee}</span></div>}
           </div>
           <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-bold">{t.toPay}</span><span className="h4">{formatPrice(total)}</span></div>
-          <label className="flex gap-3 caption text-fg-muted">
-            <input type="checkbox" name="agree" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--ws-primary)]" aria-invalid={!!errors.agree} />
+          {/* Уся підпис — зона натискання (≥44 px), галочка 20 px: без неї замовлення не йде. */}
+          <label className="-my-2 flex cursor-pointer gap-3 py-2 caption text-fg-muted">
+            <input type="checkbox" name="agree" className="mt-px h-5 w-5 shrink-0 accent-[var(--ws-primary)]" aria-invalid={!!errors.agree} />
             <span>{t.agreePre}<Link href={href("/legal/offer")} className="underline">{t.offer}</Link>{t.and}<Link href={href("/legal/privacy")} className="underline">{t.privacy}</Link>{t.agreePost}</span>
           </label>
           {errors.agree && <p className="caption flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{errors.agree}</p>}

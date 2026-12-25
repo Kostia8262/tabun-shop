@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Icon, Logo } from "./Icon";
-import { COMPANY, COMPANY_EN } from "@/lib/company";
+import { COMPANY, COMPANY_EN, HAS_EMAIL } from "@/lib/company";
 import { SubscribeForm } from "./SubscribeForm";
 import { PayButtons } from "./PayButtons";
 import { useLang } from "./LangProvider";
@@ -79,8 +79,8 @@ export function Footer() {
           <span>
             {en ? `${COMPANY_EN.sellerShort}, tax ID ${COMPANY.taxId}, ${COMPANY_EN.addressShort}` : `${COMPANY.seller}, ІПН ${COMPANY.taxId}, м. Дніпро, пр. О. Поля 28а`},{" "}
             <a href={COMPANY.phoneHref} className="tabular-nums">{COMPANY.phone}</a>,{" "}
-            <a href={COMPANY.phone2Href} className="tabular-nums">{COMPANY.phone2}</a>,{" "}
-            <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+            <a href={COMPANY.phone2Href} className="tabular-nums">{COMPANY.phone2}</a>
+            {HAS_EMAIL && <>, <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></>}
           </span>
         </span>
         <span className="flex gap-4">
