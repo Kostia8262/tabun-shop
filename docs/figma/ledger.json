@@ -25,7 +25,7 @@
     "Header.Desktop.Categories": "151:2113",
     "Header.Desktop.Right": "151:2126",
     "Header.Desktop.CatalogButton_hidden": "97:1439",
-    "CatalogMenu": "79:419",
+    "CatalogMenu": "153:16367",
     "Footer": "79:397",
     "Hero": "79:529",
     "Hero.Slider.Desktop": "145:2113",
@@ -40,22 +40,31 @@
     "CheckoutForm": "80:1324",
     "MobileMenu": "80:1325",
     "CookieBanner": "89:1361",
-    "StickyBuyBar": "89:1379"
+    "StickyBuyBar": "89:1379",
+    "CatalogMenu.Women": "79:419",
+    "CatalogMenu.Men": "153:16020",
+    "CatalogMenu.Warm": "153:16048",
+    "CatalogMenu.Motifs": "153:16076",
+    "Header.Mobile": "79:265",
+    "Header.Mobile.Favorites": "153:15797"
   },
   "frames": {
     "_note": "Кадры шаблонов на 81:2 называются «NN Экран · Desktop|Mobile[ · стан]» — искать по имени; id ниже — из памяти, сверить при разведке.",
     "menu_open_desktop": "84:4493",
-    "search_dropdown_desktop": "84:4625"
+    "search_dropdown_desktop": "84:4625",
+    "home_desktop": "84:3925",
+    "home_mobile": "84:4209"
   },
   "gotchas": [
     "Jost в Figma без украинской «І/і»: глиф пропадает, текст в узле верный — не чинить, сообщать.",
-    "Header 79:293, Hero 79:529, Logo 75:767 — общие мастера с инстансами во всех кадрах: правка только по полям пункта и по явным id."
+    "Header 79:293, Hero 79:529, Logo 75:767 — общие мастера с инстансами во всех кадрах: правка только по полям пункта и по явным id.",
+    "Инстанс ProductCard 78:214: высоту Media при изменении ширины карточки поменять нельзя — держать натуральные 312 (L) / 171 (S)."
   ],
   "sync": {
-    "commit": "901bdf07cd4a4ec65c38c7e25d07a0bab46d6699",
-    "short": "901bdf0",
-    "date": "2026-12-25T11:22:08Z",
-    "branch": "master",
-    "note": "палитра ліс+коньяк, Cormorant+Jost, шапка D с категориями, логотип, слайдер (Figma 25.12); остаток — docs/figma-todo.md"
+    "commit": "3f1851fd807c571936d6fc7659dc21fde992e7b5",
+    "short": "3f1851f",
+    "date": "2026-12-25T11:40:41Z",
+    "branch": "HEAD",
+    "note": "меню-варианты, шапка M, слайдер из двух, карточка 8:9, главная без подписки (Figma 25.12)"
   }
 }
