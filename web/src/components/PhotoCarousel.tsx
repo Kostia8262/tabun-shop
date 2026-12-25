@@ -8,7 +8,8 @@ import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 import { ProductImage } from "./ProductCard";
 
-const ZOOM = 2.2, LENS = 200, DRAG = 8; // px — поріг, після якого це вже перетягування, а не клік
+// Лупа 300 px, збільшення ×1,6 (власник 25.12: більша лінза, слабше наближення). Лише миша — див. matchMedia нижче.
+const ZOOM = 1.6, LENS = 300, DRAG = 8; // px — поріг, після якого це вже перетягування, а не клік
 
 export function PhotoCarousel({ product: p, className = "" }: { product: Product; className?: string }) {
   const { lang, t } = useLang();
