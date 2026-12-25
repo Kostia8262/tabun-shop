@@ -10,7 +10,7 @@ const DETAILS =
   "[&[open]::details-content]:h-auto motion-reduce:[&::details-content]:transition-none";
 
 const SUMMARY =
-  "flex cursor-pointer list-none items-start justify-between gap-4 text-fg [&::-webkit-details-marker]:hidden " +
+  "flex cursor-pointer list-none items-start justify-between gap-4 text-fg transition-colors hover:text-accent [&::-webkit-details-marker]:hidden " +
   "focus-visible:rounded-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
 const V = {

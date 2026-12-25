@@ -78,12 +78,12 @@ export function Footer() {
           <span>© 2026 {COMPANY.brand}. {t({ uk: "Всі права захищені.", en: "All rights reserved." })}</span>
           <span>
             {en ? `${COMPANY_EN.sellerShort}, tax ID ${COMPANY.taxId}, ${COMPANY_EN.addressShort}` : `${COMPANY.seller}, ІПН ${COMPANY.taxId}, м. Дніпро, пр. О. Поля 28а`},{" "}
-            <a href={COMPANY.phoneHref} className="tabular-nums">{COMPANY.phone}</a>,{" "}
-            <a href={COMPANY.phone2Href} className="tabular-nums">{COMPANY.phone2}</a>
-            {HAS_EMAIL && <>, <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></>}
+            <a href={COMPANY.phoneHref} className="tabular-nums transition-colors hover:text-accent">{COMPANY.phone}</a>,{" "}
+            <a href={COMPANY.phone2Href} className="tabular-nums transition-colors hover:text-accent">{COMPANY.phone2}</a>
+            {HAS_EMAIL && <>, <a href={`mailto:${COMPANY.email}`} className="transition-colors hover:text-accent">{COMPANY.email}</a></>}
           </span>
         </span>
-        <span className="flex gap-4">
+        <span className="flex gap-4 [&_a]:transition-colors [&_a:hover]:text-accent">
           <Link href={href("/legal/offer")}>{t({ uk: "Публічна оферта", en: "Terms of sale" })}</Link>
           <Link href={href("/legal/privacy")}>{t({ uk: "Конфіденційність", en: "Privacy" })}</Link>
           <Link href={href("/legal/cookies")}>Cookies</Link>

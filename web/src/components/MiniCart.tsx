@@ -20,11 +20,11 @@ export function QtyControl({ slug, size, qty }: { slug: string; size: Size; qty:
   const max = Math.min(5, p?.stock[size] ?? 1);
   return (
     <div className="inline-flex h-9 items-center rounded-s border border-line">
-      <button className="grid h-9 w-9 place-items-center disabled:text-disabled-fg" disabled={qty <= 1} aria-label={t({ uk: "Менше", en: "Decrease" })} onClick={() => setQty(slug, size, qty - 1)}>
+      <button className="grid h-9 w-9 place-items-center rounded-s transition-colors enabled:hover:bg-fg/10 disabled:text-disabled-fg" disabled={qty <= 1} aria-label={t({ uk: "Менше", en: "Decrease" })} onClick={() => setQty(slug, size, qty - 1)}>
         <Icon name="minus" size={18} />
       </button>
       <span className="body-s w-6 text-center font-bold" aria-live="polite">{qty}</span>
-      <button className="grid h-9 w-9 place-items-center disabled:text-disabled-fg" disabled={qty >= max} aria-label={t({ uk: "Більше", en: "Increase" })} onClick={() => setQty(slug, size, qty + 1)}>
+      <button className="grid h-9 w-9 place-items-center rounded-s transition-colors enabled:hover:bg-fg/10 disabled:text-disabled-fg" disabled={qty >= max} aria-label={t({ uk: "Більше", en: "Increase" })} onClick={() => setQty(slug, size, qty + 1)}>
         <Icon name="plus" size={18} />
       </button>
     </div>
@@ -41,7 +41,7 @@ export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: 
   const fav = favorites.includes(slug);
   return (
     <div className="flex gap-4 py-4">
-      <Link href={href(`/product/${slug}`)} className={`${compact ? "h-[100px] w-20" : "h-[140px] w-28"} shrink-0 overflow-hidden rounded-s bg-surface-alt`}>
+      <Link href={href(`/product/${slug}`)} className={`${compact ? "h-[100px] w-20" : "h-[140px] w-28"} shrink-0 overflow-hidden rounded-s bg-surface-alt transition-opacity hover:opacity-80`}>
         <ProductImage product={p} />
       </Link>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -66,7 +66,7 @@ export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: 
           <label className="caption flex items-center gap-1 text-fg-muted">
             {t({ uk: "Розмір", en: "Size" })}
             <select value={size} onChange={(e) => changeSize(slug, size, e.target.value as Size)} aria-label={t({ uk: `Розмір ${tx.name}`, en: `Size, ${tx.name}` })}
-              className="h-10 rounded-s border border-line bg-surface px-2 font-bold text-fg max-lg:text-[16px]">
+              className="h-10 cursor-pointer rounded-s border border-line bg-surface px-2 font-bold text-fg transition-colors hover:border-line-strong hover:bg-surface-alt max-lg:text-[16px]">
               {SIZES.map((s) => <option key={s} value={s} disabled={s !== size && p.stock[s] <= 0}>{s}{s !== size && p.stock[s] <= 0 ? t({ uk: " — немає", en: " — sold out" }) : ""}</option>)}
             </select>
           </label>

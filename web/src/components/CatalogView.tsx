@@ -92,7 +92,7 @@ function Group({ title, count, children, open: initial = true }: { title: string
   const [open, setOpen] = useState(initial);
   return (
     <div className="border-b border-line py-4">
-      <button className="flex w-full items-center justify-between body-s font-bold" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button className="flex w-full items-center justify-between body-s font-bold transition-colors hover:text-accent" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>{title}{count ? <span className="caption ml-1 font-normal text-fg-subtle">({count})</span> : null}</span>
         <Icon name={open ? "minus" : "plus"} size={18} />
       </button>
@@ -258,7 +258,7 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
         <div className="flex items-center gap-2">
           <label className="body-s flex items-center gap-2">
             <span className="hidden text-fg-muted sm:inline">{t.sort}:</span>
-            <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="h-9 max-w-[160px] rounded-s border border-line bg-surface px-2 font-bold sm:max-w-none">
+            <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="h-9 max-w-[160px] cursor-pointer rounded-s border border-line transition-colors hover:border-line-strong hover:bg-surface-alt bg-surface px-2 font-bold sm:max-w-none">
               {(Object.keys(SORTS) as SortKey[]).map((k) => (
                 <option key={k} value={k}>{sorts[k]}</option>
               ))}

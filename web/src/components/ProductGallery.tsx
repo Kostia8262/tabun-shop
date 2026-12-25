@@ -18,8 +18,8 @@ export function ProductGallery({ slug }: { slug: string }) {
     <div>
       {p.model3d && (
         <div className="mb-3 inline-flex rounded-s border border-line bg-surface p-1" role="tablist">
-          <button role="tab" aria-selected={mode === "photo"} onClick={() => setMode("photo")} className={`btn btn-s rounded-xs ${mode === "photo" ? "btn-primary" : ""}`}>{t({ uk: "Фото", en: "Photos" })}</button>
-          <button role="tab" aria-selected={mode === "3d"} onClick={() => setMode("3d")} className={`btn btn-s rounded-xs ${mode === "3d" ? "btn-primary" : ""}`}>
+          <button role="tab" aria-selected={mode === "photo"} onClick={() => setMode("photo")} className={`btn btn-s rounded-xs ${mode === "photo" ? "btn-primary" : "hover:bg-surface-alt"}`}>{t({ uk: "Фото", en: "Photos" })}</button>
+          <button role="tab" aria-selected={mode === "3d"} onClick={() => setMode("3d")} className={`btn btn-s rounded-xs ${mode === "3d" ? "btn-primary" : "hover:bg-surface-alt"}`}>
             <Icon name="cube" size={18} /> {t({ uk: "3D-примірка", en: "3D view" })}
           </button>
         </div>

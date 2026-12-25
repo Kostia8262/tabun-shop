@@ -38,7 +38,7 @@ export function PayButtons() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
         {(["mono", "wfp"] as const).map((p) => (
-          <button key={p} type="button" onClick={() => open(p)} className="btn btn-secondary btn-m gap-3 bg-surface px-4">
+          <button key={p} type="button" onClick={() => open(p)} className="btn btn-secondary btn-m gap-3 bg-surface px-4 hover:bg-surface-alt">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p === "mono" ? "/pay/plata.svg" : "/pay/wayforpay.png"} alt={NAMES[p]} width={p === "mono" ? 77 : 79} height={16} className="h-4 w-auto" />
             <span>{label}</span>

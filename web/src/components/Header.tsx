@@ -93,8 +93,8 @@ export function Header() {
           <div className="flex items-center gap-4 whitespace-nowrap xl:gap-6">
             <LangSwitch />
             <span className="hidden xl:inline">10:00 – 19:00</span>
-            <a href={COMPANY.phoneHref} className="font-bold tabular-nums text-fg">{COMPANY.phone}</a>
-            <a href={COMPANY.phone2Href} className="font-bold tabular-nums text-fg">{COMPANY.phone2}</a>
+            <a href={COMPANY.phoneHref} className="font-bold tabular-nums text-fg transition-colors hover:text-accent">{COMPANY.phone}</a>
+            <a href={COMPANY.phone2Href} className="font-bold tabular-nums text-fg transition-colors hover:text-accent">{COMPANY.phone2}</a>
           </div>
         </div>
       </div>
@@ -121,7 +121,7 @@ export function Header() {
               ))}
             </nav>
           </div>
-          <Link href={href("/")} aria-label={t({ uk: "TABUN — на головну", en: "TABUN — home" })} className="shrink-0 lg:justify-self-center" onMouseEnter={() => closeMenu()}>
+          <Link href={href("/")} aria-label={t({ uk: "TABUN — на головну", en: "TABUN — home" })} className="shrink-0 transition-opacity hover:opacity-70 lg:justify-self-center" onMouseEnter={() => closeMenu()}>
             <Logo />
           </Link>
           <div className="ml-auto flex min-w-0 items-center justify-end gap-3 lg:ml-0" onMouseEnter={() => closeMenu()}>

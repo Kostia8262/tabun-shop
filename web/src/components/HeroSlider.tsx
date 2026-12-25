@@ -124,10 +124,10 @@ export function HeroSlider({ slugs, slides: uploaded = [], className = "" }: { s
       {n > 1 && (
         <>
           <div className="absolute bottom-4 right-4 z-[2] flex gap-2 lg:bottom-5 lg:right-5">
-            <button type="button" onClick={() => go(i - 1)} className="icon-btn bg-surface/90 text-fg hover:bg-surface" aria-label={t({ uk: "Попередній слайд", en: "Previous slide" })}>
+            <button type="button" onClick={() => go(i - 1)} className="icon-btn bg-surface/90 text-fg transition-colors hover:bg-primary hover:text-on-primary" aria-label={t({ uk: "Попередній слайд", en: "Previous slide" })}>
               <Icon name="chevronLeft" size={18} />
             </button>
-            <button type="button" onClick={() => go(i + 1)} className="icon-btn bg-surface/90 text-fg hover:bg-surface" aria-label={t({ uk: "Наступний слайд", en: "Next slide" })}>
+            <button type="button" onClick={() => go(i + 1)} className="icon-btn bg-surface/90 text-fg transition-colors hover:bg-primary hover:text-on-primary" aria-label={t({ uk: "Наступний слайд", en: "Next slide" })}>
               <Icon name="chevronRight" size={18} />
             </button>
           </div>
@@ -140,9 +140,9 @@ export function HeroSlider({ slugs, slides: uploaded = [], className = "" }: { s
                 aria-selected={k === i}
                 aria-label={`${k + 1} / ${n}: ${label(s, k)}`}
                 onClick={() => go(k)}
-                className="grid h-6 place-items-center px-0.5"
+                className="group grid h-6 place-items-center px-0.5"
               >
-                <span className={`block h-1 rounded-xs transition-[width,background-color] duration-300 ease-[var(--ease-out)] ${k === i ? "w-8 bg-fg/70" : "w-4 bg-fg/25 hover:bg-fg/45"}`} />
+                <span className={`block h-1 rounded-xs transition-[width,background-color] duration-300 ease-[var(--ease-out)] ${k === i ? "w-8 bg-fg/70" : "w-4 bg-fg/25 group-hover:w-6 group-hover:bg-fg/50"}`} />
               </button>
             ))}
           </div>

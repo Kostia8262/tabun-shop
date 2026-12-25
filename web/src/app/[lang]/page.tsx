@@ -19,7 +19,8 @@ import { Accordion } from "@/components/Accordion";
 const price = formatPrice;
 const sizeRange = `${SIZES[0]}–${SIZES[SIZES.length - 1]}`;
 // Перший і останній рядок таблиці розмірів: розмір, UA, обхват грудей.
-const SIZE_ROWS = [SIZE_TABLE[0], SIZE_TABLE[SIZE_TABLE.length - 1]];
+// Крайні розміри для тексту картки «Розміри»: S — UA 44, XXL — UA 52 (з SIZE_TABLE, як на сторінці /sizes).
+const [SIZE_MIN, SIZE_MAX] = [SIZE_TABLE[0], SIZE_TABLE[SIZE_TABLE.length - 1]];
 
 const ukModels = (n: number) => {
   const d = n % 10, h = n % 100;
@@ -41,8 +42,8 @@ const T = {
     models: ukModels,
     sureTitle: "Розмір і доставка",
     sizesTitle: `Розміри ${sizeRange}`,
-    sizeHead: ["Розмір", "UA", "Груди, см"],
-    sizesTip: "Між двома розмірами? Носитимете на светр чи худі — беріть більший.",
+    sizesFit: `Вестерн-крій: сідає вільно, але не мішкувато. П’ять розмірів — від ${SIZE_MIN[0]} (UA\u00a0${SIZE_MIN[1]}) до ${SIZE_MAX[0]} (UA\u00a0${SIZE_MAX[1]}), обхват грудей ${SIZE_MIN[2].split("–")[0]}–${SIZE_MAX[2].split("–")[1]} см.`,
+    sizesTip: "Між двома розмірами — на светр чи худі беріть більший. Не вгадали — обміняємо.",
     sizesLink: "Таблиця розмірів",
     shipTitle: "Відправка за 1–2 дні",
     ship: `Нова пошта довезе за 1–3 дні, Укрпошта — за 3–5 днів. Для замовлень від ${price(FREE_SHIPPING_FROM)} доставку оплачуємо ми.`,
@@ -93,8 +94,8 @@ const T = {
     models: (n: number) => `${n} ${n === 1 ? "style" : "styles"}`,
     sureTitle: "Sizing and delivery",
     sizesTitle: `Sizes ${sizeRange}`,
-    sizeHead: ["Size", "UA", "Chest, cm"],
-    sizesTip: "Between two sizes? Planning to wear it over a jumper or hoodie — size up.",
+    sizesFit: `Western cut: a relaxed fit without being baggy. Five sizes, from ${SIZE_MIN[0]} (UA\u00a0${SIZE_MIN[1]}) to ${SIZE_MAX[0]} (UA\u00a0${SIZE_MAX[1]}), chest ${SIZE_MIN[2].split("–")[0]}–${SIZE_MAX[2].split("–")[1]} cm.`,
+    sizesTip: "Between two sizes? Wearing it over a jumper or hoodie — size up. Wrong fit — we’ll exchange it.",
     sizesLink: "Size guide",
     shipTitle: "Ships in 1–2 days",
     ship: `Nova Poshta takes 1–3 days, Ukrposhta 3–5 days. For orders from ${price(FREE_SHIPPING_FROM)} delivery is on us.`,
@@ -168,23 +169,8 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       icon: "ruler", title: t.sizesTitle, href: "/sizes", link: t.sizesLink,
       body: (
         <>
-          <table className="body-s w-full tabular-nums">
-            <thead>
-              <tr className="caption text-fg-subtle">
-                {t.sizeHead.map((c) => <th key={c} scope="col" className="pb-2 text-left font-medium">{c}</th>)}
-              </tr>
-            </thead>
-            <tbody>
-              {SIZE_ROWS.map(([s, ua, chest]) => (
-                <tr key={s} className="border-t border-line">
-                  <th scope="row" className="py-2 text-left font-bold">{s}</th>
-                  <td className="py-2">{ua}</td>
-                  <td className="py-2">{chest}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="body-s mt-4 text-fg-muted">{t.sizesTip}</p>
+          <p className="body-s text-fg-muted">{t.sizesFit}</p>
+          <p className="body-s mt-3 text-fg-muted">{t.sizesTip}</p>
         </>
       ),
     },

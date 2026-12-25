@@ -113,19 +113,19 @@ export function PhotoCarousel({ product: p, className = "" }: { product: Product
         {n > 1 && (
           <>
             <button type="button" onClick={() => go(idx - 1)} onPointerDown={(e) => e.stopPropagation()} aria-label={t({ uk: "Попереднє фото", en: "Previous photo" })}
-              className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-fg shadow-sm transition-opacity hover:bg-surface lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100">
+              className="absolute left-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-fg shadow-sm transition-[opacity,background-color,color] hover:bg-primary hover:text-on-primary lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100">
               <Icon name="chevronRight" size={20} className="rotate-180" />
             </button>
             <button type="button" onClick={() => go(idx + 1)} onPointerDown={(e) => e.stopPropagation()} aria-label={t({ uk: "Наступне фото", en: "Next photo" })}
-              className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-fg shadow-sm transition-opacity hover:bg-surface lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100">
+              className="absolute right-3 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-surface/90 text-fg shadow-sm transition-[opacity,background-color,color] hover:bg-primary hover:text-on-primary lg:opacity-0 lg:group-hover:opacity-100 lg:focus-visible:opacity-100">
               <Icon name="chevronRight" size={20} />
             </button>
             <div className="absolute inset-x-0 bottom-3 flex justify-center gap-1" onPointerDown={(e) => e.stopPropagation()}>
               {Array.from({ length: n }, (_, i) => (
                 // зона натискання 24×24, видима точка — смужка
                 <button key={i} type="button" onClick={() => go(i)} aria-label={`${t({ uk: "Фото", en: "Photo" })} ${i + 1}`} aria-current={i === idx}
-                  className="grid h-6 w-8 place-items-center">
-                  <span className={`block h-2 w-6 rounded-full transition-[scale,background-color] duration-[250ms] ${i === idx ? "bg-fg" : "scale-x-[.34] bg-fg/30"}`} />
+                  className="group grid h-6 w-8 place-items-center">
+                  <span className={`block h-2 w-6 rounded-full transition-[scale,background-color] duration-[250ms] ${i === idx ? "bg-fg" : "scale-x-[.34] bg-fg/30 group-hover:scale-x-50 group-hover:bg-fg/60"}`} />
                 </button>
               ))}
             </div>
