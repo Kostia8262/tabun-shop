@@ -307,7 +307,10 @@ export default async function Home({ params }: { params: Promise<{ lang: string 
       </section>
 
       {/* 6. Вишивка на замовлення — друга воронка. Тезиси — дослівно з /custom і faq.ts. */}
-      <section className="bg-primary section-y text-on-primary" aria-labelledby="home-custom">
+      <section className="relative isolate overflow-hidden bg-primary section-y text-on-primary" aria-labelledby="home-custom">
+        {/* Фон — степ із пагорбами над річкою (настрій Кільчені). Декор: alt порожній, затемнення кольором секції. */}
+        <img src="/home/steppe.jpg" alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_45%]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-primary/80 lg:bg-[linear-gradient(90deg,color-mix(in_oklab,var(--color-primary)_80%,transparent)_0%,color-mix(in_oklab,var(--color-primary)_42%,transparent)_100%)]" />
         <div className="container-ws grid gap-10 lg:grid-cols-2 lg:gap-16">
           <div className="fade-up">
             <p className="label-s text-on-primary/80">{t.customLabel}</p>
