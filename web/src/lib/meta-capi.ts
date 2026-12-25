@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { normPhone } from "./customer";
+import { COMPANY } from "./company";
 
 // Серверна половина пікселя Meta (Conversions API) — контракт ~/claude-memory/toolkit/rules/meta-tracking.md.
 // Та сама подія, що й пікселем у браузері, з тим самим event_id — Meta склеює їх в одну.
@@ -15,10 +16,21 @@ export type MetaIn = { fbp?: string; fbc?: string; url?: string };
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
 
-/** Чистить об'єкт meta з тіла запиту: лише рядки потрібної довжини. */
+// Формат cookie Meta: fb.<субдомен>.<мс>.<значення>. Інше — не наше, у Meta не шлемо (аудит безпеки 25.12, Г-2).
+const FB_COOKIE = /^fb\.\d\.\d{10,13}\.[\w.-]{1,250}$/;
+// Адреса сторінки — лише свого сайту (домен з lib/company.ts), інакше в Meta піде будь-що з тіла запиту.
+function ownUrl(v: string) {
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" && (u.hostname === COMPANY.site || u.hostname.endsWith("." + COMPANY.site)) ? u.href.slice(0, 500) : "";
+  } catch { return ""; }
+}
+
+/** Чистить об'єкт meta з тіла запиту: лише рядки свого формату. */
 export function cleanMeta(raw: unknown): MetaIn {
   const m = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  return { fbp: clip(m.fbp, 120), fbc: clip(m.fbc, 300), url: clip(m.url, 500) };
+  const fbp = clip(m.fbp, 120), fbc = clip(m.fbc, 300);
+  return { fbp: FB_COOKIE.test(fbp) ? fbp : "", fbc: FB_COOKIE.test(fbc) ? fbc : "", url: ownUrl(clip(m.url, 2000)) };
 }
 
 export function sendMetaEvent(ev: {
@@ -45,9 +57,10 @@ export function sendMetaEvent(ev: {
   };
   if (ev.meta.url) data.event_source_url = ev.meta.url;
   if (ev.custom) data.custom_data = ev.custom;
-  const body: Record<string, unknown> = { data: [data] };
+  // Токен — у тілі, а не в адресі: адреси пишуть проксі й логи (аудит безпеки 25.12, Г-1).
+  const body: Record<string, unknown> = { data: [data], access_token: TOKEN };
   if (TEST) body.test_event_code = TEST;
-  void fetch(`https://graph.facebook.com/v23.0/${PIXEL}/events?access_token=${encodeURIComponent(TOKEN)}`, {
+  void fetch(`https://graph.facebook.com/v23.0/${PIXEL}/events`, {
     method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000),
   })
     .then(async (r) => { if (!r.ok) console.error("[meta-capi]", ev.name, r.status, (await r.text().catch(() => "")).slice(0, 300)); })
