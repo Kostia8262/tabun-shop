@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Icon, Logo } from "./Icon";
 import { COMPANY, COMPANY_EN } from "@/lib/company";
 import { SubscribeForm } from "./SubscribeForm";
+import { PayButtons } from "./PayButtons";
 import { useLang } from "./LangProvider";
 
 const COLS = [
@@ -68,6 +69,9 @@ export function Footer() {
           <p className="caption mt-1 text-fg-muted">{t({ uk: "Раз на місяць: нові куртки й знижки.", en: "Once a month: new jackets and discounts." })}</p>
           <SubscribeForm />
         </div>
+      </div>
+      <div className="container-ws border-t border-line py-6">
+        <PayButtons />
       </div>
       <div className="container-ws flex flex-col gap-2 border-t border-line py-6 caption text-fg-subtle sm:flex-row sm:justify-between">
         <span className="flex flex-col gap-1">
