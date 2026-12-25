@@ -10,6 +10,7 @@ import { Icon } from "./Icon";
 import { ProductImage } from "./ProductCard";
 import { EmptyState } from "./EmptyState";
 import { TrustList } from "./TrustList";
+import { GiftLineRow } from "./GiftCard";
 
 export function QtyControl({ slug, size, qty }: { slug: string; size: Size; qty: number }) {
   const { setQty } = useStore();
@@ -107,7 +108,7 @@ export function FreeShippingBar({ subtotal, onNavigate }: { subtotal: number; on
 }
 
 export function MiniCart() {
-  const { cartOpen, setCartOpen, cart, subtotal, lastAdded } = useStore();
+  const { cartOpen, setCartOpen, cart, subtotal, lastAdded, gifts, giftsTotal, count } = useStore();
   const ref = useDialog<HTMLElement>(cartOpen, () => setCartOpen(false));
   const { lang, href, t } = useLang();
   const { mounted, state } = usePresence(cartOpen, 260);
@@ -120,7 +121,7 @@ export function MiniCart() {
       <div data-state={state} className="anim-overlay absolute inset-0 bg-[var(--ws-overlay)]" onClick={() => setCartOpen(false)} />
       <aside ref={ref} tabIndex={-1} data-state={state} className="anim-drawer-right absolute inset-y-0 right-0 flex w-full flex-col bg-surface shadow-(--ws-shadow-drawer) outline-none sm:w-[440px]">
         <div className="flex h-16 items-center justify-between border-b border-line px-5">
-          <h2 className="h5">{t({ uk: "Кошик", en: "Your bag" })}{cart.length ? ` · ${cart.reduce((n, l) => n + l.qty, 0)}` : ""}</h2>
+          <h2 className="h5">{t({ uk: "Кошик", en: "Your bag" })}{count ? ` · ${count}` : ""}</h2>
           <button className="icon-btn -mr-2" aria-label={t({ uk: "Закрити кошик", en: "Close bag" })} onClick={() => setCartOpen(false)}>
             <Icon name="close" size={22} />
           </button>
@@ -131,7 +132,7 @@ export function MiniCart() {
             {lang === "en" ? `Added: ${ptext(added, "en").name}, size ${lastAdded.size}` : `Додано: «${added.name.replace(/^.*«|».*$/g, "")}», розмір ${lastAdded.size}`}
           </div>
         )}
-        {cart.length === 0 ? (
+        {cart.length === 0 && gifts.length === 0 ? (
           <EmptyState
             className="flex-1 justify-center"
             icon="bag"
@@ -146,12 +147,13 @@ export function MiniCart() {
               {cart.map((l) => (
                 <CartLineRow key={l.slug + l.size} {...l} compact />
               ))}
+              {gifts.map((g) => <GiftLineRow key={g.id} line={g} compact />)}
             </div>
             <div className="space-y-4 border-t border-line p-5">
-              <FreeShippingBar subtotal={subtotal} onNavigate={() => setCartOpen(false)} />
+              {cart.length > 0 && <FreeShippingBar subtotal={subtotal} onNavigate={() => setCartOpen(false)} />}
               <div className="flex items-center justify-between">
                 <span className="body-m">{t({ uk: "Разом", en: "Total" })}</span>
-                <span className="h5">{formatPrice(subtotal)}</span>
+                <span className="h5">{formatPrice(subtotal + giftsTotal)}</span>
               </div>
               <Link href={href("/checkout")} onClick={() => setCartOpen(false)} className="btn btn-primary btn-l w-full">{t({ uk: "Оформити замовлення", en: "Checkout" })}</Link>
               <TrustList lang={lang} variant="compact" />

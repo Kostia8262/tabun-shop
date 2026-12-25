@@ -54,8 +54,9 @@ export const CARRIERS = [
   { id: "ukrposhta", label: "Укрпошта" },
   { id: "intl", label: "Міжнародна" },
   { id: "pickup", label: "Самовивіз" },
+  { id: "digital", label: "Без доставки (сертифікат)" },
 ] as const;
-const CARRIER_EN: Record<string, string> = { np: "Nova Poshta", ukrposhta: "Ukrposhta", intl: "International", pickup: "Pickup" };
+const CARRIER_EN: Record<string, string> = { np: "Nova Poshta", ukrposhta: "Ukrposhta", intl: "International", pickup: "Pickup", digital: "No delivery (gift card)" };
 export const carrierLabel = (c: string, lang: Lang = "uk") => (lang === "en" && CARRIER_EN[c]) || (CARRIERS.find((x) => x.id === c)?.label ?? (c || "—"));
 
 export function trackingUrl(carrier: string, ttn: string) {

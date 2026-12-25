@@ -144,6 +144,32 @@ CREATE TABLE IF NOT EXISTS stock_waitlist (
   channel TEXT                             -- telegram | manual
 );
 CREATE INDEX IF NOT EXISTS stock_waitlist_sku ON stock_waitlist(sku, notified_at);
+-- Подарункові сертифікати. Рядок зʼявляється разом із замовленням (status pending, без коду);
+-- код генерується, коли замовлення позначають оплаченим. Видалення немає — лише status void.
+CREATE TABLE IF NOT EXISTS gift_cards (
+  id INTEGER PRIMARY KEY,
+  code TEXT UNIQUE,                        -- TABUN-XXXX-XXXX; NULL, поки не оплачено
+  amount INTEGER NOT NULL,                 -- номінал, ₴
+  balance INTEGER NOT NULL,                -- залишок, ₴
+  order_id INTEGER NOT NULL,               -- замовлення, яким сертифікат куплено
+  buyer_name TEXT, buyer_phone TEXT, buyer_email TEXT,
+  to_name TEXT, from_name TEXT, message TEXT,
+  recipient TEXT,                          -- e-mail або телефон одержувача (необовʼязково)
+  status TEXT NOT NULL DEFAULT 'pending',  -- pending|active|used|expired|void
+  void_reason TEXT,                        -- order_cancelled | manual: чим анульовано (скасування можна відкотити)
+  issued_at TEXT, expires_at TEXT,
+  created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+  CHECK (balance >= 0 AND balance <= amount)
+);
+CREATE INDEX IF NOT EXISTS gift_cards_order ON gift_cards(order_id);
+-- Рух по балансу: списання в замовленні (amount < 0), повернення при скасуванні (amount > 0).
+CREATE TABLE IF NOT EXISTS gift_card_moves (
+  id INTEGER PRIMARY KEY, card_id INTEGER NOT NULL, order_id INTEGER, amount INTEGER NOT NULL,
+  kind TEXT NOT NULL,                      -- redeem|refund|void|issue
+  at TEXT NOT NULL, by TEXT, note TEXT
+);
+CREATE INDEX IF NOT EXISTS gift_card_moves_card ON gift_card_moves(card_id, id);
+CREATE INDEX IF NOT EXISTS gift_card_moves_order ON gift_card_moves(order_id);
 `;
 
 let db: DatabaseSync | null = null;
@@ -176,6 +202,8 @@ const ADD_COLUMNS: [string, string, string][] = [
   ["orders", "prepaid", "INTEGER NOT NULL DEFAULT 0"], // отримана передоплата, ₴ (для накладеного платежу — 300)
   ["login_requests", "lang", "TEXT"],
   ["variants", "restocked_at", "TEXT"],  // коли розмір знову з'явився після нуля — мітка «Знову в наявності»     // мова сторінки, з якої почали вхід: тексти бота (uk | en)
+  ["orders", "gift_code", "TEXT"],        // сертифікат, яким оплачено частину замовлення
+  ["orders", "gift_amount", "INTEGER NOT NULL DEFAULT 0"], // скільки списано з сертифіката, ₴ (total вже без неї)
 ];
 function migrate(d: DatabaseSync) {
   for (const [table, col, type] of ADD_COLUMNS) {

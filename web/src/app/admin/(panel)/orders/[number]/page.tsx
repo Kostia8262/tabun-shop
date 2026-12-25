@@ -8,6 +8,8 @@ import { Icon } from "@/components/Icon";
 import { CopyButton, NpPanel, OrderEditForm, StatusControls } from "./parts";
 import { npEnabled } from "@/lib/np";
 import { requireAdmin } from "@/lib/auth";
+import { giftsOfOrder } from "@/lib/gift";
+import { giftStatusLabel, isGiftSku } from "@/lib/gift-meta";
 
 export async function generateMetadata({ params }: { params: Promise<{ number: string }> }) {
   return { title: `Замовлення ${(await params).number}` };
@@ -18,6 +20,8 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
   const data = getOrder(decodeURIComponent((await params).number));
   if (!data) notFound();
   const { order: o, items, events } = data;
+  const gifts = giftsOfOrder(o.id);
+  const digital = o.carrier === "digital";
   const attribution = JSON.parse(o.attribution || "{}") as Record<string, string>;
   const margin = o.total - o.cogs - o.fees - o.shipping_cost;
   const shipText = [
@@ -25,7 +29,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
     o.customer_phone,
     `${carrierLabel(o.carrier)}: ${o.city}, ${o.branch}`,
     o.payment === "cod" && !o.paid ? `Накладений платіж: ${o.total - (o.prepaid || 0)} грн${o.prepaid ? ` (передоплата ${o.prepaid} грн)` : ""}` : "Оплачено, без накладеного платежу",
-    `Опис: ${items.map((i) => `куртка джинсова ${i.size}`).join(", ")}; оголошена вартість ${o.total} грн`,
+    `Опис: ${items.map((i) => `куртка джинсова ${i.size}`).join(", ")}; оголошена вартість ${o.total + (o.gift_amount || 0)} грн`,
   ].filter(Boolean).join("\n");
   const track = trackingUrl(o.carrier, o.ttn || "");
   const customer = (
@@ -61,7 +65,9 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             <ul className="divide-y divide-line">
               {items.map((i) => (
                 <li key={i.sku} className="flex items-center justify-between gap-3 py-2.5">
-                  <span className="min-w-0"><Link href={`/product/${i.slug}`} target="_blank" className="body-s font-medium hover:underline">{i.name}</Link><span className="caption block text-fg-subtle">Розмір {i.size} · {i.qty} шт. × {money(i.price)}</span></span>
+                  {isGiftSku(i.sku)
+                    ? <span className="min-w-0"><span className="body-s flex items-center gap-1.5 font-medium"><Icon name="gift" size={16} /> {i.name}</span><span className="caption block text-fg-subtle">Електронний, без складу · {i.qty} шт. × {money(i.price)}</span></span>
+                    : <span className="min-w-0"><Link href={`/product/${i.slug}`} target="_blank" className="body-s font-medium hover:underline">{i.name}</Link><span className="caption block text-fg-subtle">Розмір {i.size} · {i.qty} шт. × {money(i.price)}</span></span>}
                   <span className="body-s shrink-0 font-semibold tabular-nums">{money(i.price * i.qty)}</span>
                 </li>
               ))}
@@ -69,6 +75,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             <dl className="body-s mt-3 space-y-1 border-t border-line pt-3">
               <Row k="Сума товарів" v={money(o.subtotal)} />
               {o.discount > 0 && <Row k={`Знижка${o.promo ? ` (${o.promo})` : ""}`} v={`−${money(o.discount)}`} />}
+              {o.gift_amount > 0 && <Row k={`Сертифікат ${o.gift_code}`} v={`−${money(o.gift_amount)}`} />}
               <Row k="До сплати" v={money(o.total)} strong />
               <Row k="Собівартість" v={money(o.cogs)} muted />
               <Row k="Комісії й доставка" v={money(o.fees + o.shipping_cost)} muted />
@@ -76,7 +83,33 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
             </dl>
           </Card>
 
-          <Card title="Відправка">
+          {gifts.length > 0 && (
+            <Card title="Подарункові сертифікати">
+              <ul className="divide-y divide-line">
+                {gifts.map((g) => (
+                  <li key={g.id} className="py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      {g.code
+                        ? <span className="body-m font-semibold tabular-nums tracking-wide">{g.code}</span>
+                        : <span className="body-s text-fg-subtle">Код зʼявиться, щойно позначите «Оплату отримано»</span>}
+                      <span className="caption rounded-xs bg-surface-alt px-1.5 py-0.5">{giftStatusLabel(g.status)}</span>
+                    </div>
+                    <p className="caption mt-1 text-fg-subtle">
+                      Номінал {money(g.amount)} · залишок {money(g.balance)}{g.expires_at ? ` · діє до ${dtFull(g.expires_at).split(",")[0]}` : ""}
+                    </p>
+                    {(g.to_name || g.from_name || g.recipient) && (
+                      <p className="body-s mt-1">{[g.to_name && `Кому: ${g.to_name}`, g.from_name && `Від: ${g.from_name}`, g.recipient && `Контакт одержувача: ${g.recipient}`].filter(Boolean).join(" · ")}</p>
+                    )}
+                    {g.message && <p className="body-s mt-2 whitespace-pre-line rounded-s bg-surface-alt p-3">{g.message}</p>}
+                    {g.code && <div className="mt-2"><CopyButton text={`Подарунковий сертифікат TABUN\nКод: ${g.code}\nНомінал: ${g.amount} ₴\nДіє до: ${g.expires_at ? dtFull(g.expires_at).split(",")[0] : "—"}${g.message ? `\n\n${g.message}` : ""}\n\nВведіть код під час оформлення замовлення в полі «Промокод або сертифікат».`} /></div>}
+                  </li>
+                ))}
+              </ul>
+              <p className="caption mt-2 text-fg-subtle">Усі сертифікати — у розділі <Link href="/admin/gifts" className="underline">Сертифікати</Link>.</p>
+            </Card>
+          )}
+
+          {!digital && <Card title="Відправка">
             <NpPanel o={o} enabled={npEnabled()} />
             <div className="rounded-s bg-surface-alt p-3">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -90,7 +123,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
               , створіть накладну і впишіть номер нижче — статус зміниться на «Відправлене» кнопкою вище.
             </p>
             {track && <a href={track} target="_blank" rel="noopener noreferrer" className="body-s mt-3 inline-flex items-center gap-1 font-semibold text-primary underline">Відстежити {o.ttn} <Icon name="arrowRight" size={14} /></a>}
-          </Card>
+          </Card>}
 
           <Card title="Дані замовлення">
             <OrderEditForm o={o} />

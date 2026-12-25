@@ -61,6 +61,19 @@ export async function sendEmail(subject: string, text: string) {
   }
 }
 
+// Лист покупцю (код сертифіката тощо) — той самий поштовий акаунт, що й сповіщення адмінці.
+export async function sendEmailTo(to: string, subject: string, text: string) {
+  const m = mailer();
+  if (!m) return "off";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return "no-recipients";
+  try {
+    await m.sendMail({ from: `TABUN <${process.env.SMTP_USER}>`, to, subject, text });
+    return "ok";
+  } catch {
+    return "error";
+  }
+}
+
 const SITE = process.env.SITE_URL || "https://tabun.mycomputer.education";
 
 // Головна точка: записати в адмінку й розіслати. Не чекає на Telegram і пошту довше 5–10 с.

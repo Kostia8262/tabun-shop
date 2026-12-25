@@ -4,6 +4,7 @@ import Link from "next/link";
 import { FREE_SHIPPING_FROM, PRODUCTS, SHIP_ESTIMATE, SHIP_ESTIMATE_EN, formatPrice } from "@/lib/catalog";
 import { useStore } from "@/lib/store";
 import { CartLineRow, FreeShippingBar, UndoRemoved } from "@/components/MiniCart";
+import { GiftLineRow } from "@/components/GiftCard";
 import { ProductGrid } from "@/components/ProductCard";
 import { PageHead } from "@/components/PageHead";
 import { EmptyState } from "@/components/EmptyState";
@@ -27,7 +28,7 @@ const T = {
 };
 
 export default function CartPage() {
-  const { cart, subtotal, ready, count, favorites } = useStore();
+  const { cart, subtotal, ready, count, favorites, gifts, giftsTotal } = useStore();
   const { lang, href } = useLang();
   const t = T[lang];
   const est = (lang === "en" ? SHIP_ESTIMATE_EN : SHIP_ESTIMATE)["np-branch"];
@@ -41,7 +42,7 @@ export default function CartPage() {
     <div className="container-ws pb-[var(--ws-section-y)]">
       <PageHead lang={lang} crumbs={[{ label: t.cart }]} title={<>{t.cart}{count ? ` · ${count}` : ""}</>} className="mb-8" />
       <div className="mb-4 empty:hidden"><UndoRemoved /></div>
-      {!ready ? null : cart.length === 0 ? (
+      {!ready ? null : cart.length === 0 && gifts.length === 0 ? (
         <EmptyState
           className="rounded-m border border-dashed border-line-strong"
           icon="bag"
@@ -58,12 +59,13 @@ export default function CartPage() {
             {cart.map((l) => (
               <CartLineRow key={l.slug + l.size} {...l} />
             ))}
+            {gifts.map((g) => <GiftLineRow key={g.id} line={g} />)}
           </div>
           <aside className="h-fit space-y-4 rounded-m border border-line bg-surface p-6 lg:sticky lg:top-(--ws-sticky-top)">
-            <FreeShippingBar subtotal={subtotal} />
-            <div className="flex justify-between body-s"><span>{t.items} ({count})</span><span>{formatPrice(subtotal)}</span></div>
-            <div className="flex justify-between gap-4 body-s"><span>{t.delivery}</span><span className="text-right text-fg-muted">{subtotal >= FREE_SHIPPING_FROM ? t.free : t.tariff(est)}</span></div>
-            <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-bold">{t.total}</span><span className="h4">{formatPrice(subtotal)}</span></div>
+            {cart.length > 0 && <FreeShippingBar subtotal={subtotal} />}
+            <div className="flex justify-between body-s"><span>{t.items} ({count})</span><span>{formatPrice(subtotal + giftsTotal)}</span></div>
+            {cart.length > 0 && <div className="flex justify-between gap-4 body-s"><span>{t.delivery}</span><span className="text-right text-fg-muted">{subtotal >= FREE_SHIPPING_FROM ? t.free : t.tariff(est)}</span></div>}
+            <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-bold">{t.total}</span><span className="h4">{formatPrice(subtotal + giftsTotal)}</span></div>
             <Link href={href("/checkout")} className="btn btn-primary btn-l w-full">{t.checkout}</Link>
             <Link href={href("/catalog")} className="body-s block text-center text-fg-muted underline underline-offset-4">{t.continue}</Link>
             <TrustList lang={lang} variant="compact" className="border-t border-line pt-4" />

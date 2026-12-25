@@ -15,6 +15,8 @@ import { markNotified, restockFollowUp } from "@/lib/waitlist";
 import { CARRIERS, CHANNELS, CUSTOM_STATUSES, isStatus, PAYMENTS } from "@/lib/shop-meta";
 import { MetaError, saveBadgeSettings, saveProductMeta } from "@/lib/productMeta";
 import { deleteHero, HeroError, reorderHero, saveHeroSlide, setHeroActive } from "@/lib/hero";
+import { GiftError, voidGift } from "@/lib/gift";
+import { sendIssuedGifts } from "@/lib/gift-send";
 
 export type ActionState = { ok?: string; error?: string } | null;
 
@@ -24,7 +26,7 @@ const n = (fd: FormData, k: string) => {
   return v === "" ? null : Math.round(Number(v));
 };
 function fail(e: unknown): ActionState {
-  if (e instanceof ShopError || e instanceof NpError) return { error: e.message };
+  if (e instanceof ShopError || e instanceof NpError || e instanceof GiftError) return { error: e.message };
   console.error(e);
   return { error: "Не вдалося зберегти — спробуйте ще раз" };
 }
@@ -207,7 +209,7 @@ export async function saveOrder(_: ActionState, fd: FormData): Promise<ActionSta
   const number = s(fd, "number", 40);
   const carrier = s(fd, "carrier", 20);
   try {
-    updateOrderFields(number, {
+    const r = updateOrderFields(number, {
       carrier: CARRIERS.some((c) => c.id === carrier) ? carrier : undefined,
       ttn: s(fd, "ttn", 40) || null,
       city: s(fd, "city", 80),
@@ -225,10 +227,30 @@ export async function saveOrder(_: ActionState, fd: FormData): Promise<ActionSta
       paid: fd.get("paid") === "on",
     }, by);
     revalidatePath(`/admin/orders/${number}`);
+    if (r?.issued.length) {
+      revalidatePath("/admin/gifts");
+      void sendIssuedGifts(r.issued, r.order).catch(() => {});
+      return { ok: `Збережено. Випущено сертифікат${r.issued.length > 1 ? "и" : ""}: ${r.issued.map((c) => c.code).join(", ")}` };
+    }
     return { ok: "Збережено" };
   } catch (e) {
     return fail(e);
   }
+}
+
+// ---------- Сертифікати ----------
+
+export async function giftVoidAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const by = await requireAdmin();
+  const id = n(fd, "id");
+  if (!id) return { error: "Немає сертифіката" };
+  try {
+    voidGift(id, s(fd, "note", 200), by);
+  } catch (e) {
+    return fail(e);
+  }
+  revalidatePath("/admin/gifts");
+  return { ok: "Сертифікат анульовано" };
 }
 
 // Ручне замовлення з іншого каналу (Etsy, Instagram, телефон, офлайн).

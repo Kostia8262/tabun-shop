@@ -5,7 +5,7 @@ import { lhref } from "@/lib/i18n";
 // Карта сайту з парами мов (uk — без префікса, en — /en). Поки стенд закритий (robots.txt Disallow,
 // X-Robots-Tag noindex), карта ні на що не впливає — готова до запуску на бойовому домені (SITE_URL).
 const SITE = (process.env.SITE_URL || "https://tabun.mycomputer.education").replace(/\/$/, "");
-const PAGES = ["/", "/catalog", "/custom", "/delivery", "/returns", "/sizes", "/care", "/faq", "/about", "/contacts", "/track", "/legal/offer", "/legal/privacy", "/legal/cookies"];
+const PAGES = ["/", "/catalog", "/custom", "/gift", "/delivery", "/returns", "/sizes", "/care", "/faq", "/about", "/contacts", "/track", "/legal/offer", "/legal/privacy", "/legal/cookies"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [...PAGES, ...PRODUCTS.map((p) => `/product/${p.slug}`)];

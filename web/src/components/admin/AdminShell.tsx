@@ -14,6 +14,7 @@ const NAV = [
   { href: "/admin/hero", label: "Слайдер головної", icon: "grid", desktopOnly: true }, // на телефоні — посиланням у «Ще»
   { href: "/admin/designer", label: "Конструктор", icon: "cube", desktopOnly: true }, // прикидка дизайнів курток у 3D
   { href: "/admin/custom", label: "Вишивка", icon: "needle", badge: "custom" },
+  { href: "/admin/gifts", label: "Сертифікати", icon: "gift", desktopOnly: true }, // на телефоні — посиланням у «Ще»
   { href: "/admin/mailing", label: "Розсилки", icon: "mail", desktopOnly: true },
   { href: "/admin/settings", label: "Налаштування", icon: "settings" },
 ] as const;

@@ -25,12 +25,16 @@ export function ActionForm({
 }) {
   const [state, run] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
+  // onOk часто передають стрілкою, нова на кожному рендері: реагуємо лише на новий результат дії,
+  // інакше після першого успіху onOk спрацьовував на кожен рендер (підтвердження «Так, …» одразу закривалось).
+  const onOkRef = useRef(onOk);
+  onOkRef.current = onOk;
   useEffect(() => {
     if (state?.ok) {
       if (resetOnOk) ref.current?.reset();
-      onOk?.();
+      onOkRef.current?.();
     }
-  }, [state, resetOnOk, onOk]);
+  }, [state, resetOnOk]);
   return (
     <form ref={ref} action={run} className={className}>
       {children}

@@ -5,6 +5,8 @@ import { getProduct, SIZES, type Size } from "./catalog";
 import { getDb, now, skuOf, tx } from "./db";
 import { NEXT_STATUS, stockState, statusLabel } from "./shop-meta";
 import { livePrice } from "./productMeta";
+import { GiftError, createPendingGifts, giftsOnCancel, giftsOnRestore, issueGiftsForOrder, redeemGift, type GiftCard } from "./gift";
+import { GIFT_MAX_PER_ORDER, GIFT_SLUG, giftSku, isGiftAmount, isGiftSku, type GiftLine } from "./gift-meta";
 
 export class ShopError extends Error {
   constructor(message: string, public status = 409) {
@@ -91,6 +93,8 @@ export type OrderInput = {
   customer: { name: string; phone: string; email?: string };
   delivery: { carrier: string; type: string; city: string; branch: string; npCityRef?: string; npWhRef?: string };
   items: { slug: string; size: Size; qty: number; price?: number }[];
+  gifts?: GiftLine[];           // подарункові сертифікати, які купують цим замовленням
+  giftCode?: string;            // сертифікат, яким оплачують частину замовлення
   promo?: string;
   discountPercent?: number;
   comment?: string;
@@ -123,8 +127,15 @@ export function createOrder(input: OrderInput) {
     if (same) same.qty += it.qty;
     else merged.push({ slug: p.slug, size: it.size, qty: it.qty, price, name: p.name, sale: price < p.price });
   }
-  if (!merged.length) throw new ShopError("Кошик порожній", 422);
-  const subtotal = merged.reduce((n, i) => n + i.price * i.qty, 0);
+  const gifts = input.gifts || [];
+  if (gifts.length > GIFT_MAX_PER_ORDER || gifts.some((g) => !isGiftAmount(g.amount))) throw new ShopError("Невірний номінал сертифіката", 422);
+  if (!merged.length && !gifts.length) throw new ShopError("Кошик порожній", 422);
+  // Сертифікат: лише онлайн-оплата (посилки немає — накладений платіж неможливий); не купує інший сертифікат; не разом із промокодом.
+  if (gifts.length && input.channel === "site" && input.payment !== "card") throw new ShopError("Сертифікат оплачується лише карткою онлайн", 422);
+  if (input.giftCode && gifts.length) throw new ShopError("Сертифікатом не можна оплатити інший сертифікат", 422);
+  if (input.giftCode && (input.discountPercent || 0) > 0) throw new ShopError("Сертифікат не поєднується з промокодом", 422);
+  const giftsSum = gifts.reduce((n, g) => n + g.amount, 0);
+  const subtotal = merged.reduce((n, i) => n + i.price * i.qty, 0) + giftsSum;
   // Промокод не діє на товари зі знижкою (рішення власника 24.12): відсоток — лише від рядків за повною ціною.
   const promoBase = merged.reduce((n, i) => n + (i.sale ? 0 : i.price * i.qty), 0);
   const discount = Math.round((promoBase * (input.discountPercent || 0)) / 100);
@@ -166,9 +177,27 @@ export function createOrder(input: OrderInput) {
         throw e;
       }
     }
+    for (const g of gifts)
+      d.prepare("INSERT INTO order_items (order_id, sku, slug, size, name, qty, price, unit_cost) VALUES (?, ?, ?, '—', ?, 1, ?, 0)").run(orderId, giftSku(g.amount), GIFT_SLUG, `Подарунковий сертифікат ${g.amount} ₴`, g.amount);
+    if (gifts.length) createPendingGifts(d, orderId, gifts, input.customer);
+    let total = subtotal - discount, giftUsed = 0, giftCode: string | null = null;
+    if (input.giftCode) {
+      try {
+        const r = redeemGift(d, input.giftCode, total, orderId, input.by);
+        giftUsed = r.amount;
+        giftCode = r.code;
+      } catch (e) {
+        if (e instanceof GiftError) throw new ShopError(e.message, e.status);
+        throw e;
+      }
+      total -= giftUsed;
+      // Сертифікат покрив усю суму — платити нічого.
+      d.prepare("UPDATE orders SET gift_code = ?, gift_amount = ?, total = ?, paid = CASE WHEN ? = 0 THEN 1 ELSE paid END WHERE id = ?").run(giftCode, giftUsed, total, total, orderId);
+    }
     d.prepare("UPDATE orders SET cogs = ? WHERE id = ?").run(cogs, orderId);
     d.prepare("INSERT INTO order_events (order_id, at, kind, note, by) VALUES (?, ?, 'created', ?, ?)").run(orderId, t, statusLabel(status), input.by);
-    return { number, total: subtotal - discount, duplicate: false, orderId, items: merged };
+    if (giftUsed) d.prepare("INSERT INTO order_events (order_id, at, kind, note, by) VALUES (?, ?, 'gift', ?, ?)").run(orderId, t, `Сертифікат ${giftCode}: списано ${giftUsed} ₴`, input.by);
+    return { number, total, duplicate: false, orderId, items: merged, gifts, giftUsed, giftCode };
   });
 }
 
@@ -176,7 +205,7 @@ export type OrderRow = {
   id: number; number: string; channel: string; external_id: string | null; status: string; payment: string; paid: number;
   customer_name: string; customer_phone: string; customer_email: string | null; carrier: string; delivery_type: string; city: string; branch: string; ttn: string | null;
   np_city_ref: string | null; np_wh_ref: string | null; np_doc_ref: string | null; np_status: string | null; np_status_code: string | null; np_checked_at: string | null; prepaid: number;
-  subtotal: number; discount: number; promo: string | null; total: number; currency: string; shipping_cost: number; fees: number; cogs: number;
+  subtotal: number; discount: number; promo: string | null; gift_code: string | null; gift_amount: number; total: number; currency: string; shipping_cost: number; fees: number; cogs: number;
   comment: string | null; manager_note: string | null; attribution: string; created_at: string; updated_at: string;
 };
 export type OrderItem = { sku: string; slug: string; size: string; name: string; qty: number; price: number; unit_cost: number };
@@ -215,6 +244,7 @@ export function setOrderStatus(number: string, to: string, by: string) {
     const items = d.prepare("SELECT sku, qty FROM order_items WHERE order_id = ?").all(o.id) as { sku: string; qty: number }[];
     const m = { orderId: o.id, by };
     for (const i of items) {
+      if (isGiftSku(i.sku)) continue; // сертифікат — не товар складу
       if (from === "reserved" && next === "sold") applyMove(d, i.sku, "ship", -i.qty, -i.qty, m);
       else if (from === "reserved" && next === "none") applyMove(d, i.sku, "release", 0, -i.qty, m);
       else if (from === "sold" && next === "none") applyMove(d, i.sku, "return", i.qty, 0, m);
@@ -222,8 +252,17 @@ export function setOrderStatus(number: string, to: string, by: string) {
       else if (from === "none" && next === "reserved") applyMove(d, i.sku, "reserve", 0, i.qty, m);
       else if (from === "none" && next === "sold") applyMove(d, i.sku, "sale", -i.qty, 0, m);
     }
+    let giftNotes: string[] = [];
+    try {
+      if (from !== "none" && next === "none") giftNotes = giftsOnCancel(d, o.id, by);
+      else if (from === "none" && next !== "none") giftNotes = giftsOnRestore(d, o.id, by);
+    } catch (e) {
+      if (e instanceof GiftError) throw new ShopError(e.message, e.status);
+      throw e;
+    }
     d.prepare("UPDATE orders SET status = ?, updated_at = ? WHERE id = ?").run(to, now(), o.id);
     d.prepare("INSERT INTO order_events (order_id, at, kind, note, by) VALUES (?, ?, 'status', ?, ?)").run(o.id, now(), `${statusLabel(o.status)} → ${statusLabel(to)}`, by);
+    for (const n of giftNotes) d.prepare("INSERT INTO order_events (order_id, at, kind, note, by) VALUES (?, ?, 'gift', ?, ?)").run(o.id, now(), n, by);
     return { id: o.id, status: to };
   });
 }
@@ -244,9 +283,16 @@ export function updateOrderFields(number: string, f: Partial<Pick<OrderRow, "ttn
       else if (k === "prepaid") notes.push(`Передоплата: ${val} ₴`);
       else if (k !== "manager_note" && !k.startsWith("np_")) notes.push(`${k}: ${val ?? "—"}`);
     }
-    if (!sets.length) return;
+    if (!sets.length) return { issued: [] as GiftCard[], order: o };
     d.prepare(`UPDATE orders SET ${sets.join(", ")}, updated_at = ? WHERE id = ?`).run(...args, now(), o.id);
     if (notes.length) d.prepare("INSERT INTO order_events (order_id, at, kind, note, by) VALUES (?, ?, 'edit', ?, ?)").run(o.id, now(), notes.join("; "), by);
+    // Оплату отримано — випускаємо коди куплених сертифікатів (якщо замовлення не скасоване).
+    let issued: GiftCard[] = [];
+    if (f.paid === true && !o.paid && stockState(o.status) !== "none") {
+      issued = issueGiftsForOrder(d, o.id, by);
+      for (const c of issued) d.prepare("INSERT INTO order_events (order_id, at, kind, note, by) VALUES (?, ?, 'gift', ?, ?)").run(o.id, now(), `Випущено сертифікат ${c.code} на ${c.amount} ₴`, by);
+    }
+    return { issued, order: { ...o, customer_email: (f.customer_email !== undefined ? f.customer_email : o.customer_email) as string | null } };
   });
 }
 

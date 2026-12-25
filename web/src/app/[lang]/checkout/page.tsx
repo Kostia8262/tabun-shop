@@ -15,6 +15,7 @@ import { PageHead } from "@/components/PageHead";
 import { EmptyState } from "@/components/EmptyState";
 import { TrustList } from "@/components/TrustList";
 import { useLang } from "@/components/LangProvider";
+import { GiftCardArt } from "@/components/GiftCard";
 
 type DOpts = readonly (readonly ["np-branch" | "np-courier" | "up-branch", string, string])[];
 const T = {
@@ -33,7 +34,12 @@ const T = {
     codHint: (prepay: string, up: boolean, fee: string) =>
       `Передоплата ${prepay} на картку, решта — ${up ? `післяплатою Укрпошти (комісія ${fee})` : `накладеним платежем Нової пошти (комісія ${fee})`}. Передоплата покриває доставку туди й назад, якщо посилку не заберете`,
     comment: "Коментар до замовлення", yourOrder: "Ваше замовлення", pcs: "шт.",
-    promo: "Промокод", apply: "Застосувати", promoBad: "Промокод не діє або вже закінчився", promoOk: (p: number) => `Знижка ${p}% застосована`, promoSale: "Промокод не діє на товари зі знижкою", promoOnlySale: "Промокод не діє на товари зі знижкою — у кошику лише вони",
+    promo: "Промокод або сертифікат", apply: "Застосувати", promoBad: "Промокод не діє або вже закінчився",
+    giftBad: { notFound: "Такого промокоду чи сертифіката немає — перевірте код", pending: "Сертифікат ще не оплачено", used: "Сертифікат уже використано повністю", expired: "Строк дії сертифіката минув", void: "Сертифікат анульовано", tooMany: "Забагато спроб — зачекайте хвилину" } as Record<string, string>,
+    giftOk: (left: string) => `Сертифікат застосовано · залишок після замовлення ${left}`, giftForGift: "Сертифікатом не можна оплатити інший сертифікат — приберіть його з кошика або введіть код в іншому замовленні",
+    giftNoPromo: "Сертифікат не поєднується з промокодом", giftRow: "Сертифікат", giftName: (a: string) => `Подарунковий сертифікат ${a}`, giftSub: "Електронний код · без доставки",
+    giftOnlyCard: "Сертифікат оплачується лише карткою онлайн", giftEmailHint: "Сюди надішлемо код сертифіката", payment2: "2. Оплата", noDelivery: "не потрібна",
+    giftCallback: "Менеджер звʼяжеться для оплати, після неї надішлемо код", promoOk: (p: number) => `Знижка ${p}% застосована`, promoSale: "Промокод не діє на товари зі знижкою", promoOnlySale: "Промокод не діє на товари зі знижкою — у кошику лише вони",
     items: "Товари", discount: "Знижка", shipping: "Доставка", prepayNow: "Передоплата зараз", onDelivery: "При отриманні", plusFee: "+ комісія",
     toPay: "До сплати", agreePre: "Погоджуюсь з ", offer: "публічною офертою", and: " та ", privacy: "політикою конфіденційності", agreePost: "",
     sending: "Надсилаємо…", confirm: "Підтвердити замовлення", callback: "Менеджер зателефонує протягом години в робочий час",
@@ -53,7 +59,12 @@ const T = {
     codHint: (prepay: string, up: boolean, fee: string) =>
       `${prepay} prepayment by card, the rest as ${up ? `Ukrposhta cash on delivery (fee ${fee})` : `Nova Poshta cash on delivery (fee ${fee})`}. The prepayment covers shipping both ways if the parcel isn't collected`,
     comment: "Order notes", yourOrder: "Your order", pcs: "pcs",
-    promo: "Promo code", apply: "Apply", promoBad: "This promo code isn't valid or has expired", promoOk: (p: number) => `${p}% discount applied`, promoSale: "Promo codes don't apply to discounted items", promoOnlySale: "Promo codes don't apply to discounted items, and your bag has only those",
+    promo: "Promo code or gift card", apply: "Apply", promoBad: "This promo code isn't valid or has expired",
+    giftBad: { notFound: "We can't find this promo code or gift card. Please check it", pending: "This gift card hasn't been paid for yet", used: "This gift card has been fully used", expired: "This gift card has expired", void: "This gift card has been cancelled", tooMany: "Too many attempts, please wait a minute" } as Record<string, string>,
+    giftOk: (left: string) => `Gift card applied · ${left} left after this order`, giftForGift: "A gift card can't be used to buy another gift card. Remove it from your bag or use the code in a separate order",
+    giftNoPromo: "A gift card can't be combined with a promo code", giftRow: "Gift card", giftName: (a: string) => `Gift card ${a}`, giftSub: "E-code · nothing to ship",
+    giftOnlyCard: "Gift cards can only be paid by card online", giftEmailHint: "We'll send the gift card code here", payment2: "2. Payment", noDelivery: "not needed",
+    giftCallback: "Our manager will be in touch about payment, then we'll send the code", promoOk: (p: number) => `${p}% discount applied`, promoSale: "Promo codes don't apply to discounted items", promoOnlySale: "Promo codes don't apply to discounted items, and your bag has only those",
     items: "Items", discount: "Discount", shipping: "Delivery", prepayNow: "Prepayment now", onDelivery: "On delivery", plusFee: "+ fee",
     toPay: "Total", agreePre: "I agree to the ", offer: "public offer", and: " and the ", privacy: "privacy policy", agreePost: "",
     sending: "Sending…", confirm: "Place order", callback: "Our manager will call you within an hour during working hours",
@@ -78,26 +89,32 @@ export default function CheckoutPage() {
   const t = T[lang];
   const SHIP = lang === "en" ? SHIP_ESTIMATE_EN : SHIP_ESTIMATE;
   const FEE = lang === "en" ? COD_FEE_EN : COD_FEE;
-  const { cart, subtotal, ready, clear, account } = useStore();
+  const { cart, subtotal, ready, clear, account, gifts, giftsTotal } = useStore();
+  const hasGifts = gifts.length > 0, giftsOnly = hasGifts && cart.length === 0; // лише сертифікати — посилки немає
   const acc = account; // дані з кабінету підставляємо; поля перемальовуються, коли кабінет підтягнувся (key)
   const [delivery, setDelivery] = useState<"np-branch" | "np-courier" | "up-branch">("np-branch");
   const [payment, setPayment] = useState<"card" | "cod">("card");
   const [promo, setPromo] = useState("");
-  const [promoState, setPromoState] = useState<{ code: string; percent: number } | "bad" | null>(null);
+  const [promoState, setPromoState] = useState<{ kind: "promo"; code: string; percent: number } | { kind: "gift"; code: string; balance: number } | { kind: "bad"; msg: string } | null>(null);
+  const pay = hasGifts ? "card" : payment; // сертифікат — лише карткою онлайн
   const [errors, setErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
 
   // Промокод — лише на товари за повною ціною (як на сервері у createOrder); акційні не знижуються вдруге.
   const promoBase = cart.reduce((n, l) => { const p = getProduct(l.slug); return n + (p && !(p.oldPrice && p.oldPrice > p.price) ? p.price * l.qty : 0); }, 0);
   const hasSale = cart.some((l) => { const p = getProduct(l.slug); return !!(p?.oldPrice && p.oldPrice > p.price); });
-  const discount = promoState && promoState !== "bad" ? Math.round((promoBase * promoState.percent) / 100) : 0;
-  const total = subtotal - discount;
+  const discount = promoState?.kind === "promo" ? Math.round((promoBase * promoState.percent) / 100) : 0;
+  // Сертифікат списує не більше суми товарів; залишок лишається на коді. Купити ним інший сертифікат не можна.
+  const giftUse = promoState?.kind === "gift" && !hasGifts ? Math.min(promoState.balance, subtotal) : 0;
+  const total = subtotal + giftsTotal - discount - giftUse;
 
   const checkPromo = async () => {
     if (!promo.trim()) return;
     const r = await fetch("/api/promo", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code: promo }) }).catch(() => null);
-    const j = r && r.ok ? await r.json() : null;
-    setPromoState(j?.percent ? { code: j.code, percent: j.percent } : "bad");
+    const j = r ? await r.json().catch(() => null) : null;
+    if (j?.kind === "promo") setPromoState({ kind: "promo", code: j.code, percent: j.percent });
+    else if (j?.kind === "gift") setPromoState(hasGifts ? { kind: "bad", msg: t.giftForGift } : { kind: "gift", code: j.code, balance: j.balance });
+    else setPromoState({ kind: "bad", msg: t.giftBad[j?.reason] || (r?.status === 429 ? t.giftBad.tooMany : t.promoBad) });
   };
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -108,8 +125,8 @@ export default function CheckoutPage() {
     if (v("name").length < 2) errs.name = t.errName;
     if (v("phone").replace(/\D/g, "").length < 10) errs.phone = t.errPhone;
     if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) errs.email = t.errEmail;
-    if (!v("city")) errs.city = t.errCity;
-    if (!v("branch")) errs.branch = delivery === "np-courier" ? t.errAddress : t.errBranch;
+    if (!giftsOnly && !v("city")) errs.city = t.errCity;
+    if (!giftsOnly && !v("branch")) errs.branch = delivery === "np-courier" ? t.errAddress : t.errBranch;
     if (!fd.get("agree")) errs.agree = t.errAgree;
     setErrors(errs);
     if (Object.keys(errs).length) {
@@ -121,10 +138,12 @@ export default function CheckoutPage() {
     const body = {
       eventId,
       items: cart,
+      gifts: gifts.map(({ amount, toName, fromName, message, recipient }) => ({ amount, toName, fromName, message, recipient })),
       customer: { name: v("name"), phone: v("phone"), email: v("email") },
-      delivery: { type: delivery, city: v("city"), branch: v("branch"), npCityRef: v("npCityRef"), npWhRef: v("npWhRef") },
-      payment,
-      promo: promoState && promoState !== "bad" ? promoState.code : "",
+      delivery: giftsOnly ? {} : { type: delivery, city: v("city"), branch: v("branch"), npCityRef: v("npCityRef"), npWhRef: v("npWhRef") },
+      payment: pay,
+      promo: promoState?.kind === "promo" ? promoState.code : "",
+      giftCode: giftUse > 0 && promoState?.kind === "gift" ? promoState.code : "",
       comment: v("comment"),
       website: v("website"), // пастка для ботів
       attribution: { ...getAttribution(), lang }, // мова сторінки — у джерелі замовлення
@@ -137,7 +156,7 @@ export default function CheckoutPage() {
       if (!r.ok) throw new Error(j.error || t.sendFail);
       trackPixel("Purchase", { value: j.total, currency: "UAH" }, eventId);
       clear();
-      router.push(href(`/checkout/success?n=${encodeURIComponent(j.number)}`));
+      router.push(href(`/checkout/success?n=${encodeURIComponent(j.number)}${hasGifts ? `&g=${giftsOnly ? 2 : 1}` : ""}`));
     } catch (err) {
       setErrors({ form: (err as Error).message + t.retry(COMPANY.phone) });
       setSending(false);
@@ -163,7 +182,7 @@ export default function CheckoutPage() {
         </div>
       </div>
     );
-  if (cart.length === 0)
+  if (cart.length === 0 && !hasGifts)
     return (
       <div className="container-ws pb-[var(--ws-section-y)]">
         {head}
@@ -188,11 +207,11 @@ export default function CheckoutPage() {
             <Field label={t.name} error={errors.name}><input name="name" defaultValue={acc?.name ?? ""} autoComplete="name" className="input" aria-invalid={!!errors.name} maxLength={80} /></Field>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={t.phone} error={errors.phone} hint={t.phoneHint}><input name="phone" type="tel" defaultValue={acc ? `+${acc.phone}` : ""} autoComplete="tel" placeholder="+380" className="input" aria-invalid={!!errors.phone} maxLength={20} /></Field>
-              <Field label="E-mail" error={errors.email} hint={t.emailHint}><input name="email" type="email" defaultValue={acc?.email ?? ""} autoComplete="email" className="input" aria-invalid={!!errors.email} maxLength={120} /></Field>
+              <Field label="E-mail" error={errors.email} hint={hasGifts ? t.giftEmailHint : t.emailHint}><input name="email" type="email" defaultValue={acc?.email ?? ""} autoComplete="email" className="input" aria-invalid={!!errors.email} maxLength={120} /></Field>
             </div>
           </fieldset>
 
-          <fieldset className="space-y-4">
+          {!giftsOnly && <fieldset className="space-y-4">
             <legend className="h5 mb-4">{t.delivery}</legend>
             {t.abroad && <p className="caption -mt-2 text-fg-subtle">{t.abroad}</p>}
             <div className="grid gap-3 sm:grid-cols-3">
@@ -205,13 +224,14 @@ export default function CheckoutPage() {
             </div>
             <NpAddress key={acc ? "acc" : "anon"} mode={delivery} errors={{ city: errors.city, branch: errors.branch }}
               initial={acc && delivery === "np-branch" ? { city: acc.city ?? "", branch: acc.branch ?? "", cityRef: acc.npCityRef ?? "", whRef: acc.npWhRef ?? "" } : undefined} />
-          </fieldset>
+          </fieldset>}
 
           <fieldset className="space-y-3">
-            <legend className="h5 mb-4">{t.payment}</legend>
-            {([["card", t.card, t.cardHint], ["cod", t.cod, t.codHint(formatPrice(COD_PREPAY), delivery === "up-branch", delivery === "up-branch" ? FEE.up : FEE.np)]] as const).map(([k, label, d]) => (
-              <label key={k} className={`flex cursor-pointer gap-3 rounded-s border p-4 ${payment === k ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
-                <input type="radio" name="payment" checked={payment === k} onChange={() => setPayment(k)} className="mt-1 accent-[var(--ws-primary)]" />
+            <legend className="h5 mb-4">{giftsOnly ? t.payment2 : t.payment}</legend>
+            {hasGifts && <p className="caption -mt-2 text-fg-subtle">{t.giftOnlyCard}</p>}
+            {([["card", t.card, t.cardHint], ["cod", t.cod, t.codHint(formatPrice(COD_PREPAY), delivery === "up-branch", delivery === "up-branch" ? FEE.up : FEE.np)]] as const).filter(([k]) => !hasGifts || k === "card").map(([k, label, d]) => (
+              <label key={k} className={`flex cursor-pointer gap-3 rounded-s border p-4 ${pay === k ? "border-primary bg-primary-soft" : "border-line bg-surface"}`}>
+                <input type="radio" name="payment" checked={pay === k} onChange={() => setPayment(k)} className="mt-1 accent-[var(--ws-primary)]" />
                 <span><span className="body-s block font-bold">{label}</span><span className="caption text-fg-subtle">{d}</span></span>
               </label>
             ))}
@@ -234,6 +254,13 @@ export default function CheckoutPage() {
                 </li>
               );
             })}
+            {gifts.map((g) => (
+              <li key={g.id} className="flex gap-3 py-3">
+                <span className="w-16 shrink-0 self-center"><GiftCardArt amount={g.amount} compact /></span>
+                <span className="min-w-0 flex-1"><span className="body-s block truncate">{t.giftName(formatPrice(g.amount))}</span><span className="caption text-fg-subtle">{t.giftSub}</span></span>
+                <span className="body-s font-bold">{formatPrice(g.amount)}</span>
+              </li>
+            ))}
           </ul>
           <div>
             <div className="flex gap-2">
@@ -251,24 +278,26 @@ export default function CheckoutPage() {
                   }
                 }}
                 aria-label={t.promo}
-                aria-invalid={promoState === "bad"}
+                aria-invalid={promoState?.kind === "bad"}
                 maxLength={30}
                 className="input h-10"
               />
               <button type="button" onClick={checkPromo} className="btn btn-secondary btn-m">{t.apply}</button>
             </div>
-            {promoState === "bad" && <p className="caption mt-1 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{t.promoBad}</p>}
-            {promoState && promoState !== "bad" && (promoBase > 0
+            {promoState?.kind === "bad" && <p className="caption mt-1 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{promoState.msg}</p>}
+            {promoState?.kind === "gift" && <p className="caption mt-1 text-success">{t.giftOk(formatPrice(promoState.balance - giftUse))} · {t.giftNoPromo.toLowerCase()}</p>}
+            {promoState?.kind === "promo" && (promoBase > 0
               ? <p className="caption mt-1 text-success">{t.promoOk(promoState.percent)}{hasSale ? ` · ${t.promoSale.toLowerCase()}` : ""}</p>
               : <p className="caption mt-1 text-fg-muted">{t.promoOnlySale}</p>)}
             {!promoState && hasSale && <p className="caption mt-1 text-fg-subtle">{t.promoSale}</p>}
           </div>
           <div className="space-y-2 border-t border-line pt-4 body-s">
-            <div className="flex justify-between"><span>{t.items}</span><span>{formatPrice(subtotal)}</span></div>
+            <div className="flex justify-between"><span>{t.items}</span><span>{formatPrice(subtotal + giftsTotal)}</span></div>
             {discount > 0 && <div className="flex justify-between text-success"><span>{t.discount}</span><span>−{formatPrice(discount)}</span></div>}
-            <div className="flex justify-between"><span>{t.shipping}</span><span className="text-fg-muted">{subtotal >= FREE_SHIPPING_FROM ? t.free : t.rate(SHIP[delivery])}</span></div>
-            {payment === "cod" && <div className="flex justify-between"><span>{t.prepayNow}</span><span>{formatPrice(COD_PREPAY)}</span></div>}
-            {payment === "cod" && <div className="flex justify-between"><span>{t.onDelivery}</span><span>{formatPrice(Math.max(0, total - COD_PREPAY))} {t.plusFee}</span></div>}
+            {giftUse > 0 && <div className="flex justify-between text-success"><span>{t.giftRow}</span><span>−{formatPrice(giftUse)}</span></div>}
+            <div className="flex justify-between"><span>{t.shipping}</span><span className="text-fg-muted">{giftsOnly ? t.noDelivery : subtotal >= FREE_SHIPPING_FROM ? t.free : t.rate(SHIP[delivery])}</span></div>
+            {pay === "cod" && <div className="flex justify-between"><span>{t.prepayNow}</span><span>{formatPrice(COD_PREPAY)}</span></div>}
+            {pay === "cod" && <div className="flex justify-between"><span>{t.onDelivery}</span><span>{formatPrice(Math.max(0, total - COD_PREPAY))} {t.plusFee}</span></div>}
           </div>
           <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-bold">{t.toPay}</span><span className="h4">{formatPrice(total)}</span></div>
           <label className="flex gap-3 caption text-fg-muted">
@@ -278,8 +307,8 @@ export default function CheckoutPage() {
           {errors.agree && <p className="caption flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{errors.agree}</p>}
           {errors.form && <p className="caption rounded-s bg-accent-soft p-3 text-error" role="alert">{errors.form}</p>}
           <button className="btn btn-primary btn-l w-full" disabled={sending}>{sending ? t.sending : t.confirm}</button>
-          <p className="caption text-center text-fg-subtle">{t.callback}</p>
-          <TrustList lang={lang} variant="compact" className="border-t border-line pt-4" />
+          <p className="caption text-center text-fg-subtle">{giftsOnly ? t.giftCallback : t.callback}</p>
+          {!giftsOnly && <TrustList lang={lang} variant="compact" className="border-t border-line pt-4" />}
         </aside>
       </form>
     </div>

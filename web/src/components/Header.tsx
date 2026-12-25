@@ -15,6 +15,7 @@ import { Icon, Logo } from "./Icon";
 import { ProductCard, ProductImage } from "./ProductCard";
 
 const UTIL_LINKS = [
+  { href: "/gift", label: { uk: "Сертифікати", en: "Gift cards" } },
   { href: "/delivery", label: { uk: "Доставка та оплата", en: "Delivery & payment" } },
   { href: "/returns", label: { uk: "Повернення та обмін", en: "Returns & exchanges" } },
   { href: "/faq", label: { uk: "Питання й відповіді", en: "FAQ" } },
@@ -80,7 +81,7 @@ export function Header() {
         <div className="container-ws flex h-9 items-center justify-between caption text-fg-muted">
           <nav className="flex gap-4 whitespace-nowrap xl:gap-6">
             {UTIL_LINKS.map((l) => (
-              <Link key={l.href} href={href(l.href)} className="hover:text-fg">
+              <Link key={l.href} href={href(l.href)} className={`hover:text-fg ${l.href === "/gift" ? "hidden xl:inline" : ""}`}>{/* на 1024 рядок і так повний — сертифікати там у підвалі */}
                 {t(l.label)}
               </Link>
             ))}
@@ -337,6 +338,7 @@ function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState
           ))}
           <Link href={href("/catalog?insulated=1")} className="body-l flex h-12 items-center border-b border-line">{t({ uk: "Утеплені й шерпа", en: "Lined & sherpa" })}</Link>
           <Link href={href("/custom")} className="body-l flex h-12 items-center border-b border-line text-accent">{t({ uk: "Вишивка на замовлення", en: "Custom embroidery" })}</Link>
+          <Link href={href("/gift")} className="body-l flex h-12 items-center gap-2 border-b border-line"><Icon name="gift" size={18} />{t({ uk: "Подарунковий сертифікат", en: "Gift cards" })}</Link>
           <p className="label-s mt-6 mb-2 text-fg-subtle">{t({ uk: "Мотиви вишивки", en: "Embroidery motifs" })}</p>
           <div className="flex flex-wrap gap-2">
             {(Object.keys(MOTIFS) as MotifKey[]).map((m) => (
@@ -347,7 +349,7 @@ function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState
           </div>
           <div className="mt-6 flex flex-col gap-3 body-m text-fg-muted">
             <Link href={href("/account")}>{t({ uk: "Кабінет", en: "Account" })}</Link>
-            {UTIL_LINKS.map((l) => (
+            {UTIL_LINKS.filter((l) => l.href !== "/gift").map((l) => (
               <Link key={l.href} href={href(l.href)}>{t(l.label)}</Link>
             ))}
           </div>
