@@ -1,6 +1,6 @@
 ---
 name: tabun-ship
-description: Довести правку магазина TABUN (d:\Проекты\интернет-магазин, Next.js standalone) от кода до стенда — локальный стенд готовым скриптом (сборка, static/public в standalone, копия базы, env, вход в адмінку), осмотр в Playwright на 375/1024/1440, коммит поимённо и пуш, викатка tabun-deploy с перевіркою сторінок одним ssh, копія на Google Drive. Срабатывает на «выкатывай на стенд», «проверь на проде, что всё доехало», «собери и проверь локально», «подними стенд», «проверь, работает ли сайт». Не занимается переносом правок в Figma (скилл product-to-figma-ds), 3D-рендером товара на манекене (память online-shop, project_3d_mannequin_pipeline), проверкой безопасности (агент security-audit).
+description: Довести правку магазина TABUN (d:\Проекты\интернет-магазин, Next.js standalone) от кода до стенда — локальный стенд готовым скриптом (сборка, static/public в standalone, копия базы, env, вход в адмінку), dev-стенд next dev в отдельном worktree от origin/master со снятием крупного плана 3D-сцены, осмотр в Playwright на 375/1024/1440, коммит поимённо и пуш (push в master выкатывает сам), проверка страниц стенда одним ssh, копія на Google Drive. Срабатывает на «выкатывай на стенд», «проверь на проде, что всё доехало», «собери и проверь локально», «подними стенд», «подними dev для конструктора», «сними крупным планом», «проверь, работает ли сайт». Не занимается переносом правок в Figma (скилл product-to-figma-ds), 3D-рендером товара на манекене (память online-shop, project_3d_mannequin_pipeline), проверкой безопасности (агент security-audit).
 ---
 
 # tabun-ship — правка магазина TABUN до стенда
@@ -18,7 +18,7 @@ public, хеш пароля, `ALLOWED_ORIGINS`, порт), а викатку с 
 - `git status --short` — в дереве часто чужая работа соседней вкладки (конструктор, Figma-агент). Свои файлы
   помнить поимённо; чужие хунки не трогать.
 - Если нужно собрать без чужих правок — worktree **на диске D:** (`d:/Проекты/_wt-…`), не в scratchpad:
-  junction `node_modules` между C: и D: ломает webpack.
+  junction `node_modules` между C: и D: ломает webpack. Для серии правок с `next dev` — шаг 2б, скрипт.
 
 ### 2. Локальный стенд
 ```bash
@@ -32,6 +32,28 @@ bash .claude/skills/tabun-ship/scripts/local-stand.sh --stop --port 3061   # в 
 - Адмінка — `http://localhost:<порт>/admin` (**localhost**, не 127.0.0.1: cookie и `ALLOWED_ORIGINS`),
   пароль `local-stand-pass-1` или `TABUN_STAND_PASS`. База — копия `web/data/shop.db` во временной папке
   (`--empty-db` — пустая). Ключей Telegram/почты/НП нет — уведомления молчат, это норма.
+
+### 2б. Dev-стенд в worktree (серия правок с горячей перезагрузкой — конструктор, адмінка)
+```bash
+bash .claude/skills/tabun-ship/scripts/dev-worktree.sh up --name designer --port 3117   # run_in_background
+# правки — прямо в D:/Проекты/_wt-tabun-designer; коммит оттуда: git add <файлы>; push origin HEAD:master
+bash .claude/skills/tabun-ship/scripts/dev-worktree.sh down --name designer --port 3117
+```
+- `up`: fetch → worktree от `origin/master` → junction `web/node_modules` → `next dev`. Вход — `/admin/login`,
+  пароль `admin` (`src/lib/auth.ts` так пускает вне production без хеша).
+- `down` гасит свой next **с родительским процессом** (иначе висит и роняет соседний `next build`), снимает
+  junction до удаления папки и отказывается, если в worktree остались `DEBUG-LOCAL`, незакоммиченное или
+  коммиты не в `origin/master`.
+- Вход в браузере: открыть `/admin/login`, ввести пароль, на нужную страницу **перейти кликом по ссылке**.
+  Прямой переход на `/admin/designer` давал `ERR_INVALID_AUTH_CREDENTIALS` (24.12 — 6 раз). Ошибка
+  «Execution context was destroyed» после `requestSubmit()`/`reload()` — это навигация, а не сбой: следующий
+  шаг — новым `evaluate`.
+- **Крупный план 3D (three.js)**: в worktree временно добавить после `scene.current = s;` строку
+  `(window as unknown as { __js: unknown }).__js = s; // DEBUG-LOCAL`, в `evaluate` — дождаться `window.__js`,
+  `s.fit = () => {}` (скриншот меняет размер окна, `fit` сбрасывает камеру), `s.controls.enableDamping = false`,
+  затем `s.controls.target.set(…)`, `s.camera.position.set(…)`, `s.controls.update()`; снимать `selector: "canvas"`.
+  Перед коммитом — `git checkout -- <файл>` и заново свою правку, или удалить строку; `down` проверит.
+- Playwright занят соседней вкладкой («Browser is already in use») — сразу Puppeteer MCP, не ждать.
 
 ### 3. Осмотр
 - Playwright MCP: `browser_snapshot`, потом снимки на **375×812, 1024×768, 1440×900** (меню каталога —
@@ -85,3 +107,7 @@ bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /admin/designe
   `--dry` и `check-stand.sh --no-deploy` на живом сервере; полная сборка скриптом не запускалась.
 - **25.12.2026** — шаг 5 (C-797): раннер `tabun-vps` включён (25.12, run 51777119455), push выкатывает сам;
   `check-stand.sh` — с `--no-deploy`; ожидание чужого замка deploy (3 отказа хука в c7ce8db1).
+- **25.12.2026** — шаг 2б и `scripts/dev-worktree.sh` (C-798): в c7ce8db1 цикл «worktree на D: + junction +
+  next dev :3117 + вход + `window.__js` для камеры + снятие DEBUG + гашение по PID» собран руками 4 раза
+  (24.12 22:36, 23:03, 23:35; 25.12 11:18), первый раз — в scratchpad на C: и переделан. Скрипт проверен
+  `up --no-dev`/`down` (в т.ч. отказ на DEBUG-LOCAL); гашение живого next по порту не запускалось.
