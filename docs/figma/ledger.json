@@ -46,14 +46,40 @@
     "CatalogMenu.Warm": "153:16048",
     "CatalogMenu.Motifs": "153:16076",
     "Header.Mobile": "79:265",
-    "Header.Mobile.Favorites": "153:15797"
+    "Header.Mobile.Favorites": "153:15797",
+    "Badge": "75:699",
+    "SizeOption": "129:1711",
+    "SizeOption.Out": "157:2152",
+    "SizeOption.OutSelected": "157:2157",
+    "Badge.BackInStock": "157:2150",
+    "Icon.tag": "157:2145",
+    "Icon.bell": "157:2149",
+    "FitScale": "157:2184",
+    "WaitlistForm": "157:2228",
+    "BuyBox.Desktop": "80:846",
+    "BuyBox.Mobile": "80:935",
+    "BuyBox.Desktop.SizeOut": "157:2279",
+    "BuyBox.Mobile.SizeOut": "157:2396",
+    "StickyBuyBar.SizeOut": "157:2505",
+    "SizeGuide": "83:1710",
+    "SizeGuide.How.Desktop": "158:2415",
+    "SizeGuide.How.Mobile": "158:2468",
+    "SizeTabs": "158:2392",
+    "FaqBlock.Desktop": "132:2030",
+    "FaqBlock.Mobile": "132:2082"
   },
   "frames": {
     "_note": "Кадры шаблонов на 81:2 называются «NN Экран · Desktop|Mobile[ · стан]» — искать по имени; id ниже — из памяти, сверить при разведке.",
     "menu_open_desktop": "84:4493",
     "search_dropdown_desktop": "84:4625",
     "home_desktop": "84:3925",
-    "home_mobile": "84:4209"
+    "home_mobile": "84:4209",
+    "product_desktop": "84:6567",
+    "product_mobile": "84:6857",
+    "catalog_desktop": "84:4763",
+    "catalog_mobile": "84:5117",
+    "size_guide_desktop": "84:7122",
+    "size_guide_mobile": "84:7324"
   },
   "gotchas": [
     "Jost в Figma без украинской «І/і»: глиф пропадает, текст в узле верный — не чинить, сообщать.",
@@ -61,10 +87,10 @@
     "Инстанс ProductCard 78:214: высоту Media при изменении ширины карточки поменять нельзя — держать натуральные 312 (L) / 171 (S)."
   ],
   "sync": {
-    "commit": "3f1851fd807c571936d6fc7659dc21fde992e7b5",
-    "short": "3f1851f",
-    "date": "2026-12-25T11:40:41Z",
+    "commit": "891b994e8428ac00738fdadbcf26262ace145ed3",
+    "short": "891b994",
+    "date": "2026-12-25T12:16:07Z",
     "branch": "HEAD",
-    "note": "меню-варианты, шапка M, слайдер из двух, карточка 8:9, главная без подписки (Figma 25.12)"
+    "note": "карточка по референсам: посадка, waitlist, вкладки размеров, FAQ, фильтр наличия (Figma 25.12)"
   }
 }
