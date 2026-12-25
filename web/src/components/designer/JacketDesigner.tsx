@@ -4,7 +4,7 @@
 // Клік по куртці: вибрати деталь (режим «Деталь») або поставити вибрану вишивку (режим «Вишивка»).
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  BUTTON_DEFAULT_COLOR, BUTTON_LABELS, BUTTON_STYLES, FRINGE_IDS, FRINGE_META, HARDWARE_IDS, HARDWARE_META, HIDEABLE,
+  BUTTON_DEFAULT_COLOR, BUTTON_LABELS, POCKET_SETS, BUTTON_STYLES, FRINGE_IDS, FRINGE_META, HARDWARE_IDS, HARDWARE_META, HIDEABLE,
   MOTIF_IMAGES, MOTIF_KEYS, MOTIF_LABELS, PART_IDS, PART_META, horseJacket, newLayer, sanitize,
   type ColorMode, type DesignConfig, type EmbroideryLayer, type FringeId, type FringePart, type HardwareId, type HardwareItem,
   type PartCfg, type PartId, type Surface,
@@ -341,6 +341,18 @@ export function JacketDesigner() {
 
         <Block id="parts" title="Деталі" open={open === "parts"} onToggle={toggle}>
           <Check label="Симетрично: ліва деталь = права" checked={cfg.symmetric} onChange={(v) => setCfg((c) => ({ ...c, symmetric: v }))} />
+          <div className="space-y-1.5">
+            <p className="caption text-fg-muted">Кишені спереду</p>
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {POCKET_SETS.map((ps) => (
+                <Check key={ps.label} label={ps.label} checked={ps.parts.some((id) => !cfg.parts[id].hidden)}
+                  onChange={(v) => {
+                    setCfg((c) => ({ ...c, parts: { ...c.parts, [ps.parts[0]]: { ...c.parts[ps.parts[0]], hidden: !v }, [ps.parts[1]]: { ...c.parts[ps.parts[1]], hidden: !v } } }));
+                    if (v) setPart(ps.parts[0]);
+                  }} />
+              ))}
+            </div>
+          </div>
           <ul className="grid grid-cols-2 gap-1.5">
             {PART_IDS.map((id) => {
               const pc = cfg.parts[id];

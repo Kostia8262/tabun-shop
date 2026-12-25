@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import {
   FRINGE_IDS, HARDWARE_IDS, HIDEABLE, PART_IDS, PART_META,
   type ButtonStyle, type DesignConfig, type EmbroideryLayer, type FringeId, type HardwareId, type PartId,
@@ -222,12 +223,51 @@ function pocketGeometry(side: 1 | -1) {
   });
 }
 
+// Нагрудна накладна кишеня з клапаном (на кокетці).
+const CHEST = { th: 0.5, w: 0.34, bag: [0.468, 0.548] as const, flapTop: 0.556, flapH: 0.032, tip: 0.014 };
+function chestPocketGeometry(side: 1 | -1) {
+  const c = CHEST, thc = c.th * side;
+  const bag = gridGeometry(16, 10, (fu, fv, p, n) => {
+    const th = thc + (fu - 0.5) * c.w, y = c.bag[0] + (c.bag[1] - c.bag[0]) * fv;
+    bodyPoint(th, y, p);
+    bodyNormal(th, y, n);
+    p.addScaledVector(n, 0.0035);
+    return [fu * 0.09, y];
+  });
+  const flap = gridGeometry(20, 8, (fu, fv, p, n) => {
+    const u = fu * 2 - 1, th = thc + u * (c.w * 0.53);
+    const bottom = c.flapTop - c.flapH - c.tip * (1 - Math.abs(u));
+    const y = bottom + (c.flapTop - bottom) * fv;
+    bodyPoint(th, y, p);
+    bodyNormal(th, y, n);
+    p.addScaledVector(n, 0.0062 + 0.0015 * (1 - fv));
+    return [fu * 0.1, y];
+  });
+  const g = mergeGeometries([bag, flap])!;
+  bag.dispose(); flap.dispose();
+  g.computeBoundingBox();
+  g.userData.uv = { u0: 0, u1: 0.1, v0: c.bag[0], v1: c.flapTop };
+  return g;
+}
+// Бічна кишеня з листочкою: скісна смуга внизу поли.
+function sideWeltGeometry(side: 1 | -1) {
+  return gridGeometry(18, 3, (fu, fv, p, n) => {
+    const th = side * (0.74 + 0.26 * fu), y = 0.11 + 0.14 * fu + (fv - 0.5) * 0.024;
+    bodyPoint(th, y, p);
+    bodyNormal(th, y, n);
+    p.addScaledVector(n, 0.0035 + 0.0012 * Math.sin(fv * Math.PI));
+    return [fu * 0.16, fv * 0.024];
+  });
+}
+
 type Pick = { kind: "part"; part: PartId } | { kind: "tape" } | { kind: "fringe"; id: FringeId } | { kind: "hardware"; id: HardwareId } | { kind: "embroidery"; id: string };
 export type PickInfo = { pick: Pick; surface: { surface: "body"; a: number; b: number } | { surface: "sleeveL" | "sleeveR"; a: number; b: number } | null };
 export type View = "front" | "back" | "side";
 
 const SLEEVE_PARTS: Record<"L" | "R", PartId[]> = { L: ["insertL", "sleeveL", "cuffL"], R: ["insertR", "sleeveR", "cuffR"] };
-const BODY_TARGETS: PartId[] = ["frontL", "frontR", "back", "yokeFrontL", "yokeFrontR", "yokeBack", "placket", "pocketL", "pocketR", "waistband"];
+const BODY_TARGETS: PartId[] = [
+  "frontL", "frontR", "back", "yokeFrontL", "yokeFrontR", "yokeBack", "placket", "pocketL", "pocketR", "waistband", "chestL", "chestR", "sideL", "sideR",
+];
 
 export class JacketScene {
   private renderer: THREE.WebGLRenderer;
@@ -245,6 +285,7 @@ export class JacketScene {
   private zipTapeMat = new THREE.MeshStandardMaterial({ roughness: 0.85 });
   private stitchMat = new THREE.LineDashedMaterial({ dashSize: 0.006, gapSize: 0.004 });
   private stitches = new THREE.Group();
+  private partStitches = {} as Partial<Record<PartId, THREE.Group>>; // строчка знімних деталей — зникає разом із ними
   private tape = new THREE.Group();
   private tapeMat = new THREE.MeshStandardMaterial({ roughness: 0.8, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
   private fringe = new Map<FringeId, THREE.InstancedMesh>();
@@ -336,6 +377,10 @@ export class JacketScene {
     this.addPart("placket", bodyPatch(-pk, pk, () => 0.055, () => NECK_Y - 0.012, 0.0022, 6, 40));
     this.addPart("pocketL", pocketGeometry(1));
     this.addPart("pocketR", pocketGeometry(-1));
+    this.addPart("chestL", chestPocketGeometry(1));
+    this.addPart("chestR", chestPocketGeometry(-1));
+    this.addPart("sideL", sideWeltGeometry(1));
+    this.addPart("sideR", sideWeltGeometry(-1));
     this.addPart("collar", collarGeometry());
     for (const side of ["L", "R"] as const) {
       const f = FR[side], flip = side === "R";
@@ -356,6 +401,11 @@ export class JacketScene {
     this.hwAt.placket = [0.11, 0.21, 0.31, 0.41, 0.53].map((y) => at(bodyPoint(0, y), bodyNormal(0, y)));
     this.hwAt.pocketL = [at(bodyPoint(0.6, 0.345), bodyNormal(0.6, 0.345))];
     this.hwAt.pocketR = [at(bodyPoint(-0.6, 0.345), bodyNormal(-0.6, 0.345))];
+    const cy = CHEST.flapTop - CHEST.flapH - CHEST.tip + 0.009;
+    for (const [id, sd] of [["chestL", 1], ["chestR", -1]] as const) {
+      const n = bodyNormal(CHEST.th * sd, cy);
+      this.hwAt[id] = [at(bodyPoint(CHEST.th * sd, cy).addScaledVector(n, 0.0045), n)];
+    }
     this.hwAt.cuffL = [at(sleevePoint(FR.L, SLEEVE_L - 0.032, -HALF + 0.3, 0.004), sleeveNormal(FR.L, -HALF + 0.3), FR.L.d.clone().negate())];
     this.hwAt.cuffR = [at(sleevePoint(FR.R, SLEEVE_L - 0.032, -HALF + 0.3, 0.004), sleeveNormal(FR.R, -HALF + 0.3), FR.R.d.clone().negate())];
     for (const id of HARDWARE_IDS) {
@@ -383,6 +433,34 @@ export class JacketScene {
     }
     for (const t of [-pk + 0.008, pk - 0.008]) {
       line(Array.from({ length: 41 }, (_, i) => { const y = 0.06 + (i / 40) * (NECK_Y - 0.08); return bodyPoint(t, y).addScaledVector(bodyNormal(t, y), 0.0034); }));
+    }
+    // строчка навколо нагрудних і бічних кишень
+    const own = (id: PartId, pts: THREE.Vector3[]) => {
+      const g = (this.partStitches[id] ??= new THREE.Group());
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), this.stitchMat);
+      l.computeLineDistances();
+      g.add(l);
+      this.jacket.add(g);
+    };
+    const on = (th: number, y: number, off: number) => bodyPoint(th, y).addScaledVector(bodyNormal(th, y), off);
+    for (const [id, sd] of [["chestL", 1], ["chestR", -1]] as const) {
+      const c = CHEST, th0 = c.th * sd - c.w / 2 + 0.018, th1 = c.th * sd + c.w / 2 - 0.018, y0 = c.bag[0] + 0.005;
+      own(id, [
+        ...Array.from({ length: 11 }, (_, i) => on(th0, c.flapTop - c.flapH - 0.002 - (i / 10) * (c.flapTop - c.flapH - 0.002 - y0), 0.0045)),
+        ...Array.from({ length: 21 }, (_, i) => on(th0 + ((th1 - th0) * i) / 20, y0, 0.0045)),
+        ...Array.from({ length: 11 }, (_, i) => on(th1, y0 + (i / 10) * (c.flapTop - c.flapH - 0.002 - y0), 0.0045)),
+      ]);
+      const fw = c.w * 0.53 - 0.014;
+      own(id, Array.from({ length: 41 }, (_, i) => {
+        const u = (i / 40) * 2 - 1, y = c.flapTop - c.flapH - c.tip * (1 - Math.abs(u)) + 0.005;
+        return on(c.th * sd + u * fw, y, 0.0082);
+      }));
+    }
+    for (const [id, sd] of [["sideL", 1], ["sideR", -1]] as const) {
+      for (const dv of [-0.009, 0.009]) own(id, Array.from({ length: 31 }, (_, i) => {
+        const fu = i / 30;
+        return on(sd * (0.74 + 0.26 * fu), 0.11 + 0.14 * fu + dv, 0.0052);
+      }));
     }
     // шов пройми
     for (const f of [FR.L, FR.R]) line(Array.from({ length: 97 }, (_, i) => sleevePoint(f, S0 + 0.006, (i / 96) * Math.PI * 2, 0.0022)));
@@ -464,6 +542,7 @@ export class JacketScene {
     this.applyHardware(c);
     this.stitchMat.color.set(c.stitch.color);
     this.stitches.visible = c.stitch.on;
+    for (const [id, g] of Object.entries(this.partStitches) as [PartId, THREE.Group][]) g.visible = c.stitch.on && !c.parts[id].hidden;
 
     const tapeKey = JSON.stringify(c.tape);
     if (tapeKey !== this.keys.tape) {

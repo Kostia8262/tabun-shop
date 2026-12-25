@@ -9,7 +9,9 @@ export const PART_IDS = [
   "insertL", "insertR",                   // вставки рукавів (верх рукава)
   "cuffL", "cuffR",                       // манжети
   "collar", "placket", "waistband",       // комір, планка, пояс
-  "pocketL", "pocketR",                   // клапани кишень
+  "pocketL", "pocketR",                   // клапани кишень під кокеткою
+  "chestL", "chestR",                     // нагрудні кишені на кокетці (за замовчуванням прибрані)
+  "sideL", "sideR",                       // бічні кишені внизу, з листочкою (за замовчуванням прибрані)
 ] as const;
 export type PartId = (typeof PART_IDS)[number];
 
@@ -32,6 +34,10 @@ export const PART_META: Record<PartId, { label: string; group: "base" | "trim"; 
   waistband: { label: "Пояс", group: "trim" },
   pocketL: { label: "Клапан кишені лівий", group: "trim", pair: "pocketR" },
   pocketR: { label: "Клапан кишені правий", group: "trim", pair: "pocketL" },
+  chestL: { label: "Нагрудна кишеня ліва", group: "base", pair: "chestR" },
+  chestR: { label: "Нагрудна кишеня права", group: "base", pair: "chestL" },
+  sideL: { label: "Бічна кишеня ліва", group: "trim", pair: "sideR" },
+  sideR: { label: "Бічна кишеня права", group: "trim", pair: "sideL" },
 };
 
 export type ImageFit = "tile" | "fit";
@@ -44,7 +50,17 @@ export type PartCfg = {
   hidden: boolean;        // деталь прибрана (лише для знімних — HIDEABLE)
 };
 // Деталі, які можна прибрати й повернути.
-export const HIDEABLE: readonly PartId[] = ["collar", "placket", "waistband", "pocketL", "pocketR", "cuffL", "cuffR", "insertL", "insertR"];
+export const HIDEABLE: readonly PartId[] = [
+  "collar", "placket", "waistband", "pocketL", "pocketR", "cuffL", "cuffR", "insertL", "insertR", "chestL", "chestR", "sideL", "sideR",
+];
+// Деталі, яких на базовій куртці немає: додаються з розділу «Деталі».
+export const HIDDEN_BY_DEFAULT: readonly PartId[] = ["chestL", "chestR", "sideL", "sideR"];
+// Набори кишень для швидкого вибору.
+export const POCKET_SETS: { label: string; parts: [PartId, PartId] }[] = [
+  { label: "Клапани під кокеткою", parts: ["pocketL", "pocketR"] },
+  { label: "Нагрудні на кокетці", parts: ["chestL", "chestR"] },
+  { label: "Бічні внизу", parts: ["sideL", "sideR"] },
+];
 
 // Бахрома — окремі шматки: спинка, дві полички, два рукави.
 export const FRINGE_IDS = ["back", "frontL", "frontR", "sleeveL", "sleeveR"] as const;
@@ -59,12 +75,14 @@ export const FRINGE_META: Record<FringeId, { label: string; pair?: FringeId }> =
 export type FringePart = { on: boolean; color: string; color2: string | null; length: number; density: number };
 
 // Фурнітура: кожна група ґудзиків — окремий предмет, який можна прибрати й повернути.
-export const HARDWARE_IDS = ["placket", "pocketL", "pocketR", "cuffL", "cuffR"] as const;
+export const HARDWARE_IDS = ["placket", "pocketL", "pocketR", "chestL", "chestR", "cuffL", "cuffR"] as const;
 export type HardwareId = (typeof HARDWARE_IDS)[number];
 export const HARDWARE_META: Record<HardwareId, { label: string; pair?: HardwareId }> = {
   placket: { label: "Застібка планки" },
   pocketL: { label: "Ґудзик кишені лівий", pair: "pocketR" },
   pocketR: { label: "Ґудзик кишені правий", pair: "pocketL" },
+  chestL: { label: "Ґудзик нагрудної лівий", pair: "chestR" },
+  chestR: { label: "Ґудзик нагрудної правий", pair: "chestL" },
   cuffL: { label: "Ґудзик манжети лівий", pair: "cuffR" },
   cuffR: { label: "Ґудзик манжети правий", pair: "cuffL" },
 };
@@ -121,7 +139,7 @@ export type DesignConfig = {
   embroidery: EmbroideryLayer[];
 };
 
-export const emptyPart = (): PartCfg => ({ color: null, image: null, fit: "tile", scale: 10, tint: false, hidden: false });
+export const emptyPart = (id?: PartId): PartCfg => ({ color: null, image: null, fit: "tile", scale: 10, tint: false, hidden: !!id && HIDDEN_BY_DEFAULT.includes(id) });
 
 export function fringeParts(p: FringePart, on: Partial<Record<FringeId, boolean>> = {}) {
   return Object.fromEntries(FRINGE_IDS.map((id) => [id, { ...p, on: on[id] ?? p.on }])) as Record<FringeId, FringePart>;
@@ -135,7 +153,7 @@ export const layerId = () => `l${Date.now().toString(36)}${(seq++).toString(36)}
 
 // Основа — «Квітковий кінь» (Паломіно): сірий денім, етно-стрічка на кокетці, двоколірна бахрома, палевий кінь у квітах.
 export function horseJacket(): DesignConfig {
-  const parts = Object.fromEntries(PART_IDS.map((id) => [id, emptyPart()])) as Record<PartId, PartCfg>;
+  const parts = Object.fromEntries(PART_IDS.map((id) => [id, emptyPart(id)])) as Record<PartId, PartCfg>;
   return {
     v: 1,
     base: "#6f7378",
@@ -179,7 +197,7 @@ export function sanitize(input: unknown): DesignConfig {
   const px = obj(x.parts);
   for (const id of PART_IDS) {
     const p = obj(px[id]);
-    parts[id] = { color: colN(p.color), image: img(p.image), fit: pick(p.fit, ["tile", "fit"] as const, "tile"), scale: num(p.scale, 2, 60, 10), tint: bool(p.tint, false), hidden: HIDEABLE.includes(id) && bool(p.hidden, false) };
+    parts[id] = { color: colN(p.color), image: img(p.image), fit: pick(p.fit, ["tile", "fit"] as const, "tile"), scale: num(p.scale, 2, 60, 10), tint: bool(p.tint, false), hidden: HIDEABLE.includes(id) && bool(p.hidden, HIDDEN_BY_DEFAULT.includes(id)) };
   }
   const t = obj(x.tape), f = obj(x.fringe), l = obj(x.lining), s = obj(x.stitch), h = obj(x.hardware);
   // Бахрома: новий вигляд — по шматках; старі варіанти (одна бахрома з прапорцями back/front/sleeves) розкладаються на шматки.
