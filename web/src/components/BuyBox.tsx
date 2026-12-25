@@ -24,6 +24,17 @@ const T = {
     fits: (s: string, chest: string, len: string, sleeve: string) => `${s}: груди ${chest} см, довжина ${len} см, рукав ${sleeve} см.`,
     between: "Між розмірами — беріть більший: денім не тягнеться.",
     measure: "Міряйте по найширшій частині грудей. Між розмірами — беріть більший: денім не тягнеться.",
+    fitTitle: "Посадка", fitSmall: "Маломірить", fitTrue: "В розмір", fitLarge: "Великомірить",
+    fitNote: "Вільний вестерн-крій. Носитимете на светр чи худі — беріть більший.",
+    fitNoteSherpa: "З утеплювачем куртка тісніша на пів розміру: між двома розмірами беріть більший.",
+    facts: { denim: "Денім 12 oz, 100% бавовна", stitch: "Машинна вишивка гладдю", sherpa: "Утеплена шерпою" },
+    tabTable: "Таблиця", tabHow: "Як зняти мірки", allSizes: "Уся таблиця розмірів",
+    how: [["Груди", "сантиметр горизонтально через найширші точки, під пахвами. Не затягуйте."], ["Довжина спинки", "від шийного хребця (кісточка внизу шиї) до місця, де хочете бачити низ куртки."], ["Рукав", "від плечового шва до кісточки зап’ястя, рука трохи зігнута."]],
+    notifyCta: "Повідомити про надходження", notifyTitle: (s: string) => `Розміру ${s} зараз немає`,
+    notifyLead: "Залиште телефон або email — напишемо, щойно він з’явиться. Якщо входили в кабінет через Telegram, повідомить бот.",
+    contact: "Телефон або email", notifyBtn: "Повідомити мене", sending: "Надсилаю…",
+    notifyDone: (s: string) => `Готово. Напишемо, щойно розмір ${s} з’явиться.`, notifyErr: "Не вдалося зберегти. Спробуйте ще раз або напишіть нам.",
+    pickSizeNotify: "Оберіть розмір — повідомимо, коли він з’явиться",
   },
   en: {
     size: "Size", chest: "Chest, cm", length: "Length, cm", sleeve: "Sleeve, cm",
@@ -35,6 +46,17 @@ const T = {
     fits: (s: string, chest: string, len: string, sleeve: string) => `${s}: chest ${chest} cm, length ${len} cm, sleeve ${sleeve} cm.`,
     between: "Between sizes? Go up one: denim doesn't stretch.",
     measure: "Measure around the fullest part of your chest. Between sizes? Go up one: denim doesn't stretch.",
+    fitTitle: "Fit", fitSmall: "Runs small", fitTrue: "True to size", fitLarge: "Runs large",
+    fitNote: "Relaxed western cut. Wearing it over a jumper or hoodie? Size up.",
+    fitNoteSherpa: "The lining makes it half a size snugger: between two sizes, go up one.",
+    facts: { denim: "12 oz denim, 100% cotton", stitch: "Machine satin-stitch embroidery", sherpa: "Sherpa-lined" },
+    tabTable: "Size chart", tabHow: "How to measure", allSizes: "Full size guide",
+    how: [["Chest", "run the tape horizontally around the fullest part, under the arms. Don’t pull it tight."], ["Back length", "from the bone at the base of your neck down to where you’d like the jacket to end."], ["Sleeve", "from the shoulder seam to the wrist bone, with your arm slightly bent."]],
+    notifyCta: "Notify me when available", notifyTitle: (s: string) => `Size ${s} is out of stock`,
+    notifyLead: "Leave a phone number or email and we’ll let you know as soon as it’s back. If you signed in via Telegram, our bot will message you.",
+    contact: "Phone or email", notifyBtn: "Notify me", sending: "Sending…",
+    notifyDone: (s: string) => `Done. We’ll let you know when size ${s} is back.`, notifyErr: "Couldn’t save that. Try again or message us.",
+    pickSizeNotify: "Choose a size and we’ll let you know when it’s back",
   },
 };
 
@@ -72,6 +94,10 @@ export function BuyBox({ slug }: { slug: string }) {
   const [size, setSize] = useState<Size | null>(null);
   const [err, setErr] = useState(false);
   const [guide, setGuide] = useState(false);
+  const [tab, setTab] = useState<"table" | "how">("table");
+  const [contact, setContact] = useState("");
+  const [wait, setWait] = useState<{ state: "idle" | "sending" | "done" | "error"; msg?: string; size?: string }>({ state: "idle" });
+  const contactRef = useRef<HTMLInputElement>(null);
   const guideRef = useDialog<HTMLDivElement>(guide, () => setGuide(false));
   const guideP = usePresence(guide, 260);
   const [added, setAdded] = useState(false); // кнопка на мить показує «Додано ✓»
@@ -82,6 +108,8 @@ export function BuyBox({ slug }: { slug: string }) {
   const barRef = useRef<HTMLDivElement>(null);
   const soldOut = totalStock(p) === 0;
   const row = size ? SIZE_TABLE.find((r) => r[0] === size) : undefined;
+  const sizeOut = !!size && p.stock[size] <= 0; // обрано розмір, якого немає, — пропонуємо підписку
+  const sherpa = p.model === "sherpa";
 
   useEffect(() => {
     if (!added) return;
@@ -126,8 +154,23 @@ export function BuyBox({ slug }: { slug: string }) {
 
   const onAdd = () => {
     if (!size) return askSize();
+    if (sizeOut) return contactRef.current?.focus();
     add(slug, size);
     setAdded(true);
+  };
+
+  const sendWait = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!size || wait.state === "sending") return;
+    setWait({ state: "sending" });
+    try {
+      const r = await fetch("/api/waitlist", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ slug, size, contact, lang }) });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (r.ok && j.ok) setWait({ state: "done", size });
+      else setWait({ state: "error", msg: j.error || t.notifyErr });
+    } catch {
+      setWait({ state: "error", msg: t.notifyErr });
+    }
   };
 
   // З панелі без розміру: ведемо до чипів і підсвічуємо їх.
@@ -153,6 +196,11 @@ export function BuyBox({ slug }: { slug: string }) {
       </div>
       <h1 className="h3 mt-4">{txt.name}</h1>
       <p className="body-s mt-2 text-fg-muted">{t.embroidery}: {txt.embroidery}</p>
+      <ul className="body-s mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-fg-muted" aria-label={lang === "en" ? "Key details" : "Головне про куртку"}>
+        <li className="flex items-center gap-1.5"><Icon name="needle" size={16} className="shrink-0 text-accent" /> {t.facts.stitch}</li>
+        <li className="flex items-center gap-1.5"><Icon name="tag" size={16} className="shrink-0 text-accent" /> {t.facts.denim}</li>
+        {p.insulated && <li className="flex items-center gap-1.5"><Icon name="check" size={16} className="shrink-0 text-accent" /> {t.facts.sherpa}</li>}
+      </ul>
       <p className="h4 mt-4">
         <span className={p.oldPrice ? "text-accent" : ""}>{formatPrice(p.price)}</span>
         {p.oldPrice && <s className="body-m ml-3 text-fg-subtle">{formatPrice(p.oldPrice)}</s>}
@@ -177,10 +225,12 @@ export function BuyBox({ slug }: { slug: string }) {
                   role="radio"
                   aria-checked={size === s}
                   aria-describedby={last ? `last-${s}` : undefined}
-                  disabled={out}
+                  aria-label={out ? `${s} — ${t.soldOut.toLowerCase()}` : undefined}
+                  data-out={out || undefined}
                   onClick={() => {
                     setSize(s);
                     setErr(false);
+                    if (wait.size !== s) setWait({ state: "idle" });
                   }}
                   className="chip min-w-[52px]"
                 >
@@ -191,20 +241,44 @@ export function BuyBox({ slug }: { slug: string }) {
             );
           })}
         </div>
-        {err && <p key={shake} className="anim-notify caption mt-2 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} /> {t.chooseSize}</p>}
+        {err && <p key={shake} className="anim-notify caption mt-2 flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} /> {soldOut ? t.pickSizeNotify : t.chooseSize}</p>}
         {size && p.stock[size] === 1 && <p className="caption mt-2 text-accent">{t.lastLeft}</p>}
-        {!soldOut && (
-          <p className="caption mt-3 text-fg-muted">
-            {row && <span className="block font-bold text-fg">{t.fits(row[0], row[2], row[3], row[4])}</span>}
-            {t.between}
-          </p>
+        {row && !sizeOut && <p className="caption mt-3 font-bold text-fg">{t.fits(row[0], row[2], row[3], row[4])}</p>}
+
+        {sizeOut && size && (
+          <form onSubmit={sendWait} className="mt-4 rounded-m border border-line bg-surface-alt p-4" aria-live="polite">
+            <p className="label-m">{t.notifyTitle(size)}</p>
+            {wait.state === "done" && wait.size === size ? (
+              <p className="body-s mt-2 flex items-start gap-2 text-success"><Icon name="check" size={18} className="mt-0.5 shrink-0" /> {t.notifyDone(size)}</p>
+            ) : (
+              <>
+                <p className="caption mt-1 text-fg-muted">{t.notifyLead}</p>
+                <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <label className="min-w-0 flex-1">
+                    <span className="sr-only">{t.contact}</span>
+                    <input ref={contactRef} value={contact} onChange={(e) => setContact(e.target.value)} required maxLength={120} autoComplete="tel" inputMode="email" placeholder={t.contact} className="input w-full" />
+                  </label>
+                  <button type="submit" className="btn btn-secondary shrink-0" disabled={wait.state === "sending"}>{wait.state === "sending" ? t.sending : t.notifyBtn}</button>
+                </div>
+                {wait.state === "error" && <p className="caption mt-2 text-error" role="alert">{wait.msg}</p>}
+              </>
+            )}
+          </form>
         )}
+
+        <FitScale sherpa={sherpa} t={t} />
       </div>
 
       <div ref={mainRef} className="mt-6 flex gap-3">
-        <button className={`btn btn-l flex-1 ${added ? "btn-primary !bg-success" : "btn-primary"}`} onClick={onAdd} disabled={soldOut} aria-live="polite">
-          {addLabel(false)}
-        </button>
+        {soldOut || sizeOut ? (
+          <button className="btn btn-l btn-primary min-w-0 flex-1 whitespace-normal text-center leading-tight" onClick={onAdd}>
+            <span className="flex min-w-0 items-center gap-2"><Icon name="bell" size={18} className="shrink-0" /> {t.notifyCta}</span>
+          </button>
+        ) : (
+          <button className={`btn btn-l flex-1 ${added ? "btn-primary !bg-success" : "btn-primary"}`} onClick={onAdd} aria-live="polite">
+            {addLabel(false)}
+          </button>
+        )}
         <FavoriteButton slug={slug} className="h-[52px] w-[52px] border border-line-strong" />
       </div>
 
@@ -230,7 +304,7 @@ export function BuyBox({ slug }: { slug: string }) {
               </p>
             </div>
             <button className={`btn shrink-0 ${added ? "btn-primary !bg-success" : "btn-primary"}`} onClick={fromBar} aria-live="polite">
-              {size ? addLabel(true) : <span className="flex items-center gap-2"><Icon name="ruler" size={18} /> {t.chooseCta}</span>}
+              {sizeOut ? <span className="flex items-center gap-2"><Icon name="bell" size={18} /> {t.notifyBtn}</span> : size ? addLabel(true) : <span className="flex items-center gap-2"><Icon name="ruler" size={18} /> {t.chooseCta}</span>}
             </button>
           </div>
         </div>
@@ -244,11 +318,50 @@ export function BuyBox({ slug }: { slug: string }) {
               <p className="h4">{t.sizeGuide}</p>
               <button className="icon-btn -mr-2" aria-label={t.close} onClick={() => setGuide(false)}><Icon name="close" size={22} /></button>
             </div>
-            <SizeTable />
-            <p className="caption mt-4 text-fg-muted">{t.measure}</p>
+            <div className="mb-4 grid grid-cols-2 gap-1 rounded-s bg-surface-alt p-1" role="tablist" aria-label={t.sizeGuide}>
+              {([["table", t.tabTable], ["how", t.tabHow]] as const).map(([k, l]) => (
+                <button key={k} role="tab" id={`sg-tab-${k}`} aria-selected={tab === k} aria-controls={`sg-panel-${k}`} onClick={() => setTab(k)}
+                  className={`body-s h-10 rounded-xs transition-colors duration-(--dur-fast) ${tab === k ? "bg-surface font-bold text-fg" : "text-fg-muted hover:text-fg"}`}>{l}</button>
+              ))}
+            </div>
+            {tab === "table" ? (
+              <div role="tabpanel" id="sg-panel-table" aria-labelledby="sg-tab-table">
+                <SizeTable />
+                <p className="caption mt-4 text-fg-muted">{sherpa ? t.fitNoteSherpa : t.measure}</p>
+              </div>
+            ) : (
+              <div role="tabpanel" id="sg-panel-how" aria-labelledby="sg-tab-how">
+                <ol className="body-s list-decimal space-y-2 pl-5">
+                  {t.how.map(([k, v]) => <li key={k}><b>{k}</b> — {v}</li>)}
+                </ol>
+                <p className="caption mt-4 text-fg-muted">{t.fitNote}</p>
+              </div>
+            )}
+            <a href={href("/sizes")} className="link-arrow mt-4 inline-flex">{t.allSizes} <Icon name="arrowRight" size={14} /></a>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// Шкала посадки: «Маломірить — В розмір — Великомірить». Дані — зі сторінки розмірів і FAQ:
+// вестерн-крій сідає вільно, в розмір; «Шерпа» з утеплювачем тісніша на пів розміру.
+function FitScale({ sherpa, t }: { sherpa: boolean; t: (typeof T)["uk"] }) {
+  const pos = sherpa ? 25 : 50;
+  const label = sherpa ? `${t.fitSmall}: ½` : t.fitTrue;
+  return (
+    <div className="mt-5">
+      <p className="label-m">{t.fitTitle}<span className="sr-only">: {label}</span></p>
+      <div className="relative mt-3 h-1 rounded-full bg-line" aria-hidden="true">
+        <span className="absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-primary" style={{ left: `${pos}%` }} />
+      </div>
+      <div className="caption mt-2 grid grid-cols-3 text-fg-subtle" aria-hidden="true">
+        <span className={sherpa ? "font-bold text-fg" : ""}>{t.fitSmall}</span>
+        <span className={`text-center ${sherpa ? "" : "font-bold text-fg"}`}>{t.fitTrue}</span>
+        <span className="text-right">{t.fitLarge}</span>
+      </div>
+      <p className="caption mt-2 text-fg-muted">{sherpa ? t.fitNoteSherpa : t.fitNote}</p>
     </div>
   );
 }

@@ -65,6 +65,8 @@ export type Product = {
   isHit?: boolean;
   label?: { uk: string; en: string };
   addedAt?: string;
+  /** Живе: розмір знову з'явився за останні два тижні (мітка й фільтр «Знову в наявності»). */
+  restocked?: boolean;
   description: string;
   /** Англійські тексти картки товару; без них /en показує українські. */
   en?: { name: string; embroidery: string; description: string };
@@ -164,7 +166,7 @@ export function applyLiveStock(map: Record<string, number>) {
 /** Загальні перемикачі міток з адмінки; до відповіді /api/stock — типові. */
 export const BADGE_FLAGS = { last: true };
 
-type LiveMetaIn = { price?: unknown; oldPrice?: unknown; isNew?: unknown; isHit?: unknown; addedAt?: unknown; label?: { uk?: unknown; en?: unknown } | null };
+type LiveMetaIn = { price?: unknown; oldPrice?: unknown; isNew?: unknown; isHit?: unknown; addedAt?: unknown; restocked?: unknown; label?: { uk?: unknown; en?: unknown } | null };
 const str20 = (v: unknown) => (typeof v === "string" ? v.slice(0, 20) : "");
 
 // Живі ціни й мітки (GET /api/stock → meta): акційна ціна, новинка, хіт, своя мітка — те, що виставлено в адмінці.
@@ -178,6 +180,7 @@ export function applyLiveMeta(meta: Record<string, LiveMetaIn>, flags?: { last?:
     else delete p.oldPrice;
     p.isNew = m.isNew === true;
     p.isHit = m.isHit === true;
+    p.restocked = m.restocked === true;
     if (typeof m.addedAt === "string") p.addedAt = m.addedAt;
     const uk = str20(m.label?.uk), en = str20(m.label?.en);
     if (uk || en) p.label = { uk: uk || en, en: en || uk };
@@ -221,6 +224,7 @@ export type Filters = {
   gender: GenderKey[];
   denim: DenimKey[];
   insulated: boolean;
+  restocked: boolean;
   min?: number;
   max?: number;
   q?: string;
@@ -246,6 +250,7 @@ export function parseFilters(sp: Record<string, string | string[] | undefined>):
     gender: list(sp.gender, Object.keys(GENDERS) as GenderKey[]),
     denim: list(sp.denim, Object.keys(DENIMS) as DenimKey[]),
     insulated: one("insulated") === "1",
+    restocked: one("restocked") === "1",
     min: num("min"),
     max: num("max"),
     q: (one("q") || "").slice(0, 80).trim() || undefined,
@@ -276,6 +281,7 @@ export function applyFilters(f: Filters, ignore?: keyof Filters) {
     if (ignore !== "gender" && f.gender.length && !f.gender.includes(p.gender)) return false;
     if (ignore !== "denim" && f.denim.length && !f.denim.includes(p.denim)) return false;
     if (ignore !== "insulated" && f.insulated && !p.insulated) return false;
+    if (ignore !== "restocked" && f.restocked && !p.restocked) return false;
     if (f.min && p.price < f.min) return false;
     if (f.max && p.price > f.max) return false;
     if (f.q && !matchesQuery(p, f.q)) return false;

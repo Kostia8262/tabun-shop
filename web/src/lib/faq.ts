@@ -1,7 +1,7 @@
 // Часті питання TABUN: дані для сторінки /faq, її FAQPage у JSON-LD і блоків «часті питання» на інших сторінках.
 // featured — шість питань, що знімають сумніви перед покупкою (розмір, строки, доставка, передоплата, повернення, вишивка):
 // їх показуємо поза /faq (головна, картка товару, кошик) через featuredFaq().
-import { COD_FEE, COD_FEE_EN, COD_PREPAY, FREE_SHIPPING_FROM, SHIP_ESTIMATE, SHIP_ESTIMATE_EN, formatPrice } from "./catalog";
+import { COD_FEE, COD_FEE_EN, COD_PREPAY, FREE_SHIPPING_FROM, PRODUCTS, SHIP_ESTIMATE, SHIP_ESTIMATE_EN, denimLabel, formatPrice, type DenimKey } from "./catalog";
 import type { Lang } from "./i18n";
 
 // Відповідь — шматки тексту й посилань: з них збираємо і розмітку, і текст для FAQPage у JSON-LD.
@@ -107,6 +107,31 @@ export function faqGroups(lang: Lang): Group[] {
 /** Шість ключових питань (featured) у порядку сторінки /faq. */
 export function featuredFaq(lang: Lang): QA[] {
   return faqGroups(lang).flatMap((g) => g.items.filter((i) => i.featured));
+}
+
+/**
+ * Питання під каталогом — про вибір між моделями, деніми й розмірами. Їх немає на /faq, тому FAQPage у JSON-LD
+ * каталогу нічого не дублює. Факти — з описів товарів (catalog.ts), сторінок sizes і custom.
+ */
+export function catalogFaq(lang: Lang): QA[] {
+  const denims = [...new Set(PRODUCTS.map((p) => p.denim))] as DenimKey[];
+  const colours = denims.map((d) => denimLabel(d, lang).toLowerCase()).join(", ");
+  if (lang === "en") {
+    return [
+      { q: "What’s the difference between the Classic, Cropped and Sherpa styles?", a: ["Classic is a western-cut denim jacket with a yoke and metal buttons. Cropped is the same jacket cut to the waist. Sherpa is insulated, with a sherpa lining and collar, for the cold months; it’s half a size snugger. Use the “Style” filter to see each one."] },
+      { q: "What denim are the jackets made from?", a: [`12 oz denim, 100% cotton. Colours in the collection right now: ${colours}. Use the “Denim colour” filter to pick one.`] },
+      { q: "My size is out of stock. What can I do?", a: ["Open the jacket and tap your size: we’ll take your phone number or email and let you know as soon as it’s back. Restocked sizes show up under the “Back in stock” filter."] },
+      { q: "How do I choose my size?", a: ["Compare your chest measurement with the ", L("size guide", "/sizes"), ". Planning to wear it over a jumper or hoodie, size up. The Sherpa style is half a size snugger."] },
+      { q: "Can I get this embroidery on a different jacket?", a: ["Yes, we take custom orders from 21 days, on a TABUN jacket or your own denim jacket. ", L("Custom embroidery", "/custom"), "."] },
+    ];
+  }
+  return [
+    { q: "Чим відрізняються моделі «Класична», «Укорочена» і «Шерпа»?", a: ["Класична — джинсова куртка вестерн-крою з кокеткою та металевими кнопками. Укорочена — та сама куртка, але до талії. Шерпа — утеплена, з хутряною підкладкою й комірцем, на холодні місяці; вона тісніша на пів розміру. Фільтр «Модель» покаже кожну окремо."] },
+    { q: "З якого деніму куртки?", a: [`Денім 12 oz, 100% бавовна. Кольори в колекції зараз: ${colours}. Обрати колір допоможе фільтр «Колір деніму».`] },
+    { q: "Мого розміру немає. Що робити?", a: ["Відкрийте куртку й натисніть на свій розмір: залиште телефон або email, і ми напишемо, щойно він з’явиться. Розміри, що повернулися на склад, видно у фільтрі «Знову в наявності»."] },
+    { q: "Як обрати розмір?", a: ["Порівняйте обхват грудей із ", L("таблицею розмірів", "/sizes"), ". Носитимете на светр чи худі — беріть більший. Модель «Шерпа» тісніша на пів розміру."] },
+    { q: "Чи можна таку вишивку на іншу куртку?", a: ["Так, вишиваємо на замовлення від 21 дня — на куртці TABUN або на вашій джинсовці. ", L("Вишивка на замовлення", "/custom"), "."] },
+  ];
 }
 
 /** Відповідь як простий текст — для JSON-LD (FAQPage). */

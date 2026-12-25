@@ -39,6 +39,10 @@ function applyMove(d: DatabaseSync, sku: string, kind: string, dOnHand: number, 
     throw new ShopError(left > 0 ? `${sku}: доступно лише ${left} шт.` : `${sku}: немає в наявності`);
   }
   d.prepare("UPDATE variants SET on_hand = ?, reserved = ?, updated_at = ? WHERE sku = ?").run(onHand, reserved, now(), sku);
+  // Розмір був на нулі й знову з'явився після приходу, інвентаризації чи повернення — мітка «Знову в наявності».
+  // Скасоване замовлення (release) мітку не ставить: куртка нікуди не зникала.
+  if (v.on_hand - v.reserved <= 0 && onHand - reserved > 0 && (kind === "receive" || kind === "adjust" || kind === "return"))
+    d.prepare("UPDATE variants SET restocked_at = ? WHERE sku = ?").run(now(), sku);
   d.prepare("INSERT INTO stock_moves (at, sku, kind, d_on_hand, d_reserved, unit_cost, order_id, note, by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
     .run(now(), sku, kind, dOnHand, dReserved, o.unitCost ?? null, o.orderId ?? null, o.note ?? null, o.by ?? null);
   return { ...v, on_hand: onHand, reserved };

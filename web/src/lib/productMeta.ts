@@ -8,7 +8,15 @@ import { BADGE_DEFAULTS, LABEL_MAX, NEW_MODES, effectivePrice, isNewNow, isYmd, 
 // PRODUCTS на сервері не змінюємо: він спільний для всіх запитів і статичних сторінок.
 
 export type MetaRow = { slug: string; new_mode: NewMode; added_at: string; sale_price: number | null; label_uk: string | null; label_en: string | null; updated_at: string };
-export type LiveMeta = { price: number; oldPrice?: number; isNew: boolean; isHit: boolean; addedAt: string; label?: { uk: string; en: string } };
+export type LiveMeta = { price: number; oldPrice?: number; isNew: boolean; isHit: boolean; addedAt: string; label?: { uk: string; en: string }; restocked?: boolean };
+
+// «Знову в наявності»: розмір був на нулі й знову з'явився за останні RESTOCK_DAYS днів і досі є.
+export const RESTOCK_DAYS = 14;
+export function restockedSlugs(): Set<string> {
+  const since = new Date(Date.now() - RESTOCK_DAYS * 86_400_000).toISOString();
+  const rows = getDb().prepare("SELECT DISTINCT slug FROM variants WHERE restocked_at >= ? AND on_hand - reserved > 0").all(since) as { slug: string }[];
+  return new Set(rows.map((r) => r.slug));
+}
 
 const int = (v: string, d: number) => {
   const n = Number(v);
@@ -55,7 +63,11 @@ export function computeMeta(base: number, codeOldPrice: number | undefined, row:
 /** Мітки й ціни всіх товарів зараз — для вітрини (GET /api/stock) і розрахунку замовлень. */
 export function liveMeta(): Record<string, LiveMeta> {
   const st = badgeSettings(), rows = metaRows(), sold = st.hitSold > 0 ? soldBySlug(st.hitDays) : {}, today = ymd();
-  return Object.fromEntries(PRODUCTS.map((p) => [p.slug, computeMeta(p.price, p.oldPrice, rows[p.slug], sold[p.slug] ?? 0, st, today)]));
+  const back = restockedSlugs();
+  return Object.fromEntries(PRODUCTS.map((p) => {
+    const m = computeMeta(p.price, p.oldPrice, rows[p.slug], sold[p.slug] ?? 0, st, today);
+    return [p.slug, back.has(p.slug) ? { ...m, restocked: true } : m];
+  }));
 }
 
 /** Ціна, за якою продаємо зараз (з урахуванням акції з адмінки). */

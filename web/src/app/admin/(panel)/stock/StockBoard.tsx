@@ -2,14 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { stockAction } from "@/app/admin/actions";
+import { stockAction, waitlistDoneAction } from "@/app/admin/actions";
 import { ActionForm, Field, Submit } from "@/components/admin/ui";
 import { Icon } from "@/components/Icon";
 import { useDialog } from "@/lib/useDialog";
 import { MOVE_LABELS } from "@/lib/shop-meta";
 import { dtFull, money } from "@/components/admin/format";
 
-type Cell = { sku: string; size: string; onHand: number; reserved: number; unitCost: number };
+type Cell = { sku: string; size: string; onHand: number; reserved: number; unitCost: number; waiting: { id: number; contact: string; at: string }[] };
 type Row = { slug: string; name: string; price: number; cells: Cell[] };
 type Move = { id: number; at: string; kind: string; d_on_hand: number; d_reserved: number; unit_cost: number | null; note: string | null; by: string | null; order_number: string | null };
 
@@ -25,7 +25,7 @@ export function StockBoard({ rows }: { rows: Row[] }) {
     if (!open) return;
     const r = rows.find((x) => x.slug === open.row.slug);
     const c = r?.cells.find((x) => x.sku === open.cell.sku);
-    if (r && c && (c.onHand !== open.cell.onHand || c.reserved !== open.cell.reserved)) setOpen({ row: r, cell: c });
+    if (r && c && (c.onHand !== open.cell.onHand || c.reserved !== open.cell.reserved || c.waiting.length !== open.cell.waiting.length)) setOpen({ row: r, cell: c });
   }, [rows, open]);
 
   return (
@@ -57,6 +57,7 @@ export function StockBoard({ rows }: { rows: Row[] }) {
                     <span className="caption font-semibold">{c.size}</span>
                     <span className={`text-[20px] font-semibold leading-6 tabular-nums ${a === 1 ? "text-accent" : ""}`}>{a}</span>
                     {c.reserved > 0 && <span className="text-[10px] leading-3 text-fg-subtle">+{c.reserved} рез.</span>}
+                    {c.waiting.length > 0 && <span className="text-[10px] leading-3 text-accent">чекають {c.waiting.length}</span>}
                   </button>
                 );
               })}
@@ -100,6 +101,22 @@ function StockSheet({ row, cell, onClose }: { row: Row; cell: Cell; onClose: () 
           ))}
         </dl>
         {cell.unitCost > 0 && <p className="caption mt-2 text-fg-subtle">Собівартість одиниці: {money(cell.unitCost)}</p>}
+
+        {cell.waiting.length > 0 && (
+          <section className="mt-4 rounded-s border border-accent/40 bg-accent-soft p-3">
+            <h3 className="label-m">Чекають цей розмір: {cell.waiting.length}</h3>
+            <p className="caption mt-1 text-fg-muted">Коли додасте прихід, бот сам напише тим, хто входив у кабінет через Telegram. Решті напишіть вручну й позначте.</p>
+            <ul className="mt-2 space-y-1">
+              {cell.waiting.map((w) => (
+                <li key={w.id} className="body-s flex justify-between gap-3"><span className="min-w-0 break-all">{w.contact}</span><span className="caption shrink-0 text-fg-subtle">{dtFull(w.at)}</span></li>
+              ))}
+            </ul>
+            <ActionForm action={waitlistDoneAction} className="mt-3" onOk={() => router.refresh()}>
+              <input type="hidden" name="sku" value={cell.sku} />
+              <Submit className="btn btn-secondary btn-s">Усіх повідомлено</Submit>
+            </ActionForm>
+          </section>
+        )}
 
         <div className="mt-5 grid grid-cols-3 gap-1 rounded-s bg-surface-alt p-1" role="tablist">
           {([["receive", "Прихід"], ["adjust", "Інвентаризація"], ["writeoff", "Списання"]] as const).map(([k, l]) => (

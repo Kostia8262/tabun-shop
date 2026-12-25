@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { COD_PREPAY, FREE_SHIPPING_FROM, PRODUCTS, denimLabel, formatPrice, getProduct, modelLabel, motifLabel, ptext, totalStock } from "@/lib/catalog";
-import { asLang, lhref } from "@/lib/i18n";
+import { asLang, lhref, type Lang } from "@/lib/i18n";
+import { featuredFaq, type Part } from "@/lib/faq";
 import { BuyBox, SizeTable } from "@/components/BuyBox";
 import { ProductGallery } from "@/components/ProductGallery";
 import { LiveProductGrid } from "@/components/LiveGrid";
@@ -26,6 +27,7 @@ const T = {
     ship: "Доставка та оплата",
     shipText: `Нова пошта по Україні, відправка за 1–2 дні. Безкоштовно від ${formatPrice(FREE_SHIPPING_FROM)}. Оплата карткою онлайн або при отриманні з передоплатою ${formatPrice(COD_PREPAY)}.`,
     abroad: " Замовлення з-за кордону — напишіть нам, підберемо спосіб.", more: "Детальніше", similar: "Схожі куртки", seeAll: "Дивитися всі",
+    faq: "Питання перед покупкою", faqAll: "Усі питання",
   },
   en: {
     crumbs: "Breadcrumbs", home: "Home", jackets: "Jackets", desc: "Description", fit: "Fabric and fit",
@@ -36,8 +38,11 @@ const T = {
     shipText: `Nova Poshta within Ukraine, dispatched in 1–2 days. Free delivery from ${formatPrice(FREE_SHIPPING_FROM)}. Pay by card online, or on delivery with a ${formatPrice(COD_PREPAY)} prepayment.`,
     abroad: " Ordering from abroad? Message us and we'll find a way.",
     more: "More details", similar: "Similar jackets", seeAll: "See all",
+    faq: "Before you buy", faqAll: "All questions",
   },
 };
+
+const answer = (a: Part[], lang: Lang) => a.map((x, k) => (typeof x === "string" ? x : <Link key={k} href={lhref(lang, x.href)}>{x.text}</Link>));
 
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const { lang: l, slug } = await params;
@@ -92,8 +97,20 @@ export default async function ProductPage({ params }: P) {
           </div>
         </div>
       </div>
+      {/* Питання перед покупкою — ті самі шість, що на головній. FAQPage у JSON-LD — лише на /faq. */}
+      <section className="bg-surface section-y" aria-labelledby="product-faq">
+        <div className="container-ws grid gap-8 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <h2 id="product-faq" className="h2">{t.faq}</h2>
+            <Link href={lhref(lang, "/faq")} className="link-arrow mt-6">{t.faqAll} <Icon name="arrowRight" size={14} /></Link>
+          </div>
+          <div className="prose-ws lg:col-span-7">
+            <Accordion items={featuredFaq(lang).map((i) => ({ q: i.q, a: answer(i.a, lang) }))} />
+          </div>
+        </div>
+      </section>
       {similar.length > 0 && (
-        <section className="container-ws pb-[var(--ws-section-y)]">
+        <section className="container-ws section-y">
           <SectionHeader lang={lang} title={t.similar} href={`/catalog?motif=${p.motif}`} linkLabel={t.seeAll} className="mb-8" />
           <LiveProductGrid slugs={similar.map((x) => x.slug)} />
         </section>

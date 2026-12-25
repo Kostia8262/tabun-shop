@@ -10,7 +10,8 @@ import { getDb, now, setSetting } from "@/lib/db";
 import { addAdminNotification, notifyEmails, sendEmail, sendTelegram } from "@/lib/notify";
 import { rateLimited } from "@/lib/server";
 import { createTtn, deleteTtn, npCheckSender, NpError, trackAll } from "@/lib/np";
-import { createOrder, receiveStock, setOrderStatus, setStock, ShopError, updateOrderFields } from "@/lib/shop";
+import { createOrder, getOrder, receiveStock, setOrderStatus, setStock, ShopError, updateOrderFields } from "@/lib/shop";
+import { markNotified, restockFollowUp } from "@/lib/waitlist";
 import { CARRIERS, CHANNELS, CUSTOM_STATUSES, isStatus, PAYMENTS } from "@/lib/shop-meta";
 import { MetaError, saveBadgeSettings, saveProductMeta } from "@/lib/productMeta";
 import { deleteHero, HeroError, reorderHero, saveHeroSlide, setHeroActive } from "@/lib/hero";
@@ -61,17 +62,29 @@ export async function stockAction(_: ActionState, fd: FormData): Promise<ActionS
     if (mode === "receive") {
       const qty = n(fd, "qty") ?? 0;
       const v = receiveStock(sku, qty, n(fd, "unit_cost"), note || "прихід", by);
+      await restockFollowUp([sku]);
       revalidatePath("/admin/stock");
       return { ok: `+${qty} шт. Тепер на складі ${v.on_hand}, доступно ${v.on_hand - v.reserved}` };
     }
     const target = n(fd, "on_hand");
     if (target == null) return { error: "Вкажіть кількість" };
     const v = setStock(sku, target, mode === "writeoff" ? "writeoff" : "adjust", note, by);
+    await restockFollowUp([sku]);
     revalidatePath("/admin/stock");
     return { ok: `Збережено: на складі ${v.on_hand}` };
   } catch (e) {
     return fail(e);
   }
+}
+
+// «Повідомити про надходження»: власник написав людям з черги вручну.
+export async function waitlistDoneAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const sku = s(fd, "sku", 80);
+  if (!sku) return { error: "Немає розміру" };
+  markNotified(sku, "manual");
+  revalidatePath("/admin/stock");
+  return { ok: "Позначено: усіх повідомлено" };
 }
 
 // ---------- Товари: мітки й акційна ціна ----------
@@ -179,6 +192,8 @@ export async function changeStatus(_: ActionState, fd: FormData): Promise<Action
   if (!isStatus(to)) return { error: "Невідомий статус" };
   try {
     setOrderStatus(number, to, by);
+    // Скасування чи повернення звільняє розміри — повідомити тих, хто їх чекав.
+    if (to === "cancelled" || to === "returned") await restockFollowUp(getOrder(number)?.items.map((i) => i.sku) ?? []);
     revalidatePath(`/admin/orders/${number}`);
     revalidatePath("/admin/orders");
     return { ok: "Статус змінено" };

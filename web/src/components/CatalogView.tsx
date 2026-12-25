@@ -25,7 +25,7 @@ type ListKey = "size" | "motif" | "model" | "gender" | "denim";
 
 const T = {
   uk: {
-    insulatedChip: "Утеплені", filters: "Фільтри", resetAll: "Скинути все", removeFilter: "Прибрати фільтр",
+    insulatedChip: "Утеплені", restockChip: "Знову в наявності", availability: "Наявність", filters: "Фільтри", resetAll: "Скинути все", removeFilter: "Прибрати фільтр",
     size: "Розмір", price: "Ціна, ₴", from: "від 4 400", to: "до 6 600", priceFrom: "Ціна від", priceTo: "Ціна до",
     motif: "Мотив", gender: "Для кого", denim: "Колір деніму", model: "Модель", insulation: "Утеплення", insulatedAll: "Утеплені й шерпа",
     search: "Пошук", catalog: "Каталог", sort: "Сортування",
@@ -34,7 +34,7 @@ const T = {
     resetFilters: "Скинути фільтри", allCatalog: "Весь каталог", pages: "Сторінки", close: "Закрити", show: "Показати",
   },
   en: {
-    insulatedChip: "Insulated", filters: "Filters", resetAll: "Clear all", removeFilter: "Remove filter",
+    insulatedChip: "Insulated", restockChip: "Back in stock", availability: "Availability", filters: "Filters", resetAll: "Clear all", removeFilter: "Remove filter",
     size: "Size", price: "Price, ₴", from: "from 4,400", to: "to 6,600", priceFrom: "Price from", priceTo: "Price to",
     motif: "Motif", gender: "For", denim: "Denim colour", model: "Style", insulation: "Insulation", insulatedAll: "Insulated & sherpa",
     search: "Search", catalog: "Catalogue", sort: "Sort by",
@@ -71,18 +71,19 @@ function useFilters() {
   const set = (key: string, value?: string) => push((p) => (value ? p.set(key, value) : p.delete(key)));
   const setMany = (vals: Record<string, string | undefined>) =>
     push((p) => Object.entries(vals).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k))));
-  const reset = () => push((p) => ["size", "motif", "model", "gender", "denim", "insulated", "min", "max"].forEach((k) => p.delete(k)));
+  const reset = () => push((p) => ["size", "motif", "model", "gender", "denim", "insulated", "restocked", "min", "max"].forEach((k) => p.delete(k)));
   return { f, page, toggle, set, setMany, reset, sp };
 }
 
 function activeChips(f: Filters, lang: Lang) {
-  const chips: { key: ListKey | "insulated" | "price"; value: string; label: string }[] = [];
+  const chips: { key: ListKey | "insulated" | "restocked" | "price"; value: string; label: string }[] = [];
   f.size.forEach((v) => chips.push({ key: "size", value: v, label: v }));
   f.motif.forEach((v) => chips.push({ key: "motif", value: v, label: motifLabel(v, lang) }));
   f.model.forEach((v) => chips.push({ key: "model", value: v, label: modelLabel(v, lang) }));
   f.gender.forEach((v) => chips.push({ key: "gender", value: v, label: genderLabel(v, lang) }));
   f.denim.forEach((v) => chips.push({ key: "denim", value: v, label: denimLabel(v, lang) }));
   if (f.insulated) chips.push({ key: "insulated", value: "1", label: T[lang].insulatedChip });
+  if (f.restocked) chips.push({ key: "restocked", value: "1", label: T[lang].restockChip });
   if (f.min || f.max) chips.push({ key: "price", value: "", label: `${f.min ?? 0}–${f.max ?? "∞"} ₴` });
   return chips;
 }
@@ -139,7 +140,7 @@ function FilterPanel() {
           {chips.map((c) => (
             <button
               key={c.key + c.value}
-              onClick={() => (c.key === "insulated" ? set("insulated") : c.key === "price" ? (setMany({ min: undefined, max: undefined }), setMin(""), setMax("")) : toggle(c.key, c.value))}
+              onClick={() => (c.key === "insulated" || c.key === "restocked" ? set(c.key) : c.key === "price" ? (setMany({ min: undefined, max: undefined }), setMin(""), setMax("")) : toggle(c.key, c.value))}
               className="chip h-9 gap-1"
               aria-label={`${t.removeFilter} ${c.label}`}
             >
@@ -195,6 +196,12 @@ function FilterPanel() {
       <Group title={t.insulation} open={f.insulated}>
         <Check checked={f.insulated} onChange={() => set("insulated", f.insulated ? undefined : "1")} label={t.insulatedAll} count={applyFilters({ ...f, insulated: true }).length} />
       </Group>
+      {/* «Знову в наявності» — лише коли таке є (розмір повернувся на склад за останні два тижні). */}
+      {(f.restocked || applyFilters({ ...f, restocked: true }).length > 0) && (
+        <Group title={t.availability} open={f.restocked}>
+          <Check checked={f.restocked} onChange={() => set("restocked", f.restocked ? undefined : "1")} label={t.restockChip} count={applyFilters({ ...f, restocked: true }).length} />
+        </Group>
+      )}
     </div>
   );
 }

@@ -229,6 +229,9 @@ body {
   .chip[aria-checked="true"], .chip[aria-pressed="true"] { background: var(--ws-primary); border-color: var(--ws-primary); color: var(--ws-on-primary); }
   .chip:disabled, .chip[aria-disabled="true"] { color: var(--ws-disabled-fg); text-decoration: line-through; border-color: var(--ws-border); background: transparent; cursor: not-allowed; }
   .chip:focus-visible { outline: 2px solid var(--ws-focus); outline-offset: 2px; }
+  /* Розміру немає, але його можна обрати, щоб попросити повідомити про надходження. */
+  .chip[data-out] { color: var(--ws-disabled-fg); text-decoration: line-through; background: transparent; }
+  .chip[data-out][aria-checked="true"] { background: var(--ws-surface-alt); border-color: var(--ws-fg); color: var(--ws-fg); }
 
   /* Кругла кнопка-іконка 40×40 (шапка, закриття шухляд і модалок). */
   .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-s); color: inherit; flex-shrink: 0; transition: background-color var(--dur-fast); }

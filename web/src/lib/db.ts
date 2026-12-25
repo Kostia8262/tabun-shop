@@ -131,6 +131,19 @@ CREATE TABLE IF NOT EXISTS hero_slides (
   deleted INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL
 );
+-- «Повідомити про надходження»: хто чекає розмір, якого немає. Нічого не видаляємо — notified_at / cancelled_at.
+CREATE TABLE IF NOT EXISTS stock_waitlist (
+  id INTEGER PRIMARY KEY,
+  sku TEXT NOT NULL,
+  contact TEXT NOT NULL,                   -- 380XXXXXXXXX або email
+  kind TEXT NOT NULL,                      -- phone | email
+  lang TEXT NOT NULL DEFAULT 'uk',
+  customer_id INTEGER,                     -- якщо просив зі входом у кабінет
+  ip TEXT, created_at TEXT NOT NULL,
+  notified_at TEXT,                        -- коли повідомили (бот або власник уручну)
+  channel TEXT                             -- telegram | manual
+);
+CREATE INDEX IF NOT EXISTS stock_waitlist_sku ON stock_waitlist(sku, notified_at);
 `;
 
 let db: DatabaseSync | null = null;
@@ -161,7 +174,8 @@ const ADD_COLUMNS: [string, string, string][] = [
   ["orders", "np_status_code", "TEXT"],
   ["orders", "np_checked_at", "TEXT"],
   ["orders", "prepaid", "INTEGER NOT NULL DEFAULT 0"], // отримана передоплата, ₴ (для накладеного платежу — 300)
-  ["login_requests", "lang", "TEXT"],     // мова сторінки, з якої почали вхід: тексти бота (uk | en)
+  ["login_requests", "lang", "TEXT"],
+  ["variants", "restocked_at", "TEXT"],  // коли розмір знову з'явився після нуля — мітка «Знову в наявності»     // мова сторінки, з якої почали вхід: тексти бота (uk | en)
 ];
 function migrate(d: DatabaseSync) {
   for (const [table, col, type] of ADD_COLUMNS) {
