@@ -16,22 +16,27 @@ const PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
 
 declare global {
   interface Window {
-    fbq?: ((...args: unknown[]) => void) & { q?: unknown[] };
+    fbq?: (...args: unknown[]) => void;
   }
 }
 
 function loadPixel() {
   if (!PIXEL_ID || window.fbq) return;
-  const f = function (...args: unknown[]) {
-    (f.q = f.q || []).push(args);
-  } as ((...args: unknown[]) => void) & { q?: unknown[] };
-  window.fbq = f;
+  // Офіційний сніпет Meta: fbevents.js чекає на fbq поля queue/callMethod/loaded/version.
+  // Самописна заглушка без них давала «conflicting versions» і жодного запиту /tr (QA 25.12.2026).
+  type Fbq = ((...a: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue: unknown[]; push: unknown; loaded: boolean; version: string };
+  const n = function (...args: unknown[]) {
+    if (n.callMethod) n.callMethod(...args); else n.queue.push(args);
+  } as Fbq;
+  n.push = n; n.loaded = true; n.version = "2.0"; n.queue = [];
+  window.fbq = n as unknown as typeof window.fbq;
+  (window as unknown as { _fbq?: unknown })._fbq ??= n;
   const s = document.createElement("script");
   s.async = true;
   s.src = "https://connect.facebook.net/en_US/fbevents.js";
   document.head.appendChild(s);
-  window.fbq("init", PIXEL_ID);
-  window.fbq("track", "PageView");
+  window.fbq!("init", PIXEL_ID);
+  window.fbq!("track", "PageView");
 }
 
 export function Consent() {

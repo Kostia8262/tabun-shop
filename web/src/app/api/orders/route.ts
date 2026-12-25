@@ -3,6 +3,7 @@ import { cleanAttribution, clientIp, json, promoPercent, rateLimited, readBody, 
 import { createOrder, findByEvent, getOrder, ShopError } from "@/lib/shop";
 import { cleanMeta, sendMetaEvent } from "@/lib/meta-capi";
 import { normPhone } from "@/lib/customer";
+import { isPersonName, isUaMobile } from "@/lib/phone";
 import { orderDue, payToken } from "@/lib/order-pay";
 import { broadcast, lowStockEvents } from "@/lib/notify";
 import { carrierLabel, paymentLabel } from "@/lib/shop-meta";
@@ -73,9 +74,9 @@ export async function POST(req: Request) {
   const giftsOnly = gifts.length > 0 && rawItems.length === 0;
   const delivery = giftsOnly ? DIGITAL : DELIVERY[str(d.type, 20)] || DELIVERY["np-branch"];
   if (gifts.length && payment !== "card") return json({ error: E.giftPay }, 422);
-  if (name.length < 2 || (!giftsOnly && (!city || !branch))) return json({ error: E.fill }, 422);
-  if (!phone) return json({ error: E.phone }, 422);
-  if (wantsRec && (recName.length < 3 || !recPhoneN)) return json({ error: E.recipient }, 422);
+  if (name.length < 2 || !isPersonName(name) || (!giftsOnly && (!city || !branch))) return json({ error: E.fill }, 422);
+  if (!phone || !isUaMobile(phoneN)) return json({ error: E.phone }, 422);
+  if (wantsRec && (recName.length < 3 || !isPersonName(recName) || !isUaMobile(recPhoneN))) return json({ error: E.recipient }, 422);
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: E.email }, 422);
   if ((rawItems.length === 0 && !gifts.length) || rawItems.length > 20) return json({ error: E.empty }, 422);
 

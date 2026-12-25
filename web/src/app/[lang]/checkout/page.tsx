@@ -1,5 +1,6 @@
 "use client";
 
+import { isPersonName, isUaMobile } from "@/lib/phone";
 import Link from "next/link";
 import { COMPANY } from "@/lib/company";
 import { useRouter } from "next/navigation";
@@ -81,13 +82,16 @@ const T = {
 
 type Errors = Partial<Record<"lastName" | "firstName" | "phone" | "email" | "city" | "branch" | "recLast" | "recFirst" | "recPhone" | "agree" | "form", string>>;
 
-// Телефон: будь-який ввід (0671234567, 671234567, +38 067…) → «+380 67 123 45 67». Лише український мобільний.
+// Телефон: будь-який ввід (0671234567, 671234567, +38 067…, вставка поверх «+380 ») → «+380 67 123 45 67».
+// Поле саме ставить «+380 », тож «067…», набране після префікса, і вставлений повний номер не мають подвоювати 380/0 (QA 25.12).
 const phoneDigits = (raw: string) => {
-  let d = raw.replace(/\D/g, "");
-  if (d.startsWith("0")) d = "38" + d;
-  else if (d.startsWith("80")) d = "3" + d;
-  else if (d && !d.startsWith("380")) d = "380" + d;
-  return d.slice(0, 12);
+  const d = raw.replace(/\D/g, "");
+  if (!d) return "";
+  let r = d.startsWith("380") ? d.slice(3) : d.startsWith("80") ? d.slice(2) : d;
+  if (r.startsWith("380")) r = r.slice(3);
+  else if (r.startsWith("80") && r.length > 9) r = r.slice(2);
+  if (r.startsWith("0")) r = r.slice(1);
+  return ("380" + r).slice(0, 12);
 };
 const fmtPhone = (raw: string) => {
   const d = phoneDigits(raw);
@@ -95,12 +99,15 @@ const fmtPhone = (raw: string) => {
   const r = d.slice(3);
   return ["+380", r.slice(0, 2), r.slice(2, 5), r.slice(5, 7), r.slice(7, 9)].filter(Boolean).join(" ");
 };
-const phoneOk = (raw: string) => /^380\d{9}$/.test(phoneDigits(raw));
-const nameOk = (v: string) => /^[\p{L}][\p{L}'ʼ’ -]{1,}$/u.test(v);
+const phoneOk = (raw: string) => isUaMobile(phoneDigits(raw));
+const nameOk = isPersonName;
 const phoneProps = {
-  type: "tel", inputMode: "tel" as const, maxLength: 17, placeholder: "+380 __ ___ __ __",
+  type: "tel", inputMode: "tel" as const, maxLength: 20, placeholder: "+380 __ ___ __ __",
   onFocus: (e: React.FocusEvent<HTMLInputElement>) => { if (!e.currentTarget.value) e.currentTarget.value = "+380 "; },
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => { const el = e.currentTarget; const v = el.value; if (v.trim() === "+380" || v.trim() === "+38") return; el.value = fmtPhone(v); },
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => { const el = e.currentTarget; const v = el.value;
+    // Стирання: поки цифр не більше за префікс — не форматуємо, Backspace чистить поле до кінця.
+    if ((e.nativeEvent as InputEvent).inputType?.startsWith("delete") && v.replace(/\D/g, "").length <= 4) return;
+    el.value = fmtPhone(v); },
 };
 
 // Чернетка форми в sessionStorage: пішли в кошик і повернулись «назад» — введене на місці (UX-аудит 25.12.2026).

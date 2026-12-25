@@ -97,6 +97,7 @@ export function NpAddress({ mode, errors = {}, initial }: { mode: NpMode; errors
   // Пошук міста — лише поки текст не збігається з обраним зі списку.
   useEffect(() => {
     if (!np || cq.trim().length < 2 || cq === picked.current.city) { setCities([]); return; }
+    if (/[a-z]/i.test(cq) && !/[а-яіїєґ]/i.test(cq)) { setCities([]); setDown(false); return; } // латиниця — довідник її не знає
     const ac = new AbortController();
     setCLoad(true);
     fetch(`/api/np/cities?q=${encodeURIComponent(cq)}`, { signal: ac.signal })
