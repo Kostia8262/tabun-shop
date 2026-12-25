@@ -145,7 +145,7 @@ export function ProductCard({ product, reveal = true }: { product: Product; reve
       </div>
       </Link>
       {/* Керування — на фото: обране вгорі, швидка покупка внизу праворуч. Тексту під фото дістається вся ширина. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[4/5]">
+      <div className="pointer-events-none absolute inset-x-0 top-0 aspect-[8/9]">
         <FavoriteButton slug={product.slug} className="pointer-events-auto absolute right-2 top-2 sm:right-3 sm:top-3" />
         <QuickBuy product={product} className="pointer-events-auto absolute bottom-2 right-2 sm:bottom-3 sm:right-3" />
       </div>
