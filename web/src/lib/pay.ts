@@ -23,16 +23,19 @@ getDb().exec(`CREATE TABLE IF NOT EXISTS pay_invoices (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 )`);
+// Рахунок за замовлення з кошика (25.12.2026): номер замовлення, щоб вебхук сам позначив його оплаченим.
+if (!(getDb().prepare("PRAGMA table_info(pay_invoices)").all() as { name: string }[]).some((c) => c.name === "order_number"))
+  getDb().exec("ALTER TABLE pay_invoices ADD COLUMN order_number TEXT");
 
 export const newRef = () => `TB-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
 
-export function saveInvoice(r: { ref: string; provider: Provider; invoiceId?: string; amount: number; purpose: string; lang: string; ip: string }) {
-  getDb().prepare("INSERT INTO pay_invoices (ref, provider, invoice_id, amount, purpose, lang, ip, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .run(r.ref, r.provider, r.invoiceId ?? null, r.amount, r.purpose, r.lang, r.ip, now(), now());
+export function saveInvoice(r: { ref: string; provider: Provider; invoiceId?: string; amount: number; purpose: string; lang: string; ip: string; orderNumber?: string }) {
+  getDb().prepare("INSERT INTO pay_invoices (ref, provider, invoice_id, amount, purpose, lang, ip, order_number, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .run(r.ref, r.provider, r.invoiceId ?? null, r.amount, r.purpose, r.lang, r.ip, r.orderNumber ?? null, now(), now());
 }
-export type InvoiceRow = { ref: string; provider: Provider; amount: number; purpose: string; status: string };
+export type InvoiceRow = { ref: string; provider: Provider; amount: number; purpose: string; status: string; order_number: string | null };
 export function findInvoice(ref: string) {
-  return getDb().prepare("SELECT ref, provider, amount, purpose, status FROM pay_invoices WHERE ref = ?").get(ref) as InvoiceRow | undefined;
+  return getDb().prepare("SELECT ref, provider, amount, purpose, status, order_number FROM pay_invoices WHERE ref = ?").get(ref) as InvoiceRow | undefined;
 }
 // Повертає, чи статус справді змінився, — сповіщаємо лише на реальний перехід у success.
 // Банки шлють вебхуки не по порядку й повторюють їх (аудит 25.12.2026, Середньо 2): оплачений рахунок

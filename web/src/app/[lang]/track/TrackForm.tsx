@@ -7,11 +7,13 @@ import { useLang } from "@/components/LangProvider";
 import { formatPrice } from "@/lib/catalog";
 import { LOCALE } from "@/lib/i18n";
 import { STATUS_COLOR } from "@/lib/shop-meta";
+import { OrderPay } from "@/components/OrderPay";
 
 type Result = {
   number: string; createdAt: string; status: string; statusLabel: string; carrier: string; carrierLabel: string;
   ttn: string; trackUrl: string; npStatus: string; payment: string; paid: boolean; prepaid: number; due: number; total: number;
   items: { name: string; size: string; qty: number }[];
+  t?: string; payDue?: number; payKind?: "full" | "prepay";
 };
 
 // Приклад номера — у форматі newNumber() з lib/shop.ts: T-РРММДД-XXXX.
@@ -109,6 +111,8 @@ export function TrackForm() {
             </a>
           )}
         </article>
+
+        {res.t && res.payDue ? <OrderPay number={res.number} token={res.t} amount={res.payDue} kind={res.payKind || "full"} className="mt-5" /> : null}
 
         <p className="body-s mt-5 text-fg-muted">{t.accountPre}<Link href={href("/account")} className="underline underline-offset-4">{t.accountLink}</Link>{t.accountPost}</p>
         <button type="button" onClick={() => { setRes(null); setErr(""); }} className="btn btn-secondary mt-5">{t.again}</button>

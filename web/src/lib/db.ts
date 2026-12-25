@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS gift_cards (
   to_name TEXT, from_name TEXT, message TEXT,
   recipient TEXT,                          -- e-mail або телефон одержувача (необовʼязково)
   status TEXT NOT NULL DEFAULT 'pending',  -- pending|active|used|expired|void
-  void_reason TEXT,                        -- order_cancelled | manual: чим анульовано (скасування можна відкотити)
+  void_reason TEXT,                        -- order_cancelled | payment_refunded | manual: чим анульовано (скасування можна відкотити)
   issued_at TEXT, expires_at TEXT,
   created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
   CHECK (balance >= 0 AND balance <= amount)

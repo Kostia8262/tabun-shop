@@ -75,7 +75,7 @@ export function OfferBody() {
 
       <Section id="payment" title="5. Payment">
         <ol>
-          <li><b>By card online</b> — after confirming the order, the Seller sends a payment link via a payment service. The Seller does not receive or store card details.</li>
+          <li><b>By card online</b> — via a payment service (plata by mono or WayForPay): right after placing the order on the Site, or by a link the Seller sends. The Seller does not receive or store card details.</li>
           <li><b>On delivery</b> — subject to a prepayment of 300 ₴ to the Seller’s account; the Buyer pays the rest by cash on delivery at the carrier’s branch. The money transfer fee is paid by the Buyer at the carrier’s rates (as of the date of this version: Nova Poshta — 20 ₴ + 2% of the amount, Ukrposhta — 15 ₴ + 2% of the amount).</li>
           <li>The 300 ₴ prepayment covers the Seller’s costs of delivering the Goods to the Buyer and back. If the Buyer does not collect the parcel at the branch and it is returned to the Seller, the prepayment is not refunded. If the Buyer receives the Goods, the prepayment is counted towards their price.</li>
           <li>Custom embroidery is paid for after the sketch is approved: 50% prepayment, the rest before dispatch, unless the parties agree otherwise.</li>

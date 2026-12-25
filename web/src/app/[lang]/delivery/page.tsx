@@ -42,7 +42,7 @@ export default async function Delivery({ params }: P) {
         </Section>
         <Section id="payment" title="Payment">
           <ul>
-            <li><b>By card online</b> — once your order is confirmed, we’ll send you a payment link. The receipt comes to your phone or e-mail.</li>
+            <li><b>By card online</b> — right after you place the order, on the plata by mono or WayForPay page: any card, Apple Pay or Google Pay. The receipt comes to your phone or e-mail.</li>
             <li><b>Pay on delivery</b> — a {formatPrice(COD_PREPAY)} prepayment by card, and you pay the rest at the branch. The carrier charges a transfer fee at its own rate: Nova Poshta {COD_FEE_EN.np}, Ukrposhta {COD_FEE_EN.up}.</li>
             <li><b>Why the {formatPrice(COD_PREPAY)} prepayment</b> — so you can order a jacket and try it on at the branch. It covers shipping there and back if you don’t collect the parcel; if you do, it counts towards the price of the jacket.</li>
             <li><b>Custom embroidery</b> — 50% once the sketch is approved, the rest before dispatch.</li>
@@ -91,7 +91,7 @@ export default async function Delivery({ params }: P) {
       </Section>
       <Section id="payment" title="Оплата">
         <ul>
-          <li><b>Карткою онлайн</b> — після підтвердження замовлення надішлемо посилання на оплату. Чек прийде на телефон або e-mail.</li>
+          <li><b>Карткою онлайн</b> — одразу після оформлення, на сторінці plata by mono або WayForPay: будь-якою карткою, Apple Pay чи Google Pay. Чек прийде на телефон або e-mail.</li>
           <li><b>При отриманні</b> — передоплата {formatPrice(COD_PREPAY)} на картку, решту сплачуєте у відділенні. Комісія за переказ — за тарифом перевізника: Нова пошта {COD_FEE.np}, Укрпошта {COD_FEE.up}.</li>
           <li><b>Навіщо передоплата {formatPrice(COD_PREPAY)}</b> — щоб куртку можна було замовити й поміряти у відділенні. Вона покриває доставку туди й назад, якщо посилку не заберете; якщо заберете — враховуємо її в ціні куртки.</li>
           <li><b>Вишивка на замовлення</b> — 50 % після погодження ескізу, решта перед відправкою.</li>

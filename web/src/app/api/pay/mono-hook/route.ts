@@ -1,6 +1,6 @@
 // Вебхук plata by mono: статус рахунку. Тілу віримо лише з вірним підписом X-Sign.
 // Адреса відкрита з-під пароля стенда (vhconf tabun.mycomputer.education), бо mono не вміє basic auth.
-import { broadcast } from "@/lib/notify";
+import { afterInvoiceStatus } from "@/lib/order-pay";
 import { findInvoice, monoStatus, monoVerify, setStatus } from "@/lib/pay";
 import { clientIp, json, rateLimited, readLimited } from "@/lib/server";
 
@@ -26,8 +26,6 @@ export async function POST(req: Request) {
     return json({ ok: true });
   }
   const at = typeof b.modifiedDate === "string" && !Number.isNaN(Date.parse(b.modifiedDate)) ? b.modifiedDate : undefined;
-  if (setStatus(ref, status, at) && status === "success") {
-    await broadcast({ kind: "order", title: `💳 Оплата ${inv.amount} ₴ — plata by mono`, body: `${inv.purpose}\nРахунок ${ref}` }).catch(() => {});
-  }
+  if (setStatus(ref, status, at)) await afterInvoiceStatus(inv, status).catch((e) => console.error(`[pay] mono after ${ref}:`, (e as Error).message));
   return json({ ok: true });
 }

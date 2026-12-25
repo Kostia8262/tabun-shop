@@ -1,6 +1,7 @@
 import { SIZES, type Size } from "@/lib/catalog";
 import { cleanAttribution, clientIp, json, promoPercent, rateLimited, readBody, str } from "@/lib/server";
-import { createOrder, findByEvent, ShopError } from "@/lib/shop";
+import { createOrder, findByEvent, getOrder, ShopError } from "@/lib/shop";
+import { orderDue, payToken } from "@/lib/order-pay";
 import { broadcast, lowStockEvents } from "@/lib/notify";
 import { carrierLabel, paymentLabel } from "@/lib/shop-meta";
 import { langFromPath, type Lang } from "@/lib/i18n";
@@ -18,6 +19,18 @@ const DELIVERY: Record<string, { carrier: string; type: string }> = {
   "up-branch": { carrier: "ukrposhta", type: "branch" },
 };
 const DIGITAL = { carrier: "digital", type: "none" }; // лише сертифікати — посилки немає
+
+// Токен оплати й сума до сплати онлайн — щоб оформлення одразу відкрило банк (ціну рахує сервер).
+function payInfo(number: string) {
+  const g = getOrder(number);
+  const due = g ? orderDue(g.order) : null;
+  return due ? { t: payToken(number), due: due.amount, dueKind: due.kind } : {};
+}
+
+function samePhone(number: string, phone: string) {
+  const own = (getOrder(number)?.order.customer_phone || "").replace(/\D/g, ""), p = phone.replace(/\D/g, "");
+  return own.length >= 9 && own.slice(-9) === p.slice(-9);
+}
 
 export async function POST(req: Request) {
   const ip = clientIp(req);
@@ -58,7 +71,8 @@ export async function POST(req: Request) {
 
   const eventId = str(b.eventId, 64);
   const prev = findByEvent(eventId);
-  if (prev) return json({ ok: true, number: prev.number, total: prev.total });
+  // Повтор того самого запиту (подвійний клік) — токен оплати лише тому самому телефону: eventId бачить Meta (аудит, Гігієна 3).
+  if (prev) return json({ ok: true, number: prev.number, total: prev.total, ...(samePhone(prev.number, phone) ? payInfo(prev.number) : {}) });
 
   const items: { slug: string; size: Size; qty: number }[] = [];
   for (const raw of rawItems as Record<string, unknown>[]) {
@@ -88,7 +102,7 @@ export async function POST(req: Request) {
         for (const e of lowStockEvents(r.items.map((i) => `${i.slug}-${i.size}`))) await broadcast(e);
       })().catch(() => {});
     }
-    return json({ ok: true, number: r.number, total: r.total });
+    return json({ ok: true, number: r.number, total: r.total, ...payInfo(r.number) });
   } catch (e) {
     if (e instanceof ShopError) return json({ error: lang === "en" ? shopErrorEn(e.message) : e.message }, e.status);
     throw e;

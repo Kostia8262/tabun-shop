@@ -2,20 +2,21 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Icon } from "@/components/Icon";
 import { asLang, lhref } from "@/lib/i18n";
+import { SuccessPay } from "@/components/OrderPay";
 
 const T = {
   uk: {
     meta: "Замовлення прийнято", title: "Дякуємо! Замовлення прийнято", number: "Номер замовлення",
     text: "Менеджер зателефонує протягом години в робочий час (10:00–19:00), уточнить розмір і доставку. Після відправки надішлемо номер ТТН.",
     catalog: "Повернутися в каталог", home: "На головну",
-    giftOnly: "Менеджер звʼяжеться з вами щодо оплати карткою. Щойно оплата надійде, надішлемо код сертифіката на e-mail або в месенджер.",
+    giftOnly: "Щойно оплата надійде, надішлемо код сертифіката на e-mail або в месенджер.",
     giftToo: "Код подарункового сертифіката надішлемо після оплати.",
   },
   en: {
     meta: "Order received", title: "Thank you! We've received your order", number: "Order number",
     text: "Our manager will call you within an hour during working hours (10:00–19:00, Kyiv time) to confirm the size and delivery. Once the parcel ships, we'll send you the tracking number.",
     catalog: "Back to the catalogue", home: "To the home page",
-    giftOnly: "Our manager will be in touch about paying by card. Once the payment arrives, we'll send the gift card code to your email or messenger.",
+    giftOnly: "Once the payment arrives, we'll send the gift card code to your email or messenger.",
     giftToo: "We'll send the gift card code once the order is paid.",
   },
 };
@@ -28,13 +29,14 @@ export default async function Success({ params, searchParams }: { params: Promis
   const lang = asLang((await params).lang);
   const t = T[lang];
   const { n, g } = await searchParams;
-  const number = (n || "").replace(/[^A-Z0-9-]/gi, "").slice(0, 20);
+  const number = (n || "").replace(/[^A-Z0-9-]/gi, "").slice(0, 20).toUpperCase();
   return (
     <div className="container-ws flex flex-col items-center py-20 text-center">
       <span className="grid h-16 w-16 place-items-center rounded-full bg-success/10 text-success"><Icon name="check" size={32} /></span>
       <h1 className="h2 mt-6">{t.title}</h1>
       {number && <p className="body-l mt-3">{t.number}: <b>{number}</b></p>}
       <p className="body-m mt-3 max-w-[520px] text-fg-muted">{g === "2" ? t.giftOnly : g === "1" ? `${t.text} ${t.giftToo}` : t.text}</p>
+      {number && <SuccessPay number={number} />}
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link href={lhref(lang, "/catalog")} className="btn btn-primary">{t.catalog}</Link>
         <Link href={lhref(lang, "/")} className="btn btn-secondary">{t.home}</Link>

@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { TrustList } from "@/components/TrustList";
 import { useLang } from "@/components/LangProvider";
 import { GiftCardArt } from "@/components/GiftCard";
+import { GatewayPicker, rememberPayToken, startOrderPay, type Gateway } from "@/components/OrderPay";
 
 type DOpts = readonly (readonly ["np-branch" | "np-courier" | "up-branch", string, string])[];
 const T = {
@@ -29,7 +30,7 @@ const T = {
     delivery: "2. Доставка", abroad: "Замовлення з-за кордону — напишіть нам, підберемо спосіб.",
     options: [["np-branch", "Нова пошта: відділення або поштомат", "1–3 дні"], ["np-courier", "Нова пошта: курʼєр", "1–3 дні"], ["up-branch", "Укрпошта: відділення", "3–5 днів"]] as DOpts,
     free: "безкоштовно", carrierRate: (s: string) => `за тарифом перевізника (${s})`, rate: (s: string) => `за тарифом (${s})`,
-    payment: "3. Оплата", card: "Карткою онлайн", cardHint: "Apple Pay, Google Pay, Visa, Mastercard — після підтвердження менеджером",
+    payment: "3. Оплата", card: "Карткою онлайн", cardHint: "Apple Pay, Google Pay, Visa, Mastercard — одразу після оформлення, на сторінці банку", via: "Оплата через",
     cod: "При отриманні",
     codHint: (prepay: string, up: boolean, fee: string) =>
       `Передоплата ${prepay} на картку, решта — ${up ? `післяплатою Укрпошти (комісія ${fee})` : `накладеним платежем Нової пошти (комісія ${fee})`}. Передоплата покриває доставку туди й назад, якщо посилку не заберете`,
@@ -39,10 +40,10 @@ const T = {
     giftOk: (left: string) => `Сертифікат застосовано · залишок після замовлення ${left}`, giftForGift: "Сертифікатом не можна оплатити інший сертифікат — приберіть його з кошика або введіть код в іншому замовленні",
     giftNoPromo: "Сертифікат не поєднується з промокодом", giftRow: "Сертифікат", giftName: (a: string) => `Подарунковий сертифікат ${a}`, giftSub: "Електронний код · без доставки",
     giftOnlyCard: "Сертифікат оплачується лише карткою онлайн", giftEmailHint: "Сюди надішлемо код сертифіката", payment2: "2. Оплата", noDelivery: "не потрібна",
-    giftCallback: "Менеджер звʼяжеться для оплати, після неї надішлемо код", promoOk: (p: number) => `Знижка ${p}% застосована`, promoSale: "Промокод не діє на товари зі знижкою", promoOnlySale: "Промокод не діє на товари зі знижкою — у кошику лише вони",
+    giftCallback: "Після оплати надішлемо код на e-mail або в месенджер", promoOk: (p: number) => `Знижка ${p}% застосована`, promoSale: "Промокод не діє на товари зі знижкою", promoOnlySale: "Промокод не діє на товари зі знижкою — у кошику лише вони",
     items: "Товари", discount: "Знижка", shipping: "Доставка", prepayNow: "Передоплата зараз", onDelivery: "При отриманні", plusFee: "+ комісія",
     toPay: "До сплати", agreePre: "Погоджуюсь з ", offer: "публічною офертою", and: " та ", privacy: "політикою конфіденційності", agreePost: "",
-    sending: "Надсилаємо…", confirm: "Підтвердити замовлення", callback: "Менеджер зателефонує протягом години в робочий час",
+    sending: "Надсилаємо…", toBank: "Відкриваємо оплату…", confirm: "Підтвердити замовлення", confirmPay: "Оформити й оплатити", confirmPrepay: "Оформити й внести передоплату", callback: "Менеджер зателефонує протягом години в робочий час",
   },
   en: {
     errName: "Enter your first and last name", errPhone: "Use the format +380 XX XXX XX XX", errEmail: "Please check your email", errCity: "Enter your city",
@@ -54,7 +55,7 @@ const T = {
     delivery: "2. Delivery", abroad: "Ordering from abroad? Message us and we'll find a way.",
     options: [["np-branch", "Nova Poshta: branch or parcel locker", "1–3 days"], ["np-courier", "Nova Poshta: courier", "1–3 days"], ["up-branch", "Ukrposhta: branch", "3–5 days"]] as DOpts,
     free: "free", carrierRate: (s: string) => `carrier rates (${s})`, rate: (s: string) => `carrier rates (${s})`,
-    payment: "3. Payment", card: "Card online", cardHint: "Apple Pay, Google Pay, Visa, Mastercard, once our manager confirms the order",
+    payment: "3. Payment", card: "Card online", cardHint: "Apple Pay, Google Pay, Visa, Mastercard, right after you place the order, on the bank's page", via: "Pay with",
     cod: "Pay on delivery",
     codHint: (prepay: string, up: boolean, fee: string) =>
       `${prepay} prepayment by card, the rest as ${up ? `Ukrposhta cash on delivery (fee ${fee})` : `Nova Poshta cash on delivery (fee ${fee})`}. The prepayment covers shipping both ways if the parcel isn't collected`,
@@ -64,10 +65,10 @@ const T = {
     giftOk: (left: string) => `Gift card applied · ${left} left after this order`, giftForGift: "A gift card can't be used to buy another gift card. Remove it from your bag or use the code in a separate order",
     giftNoPromo: "A gift card can't be combined with a promo code", giftRow: "Gift card", giftName: (a: string) => `Gift card ${a}`, giftSub: "E-code · nothing to ship",
     giftOnlyCard: "Gift cards can only be paid by card online", giftEmailHint: "We'll send the gift card code here", payment2: "2. Payment", noDelivery: "not needed",
-    giftCallback: "Our manager will be in touch about payment, then we'll send the code", promoOk: (p: number) => `${p}% discount applied`, promoSale: "Promo codes don't apply to discounted items", promoOnlySale: "Promo codes don't apply to discounted items, and your bag has only those",
+    giftCallback: "Once paid, we'll send the code to your email or messenger", promoOk: (p: number) => `${p}% discount applied`, promoSale: "Promo codes don't apply to discounted items", promoOnlySale: "Promo codes don't apply to discounted items, and your bag has only those",
     items: "Items", discount: "Discount", shipping: "Delivery", prepayNow: "Prepayment now", onDelivery: "On delivery", plusFee: "+ fee",
     toPay: "Total", agreePre: "I agree to the ", offer: "public offer", and: " and the ", privacy: "privacy policy", agreePost: "",
-    sending: "Sending…", confirm: "Place order", callback: "Our manager will call you within an hour during working hours",
+    sending: "Sending…", toBank: "Opening the payment…", confirm: "Place order", confirmPay: "Place order and pay", confirmPrepay: "Place order and pay the prepayment", callback: "Our manager will call you within an hour during working hours",
   },
 };
 
@@ -94,11 +95,12 @@ export default function CheckoutPage() {
   const acc = account; // дані з кабінету підставляємо; поля перемальовуються, коли кабінет підтягнувся (key)
   const [delivery, setDelivery] = useState<"np-branch" | "np-courier" | "up-branch">("np-branch");
   const [payment, setPayment] = useState<"card" | "cod">("card");
+  const [gw, setGw] = useState<Gateway>("mono");
   const [promo, setPromo] = useState("");
   const [promoState, setPromoState] = useState<{ kind: "promo"; code: string; percent: number } | { kind: "gift"; code: string; balance: number } | { kind: "bad"; msg: string } | null>(null);
   const pay = hasGifts ? "card" : payment; // сертифікат — лише карткою онлайн
   const [errors, setErrors] = useState<Errors>({});
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState<false | "order" | "bank">(false);
 
   // Промокод — лише на товари за повною ціною (як на сервері у createOrder); акційні не знижуються вдруге.
   const promoBase = cart.reduce((n, l) => { const p = getProduct(l.slug); return n + (p && !(p.oldPrice && p.oldPrice > p.price) ? p.price * l.qty : 0); }, 0);
@@ -133,7 +135,7 @@ export default function CheckoutPage() {
       document.querySelector('[role="alert"]')?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    setSending(true);
+    setSending("order");
     const eventId = crypto.randomUUID();
     const body = {
       eventId,
@@ -156,7 +158,14 @@ export default function CheckoutPage() {
       if (!r.ok) throw new Error(j.error || t.sendFail);
       trackPixel("Purchase", { value: j.total, currency: "UAH" }, eventId);
       clear();
-      router.push(href(`/checkout/success?n=${encodeURIComponent(j.number)}${hasGifts ? `&g=${giftsOnly ? 2 : 1}` : ""}`));
+      const done = href(`/checkout/success?n=${encodeURIComponent(j.number)}${hasGifts ? `&g=${giftsOnly ? 2 : 1}` : ""}`);
+      if (j.t) rememberPayToken(j.number, j.t); // не в адресі: адресу сторінки бачить піксель Meta (аудит, Гігієна 3)
+      // Замовлення є — одразу на сторінку банку; сума — з замовлення на сервері. Банк не відповів — на «Дякуємо» з кнопкою «Оплатити».
+      if (j.t && j.due > 0) {
+        setSending("bank");
+        try { window.location.href = await startOrderPay({ number: j.number, t: j.t, provider: gw, lang }); return; } catch { /* нижче — «Дякуємо» з кнопкою */ }
+      }
+      router.push(done);
     } catch (err) {
       setErrors({ form: (err as Error).message + t.retry(COMPANY.phone) });
       setSending(false);
@@ -235,6 +244,10 @@ export default function CheckoutPage() {
                 <span><span className="body-s block font-bold">{label}</span><span className="caption text-fg-subtle">{d}</span></span>
               </label>
             ))}
+            <div className="pt-1">
+              <p className="caption mb-2 text-fg-muted">{t.via}{pay === "cod" ? ` · ${formatPrice(Math.min(COD_PREPAY, total))}` : ""}</p>
+              <GatewayPicker value={gw} onChange={setGw} />
+            </div>
           </fieldset>
 
           <Field label={t.comment}><textarea name="comment" rows={3} maxLength={1000} className="input" /></Field>
@@ -306,7 +319,7 @@ export default function CheckoutPage() {
           </label>
           {errors.agree && <p className="caption flex items-center gap-1 text-error" role="alert"><Icon name="alert" size={14} />{errors.agree}</p>}
           {errors.form && <p className="caption rounded-s bg-accent-soft p-3 text-error" role="alert">{errors.form}</p>}
-          <button className="btn btn-primary btn-l w-full" disabled={sending}>{sending ? t.sending : t.confirm}</button>
+          <button className="btn btn-primary btn-l w-full" disabled={!!sending}>{sending === "bank" ? t.toBank : sending ? t.sending : total <= 0 ? t.confirm : pay === "cod" ? t.confirmPrepay : t.confirmPay}</button>
           <p className="caption text-center text-fg-subtle">{giftsOnly ? t.giftCallback : t.callback}</p>
           {!giftsOnly && <TrustList lang={lang} variant="compact" className="border-t border-line pt-4" />}
         </aside>

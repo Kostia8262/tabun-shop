@@ -142,6 +142,25 @@ export function giftsOnCancel(d: DatabaseSync, orderId: number, by: string) {
   return notes;
 }
 
+/**
+ * Банк повернув оплату замовлення (вебхук, 25.12.2026, аудит Середньо 1): куплені ним сертифікати, ще не витрачені, — анулюються,
+ * щоб не можна було купити, витратити код і оскаржити платіж. Частково витрачений — лише попередження менеджеру.
+ */
+export function giftsOnRefund(d: DatabaseSync, orderId: number, by: string) {
+  const notes: string[] = [];
+  const bought = d.prepare("SELECT * FROM gift_cards WHERE order_id = ? AND status IN ('pending','active')").all(orderId) as GiftCard[];
+  for (const c of bought) {
+    if (c.status === "active" && c.balance < c.amount) {
+      notes.push(`⚠️ Сертифікат ${c.code} уже витрачено частково (залишок ${c.balance} ₴), а оплату повернено — вирішіть вручну`);
+      continue;
+    }
+    d.prepare("UPDATE gift_cards SET status = 'void', void_reason = 'payment_refunded', updated_at = ? WHERE id = ?").run(now(), c.id);
+    move(d, c.id, orderId, 0, "void", by, "банк повернув оплату");
+    notes.push(c.code ? `Сертифікат ${c.code} анульовано — оплату повернено` : `Сертифікат на ${c.amount} ₴ не буде випущено`);
+  }
+  return notes;
+}
+
 /** Скасування відкотили (замовлення знову в роботі): списати з сертифіката ще раз і повернути анульовані скасуванням. */
 export function giftsOnRestore(d: DatabaseSync, orderId: number, by: string) {
   const notes: string[] = [];

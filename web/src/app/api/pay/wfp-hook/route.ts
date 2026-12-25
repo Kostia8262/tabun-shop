@@ -1,6 +1,6 @@
 // Вебхук WayForPay (serviceUrl): статус оплати. Відповідь — підписане «accept», інакше WayForPay повторює.
 // Адреса відкрита з-під пароля стенда (vhconf tabun.mycomputer.education).
-import { broadcast } from "@/lib/notify";
+import { afterInvoiceStatus } from "@/lib/order-pay";
 import { findInvoice, setStatus, wfpAnswer, wfpParse, wfpStatus, wfpVerify } from "@/lib/pay";
 import { json, readLimited } from "@/lib/server";
 
@@ -17,9 +17,7 @@ export async function POST(req: Request) {
     if (status === "success" && Math.abs(paid - inv.amount) > 0.001) {
       console.error(`[pay] wfp amount mismatch ${ref}: ${paid} vs ${inv.amount}`);
     } else {
-      if (setStatus(ref, status) && status === "success") {
-        await broadcast({ kind: "order", title: `💳 Оплата ${inv.amount} ₴ — WayForPay`, body: `${inv.purpose}\nРахунок ${ref}` }).catch(() => {});
-      }
+      if (setStatus(ref, status)) await afterInvoiceStatus(inv, status).catch((e) => console.error(`[pay] wfp after ${ref}:`, (e as Error).message));
     }
   }
   return json(wfpAnswer(ref));

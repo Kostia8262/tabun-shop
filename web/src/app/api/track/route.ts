@@ -1,6 +1,7 @@
 import { sameOrigin } from "@/lib/auth";
 import { getProduct, ptext } from "@/lib/catalog";
 import { getDb } from "@/lib/db";
+import { orderDue, payToken } from "@/lib/order-pay";
 import { langFromPath, type Lang } from "@/lib/i18n";
 import { clientIp, json, rateLimited, readBody, str } from "@/lib/server";
 import { carrierLabel, paymentLabel, statusLabel, trackingUrl } from "@/lib/shop-meta";
@@ -42,7 +43,9 @@ export async function POST(req: Request) {
   const items = d.prepare("SELECT slug, size, name, qty FROM order_items WHERE order_id = ? ORDER BY id").all(o.id) as { slug: string; size: string; name: string; qty: number }[];
   const carrier = o.carrier || "";
   const prepaid = o.prepaid || 0;
+  const payDue = orderDue(o); // покупець довів номер + телефон — можна дати оплатити звідси ж
   return json({
+    ...(payDue ? { t: payToken(o.number), payDue: payDue.amount, payKind: payDue.kind } : {}),
     number: o.number,
     createdAt: o.created_at,
     status: o.status,
