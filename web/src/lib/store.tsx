@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { applyLiveMeta, applyLiveStock, getProduct, type Size } from "./catalog";
-import { GIFT_MAX_PER_ORDER, isGiftAmount, type GiftLine } from "./gift-meta";
+import { GIFT_MAX_PER_ORDER, GIFTS_ON, isGiftAmount, type GiftLine } from "./gift-meta";
 
 export type CartLine = { slug: string; size: Size; qty: number };
 type LastAdded = { slug: string; size: Size } | null;
@@ -118,7 +118,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       .filter((l): l is CartLine => !!l);
     setCart(saved);
     setFavorites(read<string[]>(FAV_KEY, []).filter((s) => getProduct(s)));
-    setGifts(read<GiftLine[]>(GIFT_KEY, []).filter((g) => g && typeof g.id === "string" && isGiftAmount(Number(g.amount))).slice(0, GIFT_MAX_PER_ORDER));
+    setGifts(!GIFTS_ON ? [] : read<GiftLine[]>(GIFT_KEY, []) // вимкнено — старі сертифікати з кошика прибираємо
+     .filter((g) => g && typeof g.id === "string" && isGiftAmount(Number(g.amount))).slice(0, GIFT_MAX_PER_ORDER));
     setReady(true);
   }, []);
   useEffect(() => {
@@ -204,7 +205,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Сертифікат — у кошик і відкрити його. false — уже максимум сертифікатів в одному замовленні.
   const addGift = useCallback((g: Omit<GiftLine, "id">) => {
-    if (gifts.length >= GIFT_MAX_PER_ORDER || !isGiftAmount(g.amount)) return false;
+    if (!GIFTS_ON || gifts.length >= GIFT_MAX_PER_ORDER || !isGiftAmount(g.amount)) return false;
     setGifts((list) => [...list, { ...g, id: Math.random().toString(36).slice(2, 10) }]);
     setLastAdded(null);
     setCartOpen(true);

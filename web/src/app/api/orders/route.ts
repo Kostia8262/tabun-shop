@@ -5,12 +5,12 @@ import { orderDue, payToken } from "@/lib/order-pay";
 import { broadcast, lowStockEvents } from "@/lib/notify";
 import { carrierLabel, paymentLabel } from "@/lib/shop-meta";
 import { langFromPath, type Lang } from "@/lib/i18n";
-import { GIFT_LIMITS, GIFT_MAX_PER_ORDER, isGiftAmount, type GiftLine } from "@/lib/gift-meta";
+import { GIFT_LIMITS, GIFT_MAX_PER_ORDER, GIFTS_ON, isGiftAmount, type GiftLine } from "@/lib/gift-meta";
 
 // Помилки, які бачить покупець, — мовою сторінки оформлення (lang у тілі; до розбору тіла — з Referer).
 const ERR = {
-  uk: { tooMany: "Забагато спроб, зачекайте хвилину", bad: "Неправильний запит", fill: "Заповніть контакти й доставку", email: "Перевірте e-mail", empty: "Кошик порожній", unavailable: "У кошику є недоступний товар — оновіть сторінку", max5: "Не більше 5 однакових курток в одному замовленні", gift: "Перевірте сертифікат у кошику — номінал недоступний", giftPay: "Сертифікат оплачується лише карткою онлайн" },
-  en: { tooMany: "Too many attempts, please wait a minute", bad: "Invalid request", fill: "Please fill in your contact and delivery details", email: "Please check your email", empty: "Your bag is empty", unavailable: "Something in your bag is no longer available. Please refresh the page", max5: "No more than 5 identical jackets per order", gift: "Please check the gift card in your bag: this amount isn't available", giftPay: "Gift cards can only be paid by card online" },
+  uk: { tooMany: "Забагато спроб, зачекайте хвилину", bad: "Неправильний запит", fill: "Заповніть контакти й доставку", email: "Перевірте e-mail", empty: "Кошик порожній", unavailable: "У кошику є недоступний товар — оновіть сторінку", max5: "Не більше 5 однакових курток в одному замовленні", gift: "Перевірте сертифікат у кошику — номінал недоступний", giftPay: "Сертифікат оплачується лише карткою онлайн", giftOff: "Подарункові сертифікати зараз не продаються — оновіть сторінку" },
+  en: { tooMany: "Too many attempts, please wait a minute", bad: "Invalid request", fill: "Please fill in your contact and delivery details", email: "Please check your email", empty: "Your bag is empty", unavailable: "Something in your bag is no longer available. Please refresh the page", max5: "No more than 5 identical jackets per order", gift: "Please check the gift card in your bag: this amount isn't available", giftPay: "Gift cards can only be paid by card online", giftOff: "Gift cards aren't available right now. Please refresh the page" },
 };
 
 const DELIVERY: Record<string, { carrier: string; type: string }> = {
@@ -53,6 +53,8 @@ export async function POST(req: Request) {
   const payment = b.payment === "cod" ? "cod" : "card";
   // Подарункові сертифікати — окремим масивом: без розміру й складу.
   const gifts: GiftLine[] = [];
+  // Сертифікати вимкнено (gift-meta.ts): старий кошик із сертифікатом — відмова, код у полі — ігноруємо.
+  if (!GIFTS_ON && Array.isArray(b.gifts) && b.gifts.length) return json({ error: E.giftOff }, 422);
   if (Array.isArray(b.gifts)) {
     if (b.gifts.length > GIFT_MAX_PER_ORDER) return json({ error: E.gift }, 422);
     for (const raw of b.gifts as Record<string, unknown>[]) {
@@ -86,7 +88,7 @@ export async function POST(req: Request) {
   if ([...perSku.values()].some((q) => q > 5)) return json({ error: E.max5 }, 409);
 
   const promo = str(b.promo, 30).toUpperCase();
-  const giftCode = str(b.giftCode, 30);
+  const giftCode = GIFTS_ON ? str(b.giftCode, 30) : "";
   try {
     const r = createOrder({
       eventId, channel: "site", payment, customer: { name, phone, email },

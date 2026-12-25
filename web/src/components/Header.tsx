@@ -12,10 +12,11 @@ import { switchPath } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { useLang } from "./LangProvider";
 import { Icon, Logo } from "./Icon";
+import { GIFTS_ON } from "@/lib/gift-meta";
 import { ProductCard, ProductImage } from "./ProductCard";
 
 const UTIL_LINKS = [
-  { href: "/gift", label: { uk: "Сертифікати", en: "Gift cards" } },
+  ...(GIFTS_ON ? [{ href: "/gift", label: { uk: "Сертифікати", en: "Gift cards" } }] : []),
   { href: "/delivery", label: { uk: "Доставка та оплата", en: "Delivery & payment" } },
   { href: "/returns", label: { uk: "Повернення та обмін", en: "Returns & exchanges" } },
   { href: "/faq", label: { uk: "Питання й відповіді", en: "FAQ" } },
@@ -338,7 +339,7 @@ function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState
           ))}
           <Link href={href("/catalog?insulated=1")} className="body-l flex h-12 items-center border-b border-line">{t({ uk: "Утеплені й шерпа", en: "Lined & sherpa" })}</Link>
           <Link href={href("/custom")} className="body-l flex h-12 items-center border-b border-line text-accent">{t({ uk: "Вишивка на замовлення", en: "Custom embroidery" })}</Link>
-          <Link href={href("/gift")} className="body-l flex h-12 items-center gap-2 border-b border-line"><Icon name="gift" size={18} />{t({ uk: "Подарунковий сертифікат", en: "Gift cards" })}</Link>
+          {GIFTS_ON && <Link href={href("/gift")} className="body-l flex h-12 items-center gap-2 border-b border-line"><Icon name="gift" size={18} />{t({ uk: "Подарунковий сертифікат", en: "Gift cards" })}</Link>}
           <p className="label-s mt-6 mb-2 text-fg-subtle">{t({ uk: "Мотиви вишивки", en: "Embroidery motifs" })}</p>
           <div className="flex flex-wrap gap-2">
             {(Object.keys(MOTIFS) as MotifKey[]).map((m) => (

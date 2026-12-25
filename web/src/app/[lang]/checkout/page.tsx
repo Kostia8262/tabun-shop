@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { TrustList } from "@/components/TrustList";
 import { useLang } from "@/components/LangProvider";
 import { GiftCardArt } from "@/components/GiftCard";
+import { GIFTS_ON } from "@/lib/gift-meta";
 import { GatewayPicker, rememberPayToken, startOrderPay, type Gateway } from "@/components/OrderPay";
 
 type DOpts = readonly (readonly ["np-branch" | "np-courier" | "up-branch", string, string])[];
@@ -35,7 +36,7 @@ const T = {
     codHint: (prepay: string, up: boolean, fee: string) =>
       `Передоплата ${prepay} на картку, решта — ${up ? `післяплатою Укрпошти (комісія ${fee})` : `накладеним платежем Нової пошти (комісія ${fee})`}. Передоплата покриває доставку туди й назад, якщо посилку не заберете`,
     comment: "Коментар до замовлення", yourOrder: "Ваше замовлення", pcs: "шт.",
-    promo: "Промокод або сертифікат", apply: "Застосувати", promoBad: "Промокод не діє або вже закінчився",
+    promo: GIFTS_ON ? "Промокод або сертифікат" : "Промокод", apply: "Застосувати", promoBad: "Промокод не діє або вже закінчився",
     giftBad: { notFound: "Такого промокоду чи сертифіката немає — перевірте код", pending: "Сертифікат ще не оплачено", used: "Сертифікат уже використано повністю", expired: "Строк дії сертифіката минув", void: "Сертифікат анульовано", tooMany: "Забагато спроб — зачекайте хвилину" } as Record<string, string>,
     giftOk: (left: string) => `Сертифікат застосовано · залишок після замовлення ${left}`, giftForGift: "Сертифікатом не можна оплатити інший сертифікат — приберіть його з кошика або введіть код в іншому замовленні",
     giftNoPromo: "Сертифікат не поєднується з промокодом", giftRow: "Сертифікат", giftName: (a: string) => `Подарунковий сертифікат ${a}`, giftSub: "Електронний код · без доставки",
@@ -60,7 +61,7 @@ const T = {
     codHint: (prepay: string, up: boolean, fee: string) =>
       `${prepay} prepayment by card, the rest as ${up ? `Ukrposhta cash on delivery (fee ${fee})` : `Nova Poshta cash on delivery (fee ${fee})`}. The prepayment covers shipping both ways if the parcel isn't collected`,
     comment: "Order notes", yourOrder: "Your order", pcs: "pcs",
-    promo: "Promo code or gift card", apply: "Apply", promoBad: "This promo code isn't valid or has expired",
+    promo: GIFTS_ON ? "Promo code or gift card" : "Promo code", apply: "Apply", promoBad: "This promo code isn't valid or has expired",
     giftBad: { notFound: "We can't find this promo code or gift card. Please check it", pending: "This gift card hasn't been paid for yet", used: "This gift card has been fully used", expired: "This gift card has expired", void: "This gift card has been cancelled", tooMany: "Too many attempts, please wait a minute" } as Record<string, string>,
     giftOk: (left: string) => `Gift card applied · ${left} left after this order`, giftForGift: "A gift card can't be used to buy another gift card. Remove it from your bag or use the code in a separate order",
     giftNoPromo: "A gift card can't be combined with a promo code", giftRow: "Gift card", giftName: (a: string) => `Gift card ${a}`, giftSub: "E-code · nothing to ship",
