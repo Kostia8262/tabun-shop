@@ -8,10 +8,11 @@ import { useStore } from "@/lib/store";
 
 // Плаваюча кнопка «Написати нам», як .tg-widget у My Computer Academy:
 // коло з пульсацією в правому нижньому куті; тут розкривається на три месенджери.
-const ITEMS = [
-  { key: "telegram", label: "Telegram", href: COMPANY.messengers.telegram, color: "#229ED9", blank: true },
-  { key: "viber", label: "Viber", href: COMPANY.messengers.viber, color: "#7360F2", blank: false },
-  { key: "whatsapp", label: "WhatsApp", href: COMPANY.messengers.whatsapp, color: "#25D366", blank: true },
+// Кружки — в основному кольорі сайту, не у фірмових кольорах месенджерів (рішення власника 25.12.2026).
+export const MESSENGERS = [
+  { key: "telegram", label: "Telegram", href: COMPANY.messengers.telegram, blank: true },
+  { key: "viber", label: "Viber", href: COMPANY.messengers.viber, blank: false },
+  { key: "whatsapp", label: "WhatsApp", href: COMPANY.messengers.whatsapp, blank: true },
 ] as const;
 
 export function MessengerWidget() {
@@ -50,7 +51,7 @@ export function MessengerWidget() {
     <div ref={box} className="anim-pop fixed bottom-[calc(var(--ws-buybar-h,0px)_+_16px)] right-4 z-(--z-overlay) flex flex-col items-end gap-3 sm:bottom-[calc(var(--ws-buybar-h,0px)_+_24px)] sm:right-6">
       {open && (
         <ul id="messenger-list" className="anim-stagger flex flex-col gap-2" aria-label={t({ uk: "Месенджери", en: "Messengers" })}>
-          {ITEMS.map((m) => (
+          {MESSENGERS.map((m) => (
             <li key={m.key}>
               <a
                 href={m.href}
@@ -58,7 +59,7 @@ export function MessengerWidget() {
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-3 rounded-s border border-line bg-surface py-2 pl-2 pr-4 shadow-(--ws-shadow-m) transition-transform duration-150 hover:-translate-y-0.5 active:scale-[.97]"
               >
-                <span className="grid h-9 w-9 place-items-center rounded-full text-white" style={{ background: m.color }}>
+                <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-on-primary">
                   <Icon name={m.key} size={18} strokeWidth={1.8} />
                 </span>
                 <span className="body-s font-bold text-fg">{m.label}</span>

@@ -4,6 +4,7 @@
 // віконце «сума + призначення», далі сторінка банку. Рахунок створює /api/pay/create.
 import { useRef, useState } from "react";
 import { useLang } from "./LangProvider";
+import { Icon } from "./Icon";
 
 type Provider = "mono" | "wfp";
 const NAMES: Record<Provider, string> = { mono: "plata by mono", wfp: "WayForPay" };
@@ -37,7 +38,7 @@ export function PayButtons() {
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap gap-2">
         {(["mono", "wfp"] as const).map((p) => (
-          <button key={p} type="button" onClick={() => open(p)} className="inline-flex h-10 items-center gap-2.5 rounded-full border border-line bg-surface px-4 caption font-bold text-fg transition-colors hover:border-primary">
+          <button key={p} type="button" onClick={() => open(p)} className="btn btn-secondary btn-m gap-3 bg-surface px-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={p === "mono" ? "/pay/plata.svg" : "/pay/wayforpay.png"} alt={NAMES[p]} width={p === "mono" ? 77 : 79} height={16} className="h-4 w-auto" />
             <span>{label}</span>
@@ -60,7 +61,7 @@ export function PayButtons() {
               <p className="h4">{t({ uk: "Оплата через", en: "Pay with" })} {NAMES[provider]}</p>
               <p className="caption mt-1 text-fg-muted">{t({ uk: "Введіть суму й призначення — далі відкриється сторінка банку.", en: "Enter the amount and what it's for. The bank's payment page opens next." })}</p>
             </div>
-            <button type="button" onClick={() => dlg.current?.close()} aria-label={t({ uk: "Закрити", en: "Close" })} className="caption -mr-2 -mt-2 rounded-s px-2 py-1 text-fg-muted hover:text-fg">✕</button>
+            <button type="button" onClick={() => dlg.current?.close()} aria-label={t({ uk: "Закрити", en: "Close" })} className="icon-btn -mr-2 -mt-2 text-fg-muted hover:text-fg"><Icon name="close" size={20} /></button>
           </div>
           <label className="block">
             <span className="caption mb-1 block text-fg-muted">{t({ uk: "Сума, грн", en: "Amount, UAH" })}</span>

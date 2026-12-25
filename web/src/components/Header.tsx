@@ -12,6 +12,7 @@ import { switchPath } from "@/lib/i18n";
 import { useStore } from "@/lib/store";
 import { useLang } from "./LangProvider";
 import { Icon, Logo } from "./Icon";
+import { MESSENGERS } from "./MessengerWidget";
 import { GIFTS_ON } from "@/lib/gift-meta";
 import { ProductCard, ProductImage } from "./ProductCard";
 
@@ -355,6 +356,17 @@ function MobileMenu({ onClose, state }: { onClose: () => void; state: PanelState
             {UTIL_LINKS.filter((l) => l.href !== "/gift").map((l) => (
               <Link key={l.href} href={href(l.href)}>{t(l.label)}</Link>
             ))}
+          </div>
+          <div className="mt-6">
+            <p className="label-s mb-2 text-fg-subtle">{t({ uk: "Написати нам", en: "Message us" })}</p>
+            <div className="flex gap-2">
+              {MESSENGERS.map((m) => (
+                <a key={m.key} href={m.href} {...(m.blank ? { target: "_blank", rel: "noopener noreferrer" } : {})} aria-label={m.label} title={m.label}
+                  className="grid h-11 w-11 place-items-center rounded-full bg-primary text-on-primary transition-colors hover:bg-primary-hover">
+                  <Icon name={m.key} size={20} strokeWidth={1.8} />
+                </a>
+              ))}
+            </div>
           </div>
           <div className="mt-6 flex items-center justify-between border-t border-line pt-4">
             <LangSwitch />

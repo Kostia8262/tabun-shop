@@ -308,9 +308,9 @@ export function BuyBox({ slug }: { slug: string }) {
             >
               <Icon name="chat" size={20} />
             </button>
+            {/* Лише ціна: з «Додати в кошик · XL» на назву лишалось ~55 px і вона різалась до кількох літер. */}
             <div className="min-w-0 flex-1">
-              <p className="caption truncate text-fg-muted">{txt.name}</p>
-              <p className="h5">
+              <p className="h5 whitespace-nowrap">
                 <span className={p.oldPrice ? "text-accent" : ""}>{formatPrice(p.price)}</span>
                 {p.oldPrice && <s className="caption ml-2 font-normal text-fg-subtle">{formatPrice(p.oldPrice)}</s>}
               </p>

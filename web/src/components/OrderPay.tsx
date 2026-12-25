@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import { formatPrice } from "@/lib/catalog";
 import { useLang } from "./LangProvider";
+import { Icon } from "./Icon";
 
 export type Gateway = "mono" | "wfp";
 export const GATEWAYS: { id: Gateway; name: string; logo: string; w: number }[] = [
@@ -37,16 +38,18 @@ export function CardLogos({ className = "" }: { className?: string }) {
   );
 }
 
-// Вибір шлюзу в оформленні — дві «пігулки», як радіокнопки.
+// Вибір шлюзу в оформленні — дві плитки-радіокнопки в стилі сайту (4 px; обрана — рамка кольору тексту й галочка,
+// без заливки: логотипи банків на темному фоні не читаються).
 export function GatewayPicker({ value, onChange }: { value: Gateway; onChange: (g: Gateway) => void }) {
   const { t } = useLang();
   return (
     <div role="radiogroup" aria-label={t({ uk: "Платіжний сервіс", en: "Payment service" })} className="flex flex-wrap gap-2">
       {GATEWAYS.map((g) => (
         <button key={g.id} type="button" role="radio" aria-checked={value === g.id} onClick={() => onChange(g.id)}
-          className={`inline-flex h-10 items-center rounded-full border bg-surface px-4 transition-colors ${value === g.id ? "border-primary ring-1 ring-primary" : "border-line hover:border-primary"}`}>
+          className={`inline-flex h-11 items-center gap-2 rounded-s border bg-surface px-4 transition-colors ${value === g.id ? "border-fg shadow-[inset_0_0_0_1px_var(--ws-fg)]" : "border-line hover:border-line-strong"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={g.logo} alt={g.name} width={g.w} height={16} className="h-4 w-auto" />
+          {value === g.id && <Icon name="check" size={16} className="text-fg" />}
         </button>
       ))}
     </div>
