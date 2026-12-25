@@ -77,6 +77,8 @@ export function Viewer3D({ src, title }: { src: string; title: string }) {
       cap.position.y = neckY + 0.1;
       const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.16, 48), inner);
       hips.position.y = HEM + 0.02; // торс на висоті еталона; рукави й бахрома можуть звисати нижче
+      // Овал, вужчий і тонший за куртку біля подолу: непрозорий манекен інакше проступає крізь тканину (25.12.2026).
+      hips.scale.set(0.72, 1, 0.5);
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, HEM - 0.06, 16), glass);
       pole.position.y = (HEM - 0.06) / 2 + 0.02;
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.025, 48), glass);
