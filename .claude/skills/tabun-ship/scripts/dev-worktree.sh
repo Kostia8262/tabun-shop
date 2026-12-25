@@ -3,13 +3,17 @@
 # щоб не чіпати спільне дерево, де працює сусідня вкладка.
 #   bash .claude/skills/tabun-ship/scripts/dev-worktree.sh up   [--name designer] [--port 3117] [--no-dev]   # run_in_background
 #   bash .claude/skills/tabun-ship/scripts/dev-worktree.sh down [--name designer] [--port 3117]
+#   bash .claude/skills/tabun-ship/scripts/dev-worktree.sh stop [--name designer] [--port 3117]   # лише погасити next
 #   bash .claude/skills/tabun-ship/scripts/dev-worktree.sh status [--name designer] [--port 3117]
+# stop: гасить СВІЙ next за портом, worktree і правки лишаються (сусідня вкладка просить памʼять — це, а не down;
+#       знову підняти — up з тим самим --name). 25.12 стенд гасили на прохання вкладки двічі.
 # up: git fetch → worktree D:/Проекты/_wt-tabun-<name> (detached origin/master; є — бере як є) → junction
 #     web/node_modules на node_modules основного дерева → next dev на порту (вхід в адмінку — пароль admin,
 #     бо без ADMIN_PASSWORD_HASH і не в production так пускає src/lib/auth.ts).
 # down: гасить СВІЙ next dev за портом разом із батьківським процесом next, знімає junction (до видалення
 #       теки — щоб не зачепити node_modules основного дерева), перевіряє, що в worktree не лишилось DEBUG-LOCAL
-#       і незакомічених правок, і прибирає worktree. Незакомічене — СТОП, нічого не видаляє.
+#       і незакомічених правок (зокрема нових файлів — remove --force знищив би їх), і прибирає worktree.
+#       Незакомічене — СТОП, нічого не видаляє.
 # Worktree — тільки на D:: junction node_modules між C: і D: Next не резолвить (24.12, перша спроба в scratchpad).
 set -euo pipefail
 
@@ -45,7 +49,12 @@ case "$CMD" in
   status)
     echo "main=$MAIN"; echo "worktree=$WT $( [ -d "$WT" ] && git -C "$WT" log --oneline -1 || echo '(немає)')"
     echo "port $PORT: $(port_pid || true)"
-    [ -d "$WT" ] && git -C "$WT" status --short | grep -v '^??' || true
+    [ -d "$WT" ] && git -C "$WT" status --short || true
+    ;;
+  stop)
+    kill_port
+    [ -n "$(port_pid || true)" ] && { echo "СТОП: порт $PORT досі зайнятий (PID $(port_pid))"; exit 3; }
+    echo "погашено :$PORT; worktree лишився: $WT (знову — up --name $NAME --port $PORT)"
     ;;
   up)
     if [ ! -d "$WT" ]; then
@@ -68,7 +77,7 @@ case "$CMD" in
     kill_port
     [ -d "$WT" ] || { echo "worktree немає"; exit 0; }
     if grep -rIl "DEBUG-LOCAL" "$WT/web/src" 2>/dev/null; then echo "СТОП: у worktree лишились рядки DEBUG-LOCAL (вище)"; exit 4; fi
-    DIRTY="$(git -C "$WT" status --short | grep -v '^??' || true)"
+    DIRTY="$(git -C "$WT" status --short || true)"   # і нові файли (??): remove --force стер би їх
     if [ -n "$DIRTY" ]; then echo "СТОП: незакомічені правки у worktree:"; echo "$DIRTY"; exit 4; fi
     AHEAD="$(git -C "$WT" log --oneline origin/master..HEAD 2>/dev/null || true)"
     if [ -n "$AHEAD" ]; then echo "СТОП: коміти не в origin/master (спершу push HEAD:master):"; echo "$AHEAD"; exit 4; fi
@@ -76,5 +85,5 @@ case "$CMD" in
     git -C "$MAIN" worktree remove --force "$WT"
     echo "прибрано: $WT"
     ;;
-  *) sed -n '2,6p' "$0"; exit 2 ;;
+  *) sed -n '2,7p' "$0"; exit 2 ;;
 esac

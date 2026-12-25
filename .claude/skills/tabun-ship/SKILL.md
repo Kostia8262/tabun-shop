@@ -19,6 +19,11 @@ public, хеш пароля, `ALLOWED_ORIGINS`, порт), а викатку с 
   помнить поимённо; чужие хунки не трогать.
 - Если нужно собрать без чужих правок — worktree **на диске D:** (`d:/Проекты/_wt-…`), не в scratchpad:
   junction `node_modules` между C: и D: ломает webpack. Для серии правок с `next dev` — шаг 2б, скрипт.
+- Worktree для быстрой правки или `npx tsc` без стенда — тоже скриптом: `dev-worktree.sh up --name <тема> --no-dev`
+  (worktree + junction `web/node_modules`). Без junction `npx tsc` отвечает «This is not the tsc command you are
+  looking for» (25.12, `_wt-tabun-fix`, `_wt-tabun-g`). Руками — PowerShell `New-Item -ItemType Junction`, снимать
+  `cmd /c rmdir` (не `rm -rf`: уйдёт `node_modules` основного дерева); `cmd //c mklink /J …` из Bash 25.12 не сработал,
+  скрипт делает `//J` с путями через `cygpath -w` — проверено 25.12 на `_wt-tabun-curtest`.
 
 ### 2. Локальный стенд
 ```bash
@@ -37,13 +42,17 @@ bash .claude/skills/tabun-ship/scripts/local-stand.sh --stop --port 3061   # в 
 ```bash
 bash .claude/skills/tabun-ship/scripts/dev-worktree.sh up --name designer --port 3117   # run_in_background
 # правки — прямо в D:/Проекты/_wt-tabun-designer; коммит оттуда: git add <файлы>; push origin HEAD:master
-bash .claude/skills/tabun-ship/scripts/dev-worktree.sh down --name designer --port 3117
+bash .claude/skills/tabun-ship/scripts/dev-worktree.sh stop --name designer --port 3117   # погасить, worktree оставить
+bash .claude/skills/tabun-ship/scripts/dev-worktree.sh down --name designer --port 3117   # убрать всё
 ```
+- **Соседняя вкладка просит память — `stop`, не `down`.** `stop` гасит свой next по порту (с родителем), worktree и
+  правки остаются; продолжить — снова `up` с тем же `--name`. `down` — только когда работа закоммичена и в
+  `origin/master`: он убирает worktree. 25.12 стенды 3128 и др. гасили по просьбе вкладки, снимающей уроки.
 - `up`: fetch → worktree от `origin/master` → junction `web/node_modules` → `next dev`. Вход — `/admin/login`,
   пароль `admin` (`src/lib/auth.ts` так пускает вне production без хеша).
 - `down` гасит свой next **с родительским процессом** (иначе висит и роняет соседний `next build`), снимает
-  junction до удаления папки и отказывается, если в worktree остались `DEBUG-LOCAL`, незакоммиченное или
-  коммиты не в `origin/master`.
+  junction до удаления папки и отказывается, если в worktree остались `DEBUG-LOCAL`, незакоммиченное (и новые
+  файлы) или коммиты не в `origin/master`.
 - Вход в браузере: открыть `/admin/login`, ввести пароль, на нужную страницу **перейти кликом по ссылке**.
   Прямой переход на `/admin/designer` давал `ERR_INVALID_AUTH_CREDENTIALS` (24.12 — 6 раз). Ошибка
   «Execution context was destroyed» после `requestSubmit()`/`reload()` — это навигация, а не сбой: следующий
@@ -73,6 +82,17 @@ node --no-warnings .claude/skills/tabun-ship/scripts/order-pay-check.mjs http://
   Размеры — `SIZES` = S, M, L, XL, XXL (`lib/catalog.ts`), XS нет.
 - `.env.local` в `.gitignore` (`.env*`), но выдуманный секрет удалить, когда проверка окончена, — до `down`
   и до сборки, чтобы он не уехал в стенд.
+
+### 2г. Бриф агентам `feature-qa` / `security-audit` (TABUN-часть, повторялась в каждом брифе 24–25.12)
+- Стенд — свой worktree скриптом: `up --name qa|sec --port 31xx` из `d:/Проекты/интернет-магазин`; между фазами при
+  нехватке памяти — `stop`; в конце — `down`. Общее дерево не трогать (отстаёт, чужие правки).
+- Боевой https://tabun.mycomputer.education — только GET, без заказов и заявок (уходят владельцу в Telegram),
+  без массовых запросов.
+- Playwright общий: только `browser_run_code_unsafe` в своём `newContext()`, без `browser_close`/`browser_navigate`.
+  Перед кликами убрать `nextjs-portal`; баннер cookie — `localStorage tabun_consent_v1 = 'seen'` (кроме проверки
+  баннера); корзина — `tabun_cart_v1`; черновик оформления — `sessionStorage tabun_checkout_draft_v1`.
+- **Отчёты не в репо:** QA — в `.playwright-mcp/` вызывающей сессии; `docs/SECURITY-*.md` в `.gitignore` (репо
+  публичное) — не коммитить и не `add -f`, не просить агента «закоммить отчёт» (25.12 бриф просил, агент верно отказался).
 
 ### 3. Осмотр
 - Playwright MCP: `browser_snapshot`, потом снимки на **375×812, 1024×768, 1440×900** (меню каталога —
@@ -135,3 +155,8 @@ bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /admin/designe
   `sleep 65`); `.env.local` с выдуманным `WFP_SECRET` и HMAC вручную. Скрипт перенесён, добавлены свой
   `X-Forwarded-For` на запрос и пополнение склада; проверены синтаксис, пополнение на образце базы и отказ на
   базе основного дерева, на живом стенде новый вариант не запускался. Строка Puppeteer про прокрутку — оттуда же.
+- **25.12.2026** — C-804: `dev-worktree.sh stop` (погасить, worktree оставить) и `down` с проверкой новых файлов;
+  шаг 1 — worktree без стенда через `up --no-dev` (в 9aaae61e `npx tsc` «not the tsc command» и ручной junction
+  дважды, 14:48 и 14:58); шаг 2г — TABUN-часть брифа агентов (повторялась в 6 брифах `feature-qa`/`security-audit`
+  24–25.12, «отчёт не коммитить» — 4 раза). Проверены `bash -n` и `stop`/`status` на свободном порту; `down` с новым
+  файлом — на временном worktree.
