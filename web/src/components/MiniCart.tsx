@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useDialog } from "@/lib/useDialog";
 import { usePresence } from "@/lib/usePresence";
-import { FREE_SHIPPING_FROM, PRODUCTS, SIZES, formatPrice, getProduct, ptext, totalStock, type Size } from "@/lib/catalog";
+import { FREE_SHIPPING_FROM, SIZES, formatPrice, getProduct, ptext, type Size } from "@/lib/catalog";
 import { useLang } from "./LangProvider";
 import { useStore } from "@/lib/store";
 import { Icon } from "./Icon";
@@ -31,12 +31,13 @@ export function QtyControl({ slug, size, qty }: { slug: string; size: Size; qty:
 }
 
 export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: Size; qty: number; compact?: boolean }) {
-  const { remove, changeSize, moveToFavorites } = useStore();
+  const { remove, changeSize, favorites, toggleFavorite } = useStore();
   const { lang, href, t } = useLang();
   const p = getProduct(slug);
   if (!p) return null;
   const tx = ptext(p, lang);
   const left = p.stock[size];
+  const fav = favorites.includes(slug);
   return (
     <div className="flex gap-4 py-4">
       <Link href={href(`/product/${slug}`)} className={`${compact ? "h-[100px] w-20" : "h-[140px] w-28"} shrink-0 overflow-hidden rounded-s bg-surface-alt`}>
@@ -45,9 +46,19 @@ export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start justify-between gap-3">
           <Link href={href(`/product/${slug}`)} className="body-s font-medium hover:underline">{tx.name}</Link>
-          <button className="text-fg-subtle hover:text-fg" aria-label={t({ uk: `Видалити ${tx.name}`, en: `Remove ${tx.name}` })} onClick={() => remove(slug, size)}>
-            <Icon name="trash" size={18} />
-          </button>
+          <div className="flex shrink-0 items-center gap-3">
+            {/* Обране — сердечком біля смітника: зафарбоване, якщо куртка вже в обраному; тап перемикає, з кошика не прибирає */}
+            <button className={fav ? "text-accent" : "text-fg-subtle hover:text-fg"} aria-pressed={fav}
+              aria-label={fav ? t({ uk: `Прибрати з обраного ${tx.name}`, en: `Remove ${tx.name} from favourites` }) : t({ uk: `Додати в обране ${tx.name}`, en: `Save ${tx.name} to favourites` })}
+              onClick={() => toggleFavorite(slug)}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill={fav ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9Z" />
+              </svg>
+            </button>
+            <button className="text-fg-subtle hover:text-fg" aria-label={t({ uk: `Видалити ${tx.name}`, en: `Remove ${tx.name}` })} onClick={() => remove(slug, size)}>
+              <Icon name="trash" size={18} />
+            </button>
+          </div>
         </div>
         <p className="caption mt-1 text-fg-subtle">{tx.embroidery}</p>
         <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -58,7 +69,6 @@ export function CartLineRow({ slug, size, qty, compact }: { slug: string; size: 
               {SIZES.map((s) => <option key={s} value={s} disabled={s !== size && p.stock[s] <= 0}>{s}{s !== size && p.stock[s] <= 0 ? t({ uk: " — немає", en: " — sold out" }) : ""}</option>)}
             </select>
           </label>
-          <button className="caption text-fg-muted underline underline-offset-2 hover:text-fg" onClick={() => moveToFavorites(slug, size)}>{t({ uk: "В обране", en: "Save to favourites" })}</button>
           {left > 0 && left <= 2 && <span className="caption text-accent">{t({ uk: `Залишилось ${left} шт.`, en: `Only ${left} left` })}</span>}
         </div>
         <div className="mt-auto flex items-center justify-between pt-3">
@@ -84,11 +94,9 @@ export function UndoRemoved() {
   );
 }
 
-// Найдешевша куртка в наявності: підказку «ще одна куртка — і доставка безкоштовна» показуємо, лише коли це правда.
-const CHEAPEST = Math.min(...PRODUCTS.filter((p) => totalStock(p) > 0).map((p) => p.price));
-
-export function FreeShippingBar({ subtotal, onNavigate }: { subtotal: number; onNavigate?: () => void }) {
-  const { t, href } = useLang();
+// Лише рядок «ще N ₴» і смужка (рішення власника 25.12.2026: підказку «Додайте ще одну куртку» прибрано).
+export function FreeShippingBar({ subtotal }: { subtotal: number }) {
+  const { t } = useLang();
   const left = FREE_SHIPPING_FROM - subtotal;
   const pct = Math.min(100, (subtotal / FREE_SHIPPING_FROM) * 100);
   return (
@@ -97,12 +105,6 @@ export function FreeShippingBar({ subtotal, onNavigate }: { subtotal: number; on
       <div className="mt-2 h-1 rounded-full bg-line">
         <div className="h-1 origin-left rounded-full bg-success transition-transform duration-[400ms] ease-[var(--ease-out)]" style={{ width: "100%", transform: `scaleX(${pct / 100})` }} />
       </div>
-      {left > 0 && left <= CHEAPEST && (
-        <p className="caption mt-2 text-fg-muted">
-          {t({ uk: "Додайте ще одну куртку — і доставка безкоштовна.", en: "Add one more jacket and delivery is free." })}{" "}
-          <Link href={href("/catalog")} onClick={onNavigate} className="font-bold text-fg underline underline-offset-2">{t({ uk: "До каталогу", en: "Browse jackets" })}</Link>
-        </p>
-      )}
     </div>
   );
 }
@@ -150,17 +152,14 @@ export function MiniCart() {
               {gifts.map((g) => <GiftLineRow key={g.id} line={g} compact />)}
             </div>
             <div className="space-y-4 border-t border-line p-5">
-              {cart.length > 0 && <FreeShippingBar subtotal={subtotal} onNavigate={() => setCartOpen(false)} />}
+              {cart.length > 0 && <FreeShippingBar subtotal={subtotal} />}
               <div className="flex items-center justify-between">
                 <span className="body-m">{t({ uk: "Разом", en: "Total" })}</span>
                 <span className="h5">{formatPrice(subtotal + giftsTotal)}</span>
               </div>
               <Link href={href("/checkout")} onClick={() => setCartOpen(false)} className="btn btn-primary btn-l w-full">{t({ uk: "Оформити замовлення", en: "Checkout" })}</Link>
+              <button type="button" onClick={() => setCartOpen(false)} className="btn btn-secondary btn-l w-full">{t({ uk: "Продовжити покупки", en: "Continue shopping" })}</button>
               <TrustList lang={lang} variant="compact" />
-              <div className="flex justify-between">
-                <Link href={href("/cart")} onClick={() => setCartOpen(false)} className="link-arrow">{t({ uk: "Перейти в кошик", en: "View bag" })}</Link>
-                <button onClick={() => setCartOpen(false)} className="body-s text-fg-muted underline underline-offset-4">{t({ uk: "Продовжити покупки", en: "Continue shopping" })}</button>
-              </div>
             </div>
           </>
         )}

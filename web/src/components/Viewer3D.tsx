@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { useLang } from "./LangProvider";
 
-// 3D-примірка: модель куртки на скляному манекені без голови, рук і ніг.
+// 3D-примірка: модель куртки на матовому манекені без голови, рук і ніг.
 // Перенесено з 3d/viewer.html; модель стиснута draco + webp (63 МБ → 2,7 МБ).
 type View = "front" | "back" | "side";
 const ANGLES: Record<View, number> = { front: 0, back: Math.PI, side: Math.PI / 2 };
@@ -65,13 +65,17 @@ export function Viewer3D({ src, title }: { src: string; title: string }) {
       sun.shadow.mapSize.set(1024, 1024);
       scene.add(sun, new THREE.AmbientLight(0xffffff, 0.35));
 
-      const glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 0.85, roughness: 0.12, thickness: 0.4, transparent: true, opacity: 0.55 });
+      // Манекен матовий і непрозорий (25.12.2026): «скло» з transmission + transparent мерехтіло під курткою —
+      // three.js малює заломлення з копії сцени низької роздільності, і текстура денима ставала плямами-пересвітами.
+      const glass = new THREE.MeshStandardMaterial({ color: 0xe6e0d6, roughness: 0.9, metalness: 0 });
+      // Торс — під курткою: темний у тон деніму, щоб крізь шви й щілини моделі не світилася біла пляма.
+      const inner = new THREE.MeshStandardMaterial({ color: 0x4d5157, roughness: 0.95, metalness: 0 });
       const neckY = TOP;
       const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.16, 32), glass);
       neck.position.y = neckY + 0.02;
       const cap = new THREE.Mesh(new THREE.SphereGeometry(0.055, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass);
       cap.position.y = neckY + 0.1;
-      const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.16, 48), glass);
+      const hips = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.16, 48), inner);
       hips.position.y = HEM + 0.02; // торс на висоті еталона; рукави й бахрома можуть звисати нижче
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, HEM - 0.06, 16), glass);
       pole.position.y = (HEM - 0.06) / 2 + 0.02;

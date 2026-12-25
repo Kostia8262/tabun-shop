@@ -67,7 +67,7 @@ export default function CartPage() {
             {cart.length > 0 && <div className="flex justify-between gap-4 body-s"><span>{t.delivery}</span><span className="text-right text-fg-muted">{subtotal >= FREE_SHIPPING_FROM ? t.free : t.tariff(est)}</span></div>}
             <div className="flex justify-between border-t border-line pt-4"><span className="body-m font-bold">{t.total}</span><span className="h4">{formatPrice(subtotal + giftsTotal)}</span></div>
             <Link href={href("/checkout")} className="btn btn-primary btn-l w-full">{t.checkout}</Link>
-            <Link href={href("/catalog")} className="body-s block text-center text-fg-muted underline underline-offset-4">{t.continue}</Link>
+            <Link href={href("/catalog")} className="btn btn-secondary btn-l w-full">{t.continue}</Link>
             <TrustList lang={lang} variant="compact" className="border-t border-line pt-4" />
           </aside>
         </div>
