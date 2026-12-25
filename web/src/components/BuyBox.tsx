@@ -117,11 +117,12 @@ export function BuyBox({ slug }: { slug: string }) {
     return () => window.clearTimeout(id);
   }, [added]);
 
-  // Панель — лише коли основну кнопку прокрутили вгору за край екрана (до неї ще не догортали — панель не потрібна).
+  // Панель — щоразу, коли основної кнопки не видно: і до неї (на телефоні вона нижче першого екрана, ціна й «Купити»
+  // мають бути під пальцем одразу, як у Rozetka і Prom), і після неї. Видно саму кнопку — панель ховається, щоб не дублювати.
   useEffect(() => {
     const el = mainRef.current;
     if (!el || soldOut) return;
-    const io = new IntersectionObserver(([e]) => setBarOn(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    const io = new IntersectionObserver(([e]) => setBarOn(!e.isIntersecting), { threshold: 0 });
     io.observe(el);
     return () => io.disconnect();
   }, [soldOut]);
@@ -130,6 +131,7 @@ export function BuyBox({ slug }: { slug: string }) {
     const root = document.documentElement;
     const apply = () => {
       const h = barOn && window.matchMedia(MOBILE).matches ? barRef.current?.offsetHeight ?? 0 : 0;
+      root.toggleAttribute("data-buybar", !!h); // поки панель видно, кругла кнопка чату схована — вона в самій панелі
       if (h) {
         root.style.setProperty("--ws-buybar-h", `${h}px`);
         document.body.style.paddingBottom = `${h}px`;
@@ -143,6 +145,7 @@ export function BuyBox({ slug }: { slug: string }) {
     return () => {
       window.removeEventListener("resize", apply);
       root.style.removeProperty("--ws-buybar-h");
+      root.removeAttribute("data-buybar");
       document.body.style.paddingBottom = "";
     };
   }, [barOn]);
@@ -295,7 +298,16 @@ export function BuyBox({ slug }: { slug: string }) {
           inert={!barOn}
           className={`fixed inset-x-0 bottom-0 z-(--z-overlay) border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] transition-transform duration-(--dur-base) ease-(--ease-out) motion-reduce:transition-none lg:hidden ${barOn ? "translate-y-0" : "translate-y-full"}`}
         >
-          <div className="container-ws flex items-center gap-4 py-3">
+          <div className="container-ws flex items-center gap-3 py-3">
+            <button
+              type="button"
+              data-msg-toggle
+              onClick={() => window.dispatchEvent(new Event("tabun:messengers"))}
+              aria-label={lang === "en" ? "Message us" : "Написати нам у месенджер"}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-s border border-line-strong text-fg"
+            >
+              <Icon name="chat" size={20} />
+            </button>
             <div className="min-w-0 flex-1">
               <p className="caption truncate text-fg-muted">{txt.name}</p>
               <p className="h5">

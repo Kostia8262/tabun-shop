@@ -229,14 +229,33 @@ export function CatalogView({ title, subtitle, searchMode }: { title: string; su
 
   return (
     <div className="container-ws pb-[var(--ws-section-y)]">
-      <PageHead lang={lang} crumbs={[{ label: searchMode ? t.search : t.catalog }]} title={title} lead={subtitle} />
+      {/* На телефоні замість ліду — кількість товарів: перша картка піднімається на рядок вище. */}
+      <PageHead
+        lang={lang}
+        crumbs={[{ label: searchMode ? t.search : t.catalog }]}
+        title={title}
+        lead={<><span className="lg:hidden">{all.length} {itemsWord(all.length, lang)}</span>{subtitle && <span className="hidden lg:inline">{subtitle}</span>}</>}
+      />
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4 lg:border-0">
+      {/* Телефон: липка смуга «Фільтри | Сортування» навпіл під рядком шапки (стрічка доставки на той час уже поїхала вгору). */}
+      <div className="sticky top-[calc(var(--ws-header-bar-h)+1px)] z-30 -mx-(--ws-page-margin) mt-4 grid grid-cols-2 border-y border-line bg-bg lg:hidden">
+        <button className="label-m flex h-11 items-center justify-center gap-2" onClick={() => setSheet(true)}>
+          <Icon name="filter" size={18} /> {t.filters}{chips.length ? ` · ${chips.length}` : ""}
+        </button>
+        <label className="label-m relative flex h-11 items-center justify-center gap-1 border-l border-line">
+          <span className="truncate">{sorts[f.sort]}</span>
+          <Icon name="chevronDown" size={16} />
+          <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="absolute inset-0 cursor-pointer opacity-0">
+            {(Object.keys(SORTS) as SortKey[]).map((k) => (
+              <option key={k} value={k}>{sorts[k]}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <div className="mt-8 hidden flex-wrap items-center justify-between gap-3 lg:flex">
         <p className="body-s text-fg-muted">{all.length} {itemsWord(all.length, lang)}</p>
         <div className="flex items-center gap-2">
-          <button className="btn btn-secondary btn-s lg:hidden" onClick={() => setSheet(true)}>
-            <Icon name="filter" size={18} /> {t.filters}{chips.length ? ` · ${chips.length}` : ""}
-          </button>
           <label className="body-s flex items-center gap-2">
             <span className="hidden text-fg-muted sm:inline">{t.sort}:</span>
             <select value={f.sort} onChange={(e) => set("sort", e.target.value === "new" ? undefined : e.target.value)} aria-label={t.sort} className="h-9 max-w-[160px] rounded-s border border-line bg-surface px-2 font-bold sm:max-w-none">

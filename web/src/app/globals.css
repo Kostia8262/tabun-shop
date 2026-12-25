@@ -31,9 +31,10 @@
   --ws-section-y: 56px;
   /* Шапка: --ws-header-bar-h — рядок з логотипом і кнопками; --ws-header-h — уся липка шапка
      (стрічка «Безкоштовна доставка…» у два рядки на телефоні + рядок; на lg — стрічка + сервісний рядок 36 + рядок).
-     Заміряно за Header.tsx 25.12.2026 (стрічка 12/16 · caps, на телефоні у два рядки): 105 / 142 px. Змінили шапку — переміряйте. */
+     Заміряно за Header.tsx 25.12.2026: телефон — стрічка 32 (один рядок, при прокрутці їде вгору) + рядок 56 + лінія = 89;
+     lg — 142. Липкою на телефоні лишається тільки --ws-header-bar-h + 1. Змінили шапку — переміряйте. */
   --ws-header-bar-h: 56px;
-  --ws-header-h: 105px;
+  --ws-header-h: 89px;
   --ws-sticky-top: calc(var(--ws-header-h) + 24px);
 
   /* Шар (z-index): шапка < затемнення й плаваючі кнопки < шухляди й модалки < сповіщення. */
@@ -232,6 +233,8 @@ body {
   /* Розміру немає, але його можна обрати, щоб попросити повідомити про надходження. */
   .chip[data-out] { color: var(--ws-disabled-fg); text-decoration: line-through; background: transparent; }
   .chip[data-out][aria-checked="true"] { background: var(--ws-surface-alt); border-color: var(--ws-fg); color: var(--ws-fg); }
+  /* Нижня панель картки на телефоні має свою кнопку «Написати» — кругла плаваюча тоді не лягає поверх «Таблиці розмірів». */
+  html[data-buybar] .msg-fab { display: none !important; } /* !important: інакше утиліта .grid з шару utilities перемагає */
 
   /* Кругла кнопка-іконка 40×40 (шапка, закриття шухляд і модалок). */
   .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-s); color: inherit; flex-shrink: 0; transition: background-color var(--dur-fast); }

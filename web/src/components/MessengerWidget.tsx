@@ -25,14 +25,20 @@ export function MessengerWidget() {
   useEffect(() => {
     if (localStorage.getItem("tabun_consent_v1")) setReady(true);
     const onSeen = () => setReady(true);
+    // Кнопка «Написати» в нижній панелі картки (там кругла кнопка схована) відкриває той самий список.
+    const onToggle = () => { setReady(true); setOpen((v) => !v); };
     window.addEventListener("tabun:consent-seen", onSeen);
-    return () => window.removeEventListener("tabun:consent-seen", onSeen);
+    window.addEventListener("tabun:messengers", onToggle);
+    return () => { window.removeEventListener("tabun:consent-seen", onSeen); window.removeEventListener("tabun:messengers", onToggle); };
   }, []);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onDown = (e: PointerEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const onDown = (e: PointerEvent) => {
+      const el = e.target as Element;
+      if (box.current && !box.current.contains(el) && !el.closest?.("[data-msg-toggle]")) setOpen(false);
+    };
     document.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
     return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onDown); };
@@ -68,7 +74,7 @@ export function MessengerWidget() {
         aria-controls="messenger-list"
         aria-label={open ? t({ uk: "Закрити", en: "Close" }) : t({ uk: "Написати нам у месенджер", en: "Message us" })}
         title={t({ uk: "Написати нам", en: "Message us" })}
-        className="relative grid h-[52px] w-[52px] place-items-center rounded-full bg-primary text-on-primary shadow-(--ws-shadow-m) transition-transform hover:-translate-y-0.5 hover:scale-105 active:scale-95 sm:h-[60px] sm:w-[60px]"
+        className="msg-fab relative grid h-12 w-12 place-items-center rounded-full bg-primary text-on-primary shadow-(--ws-shadow-m) transition-transform hover:-translate-y-0.5 hover:scale-105 active:scale-95 sm:h-[60px] sm:w-[60px]"
       >
         {!open && <span className="pointer-events-none absolute inset-0 animate-[tabun-ping_2.4s_cubic-bezier(0,0,.2,1)_infinite] rounded-full bg-primary opacity-50 motion-reduce:hidden" />}
         <Icon key={open ? "close" : "chat"} name={open ? "close" : "chat"} size={24} className="anim-fade relative" />

@@ -65,7 +65,7 @@ export default async function ProductPage({ params }: P) {
   return (
     <>
       <div className="container-ws pb-[var(--ws-section-y)]">
-        <nav aria-label={t.crumbs} className="caption flex flex-wrap items-center gap-2 py-3 text-fg-subtle lg:py-5">
+        <nav aria-label={t.crumbs} className="caption flex items-center gap-2 overflow-x-auto whitespace-nowrap py-3 text-fg-subtle [scrollbar-width:none] lg:flex-wrap lg:py-5">
           <Link href={lhref(lang, "/")} className="hover:text-fg">{t.home}</Link> <Icon name="chevronRight" size={12} />
           <Link href={lhref(lang, "/catalog")} className="hover:text-fg">{t.jackets}</Link> <Icon name="chevronRight" size={12} />
           <Link href={lhref(lang, `/catalog?motif=${p.motif}`)} className="hover:text-fg">{motifLabel(p.motif, lang)}</Link>

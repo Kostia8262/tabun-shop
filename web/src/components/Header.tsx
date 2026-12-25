@@ -72,10 +72,12 @@ export function Header() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-(--z-header) bg-bg" onMouseLeave={() => closeMenu()}>
-      <div className="bg-primary py-2 text-center text-on-primary">
-        <p className="label-s px-4">
-          {t({ uk: `Безкоштовна доставка від ${formatPrice(FREE_SHIPPING_FROM)} · вишиваємо на замовлення від 21 дня`, en: `Free delivery over ${formatPrice(FREE_SHIPPING_FROM)} · custom embroidery from 21 days` })}
+    // Телефон: стрічка — один рядок 32 px і їде вгору разом зі сторінкою (top: -32px), липким лишається лише рядок 56 px.
+    <header className="sticky -top-8 z-(--z-header) bg-bg lg:top-0" onMouseLeave={() => closeMenu()}>
+      <div className="flex h-8 items-center justify-center bg-primary text-center text-on-primary lg:h-auto lg:py-2">
+        <p className="label-s truncate px-4">
+          {t({ uk: `Безкоштовна доставка від ${formatPrice(FREE_SHIPPING_FROM)}`, en: `Free delivery over ${formatPrice(FREE_SHIPPING_FROM)}` })}
+          <span className="hidden sm:inline">{t({ uk: " · вишиваємо на замовлення від 21 дня", en: " · custom embroidery from 21 days" })}</span>
         </p>
       </div>
       <div className="hidden border-b border-line bg-surface lg:block">

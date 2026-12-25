@@ -12,8 +12,9 @@ export function Breadcrumbs({ lang, crumbs, className = "" }: { lang: Lang; crum
   const en = lang === "en";
   const all: Crumb[] = [{ href: "/", label: en ? "Home" : "Головна" }, ...crumbs];
   return (
-    <nav aria-label={en ? "Breadcrumbs" : "Хлібні крихти"} className={`caption py-5 text-fg-subtle ${className}`}>
-      <ol className="flex flex-wrap items-center gap-2">
+    <nav aria-label={en ? "Breadcrumbs" : "Хлібні крихти"} className={`caption py-3 text-fg-subtle lg:py-5 ${className}`}>
+      {/* Телефон: крихти в один рядок, довгий хвіст гортається, а не росте вниз (у Cordings три рядки з'їдали 170 px). */}
+      <ol className="flex items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none] lg:flex-wrap lg:overflow-visible lg:whitespace-normal">
         {all.map((c, i) => {
           const last = i === all.length - 1;
           return (
