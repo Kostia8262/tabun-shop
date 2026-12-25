@@ -1,6 +1,6 @@
 ---
 name: tabun-ship
-description: Довести правку магазина TABUN (d:\Проекты\интернет-магазин, Next.js standalone) от кода до стенда — локальный стенд готовым скриптом (сборка, static/public в standalone, копия базы, env, вход в адмінку), dev-стенд next dev в отдельном worktree от origin/master со снятием крупного плана 3D-сцены, осмотр в Playwright на 375/1024/1440, коммит поимённо и пуш (push в master выкатывает сам), проверка страниц стенда одним ssh, копія на Google Drive. Срабатывает на «выкатывай на стенд», «проверь на проде, что всё доехало», «собери и проверь локально», «подними стенд», «подними dev для конструктора», «сними крупным планом», «проверь, работает ли сайт». Не занимается переносом правок в Figma (скилл product-to-figma-ds), 3D-рендером товара на манекене (память online-shop, project_3d_mannequin_pipeline), проверкой безопасности (агент security-audit).
+description: Довести правку магазина TABUN (d:\Проекты\интернет-магазин, Next.js standalone) от кода до стенда — локальный стенд готовым скриптом (сборка, static/public в standalone, копия базы, env, вход в адмінку), dev-стенд next dev в отдельном worktree от origin/master со снятием крупного плана 3D-сцены, проверка API, оплаты заказа и вебхуков WayForPay на стенде без ключей банка (скрипт, обход лимитов, склад), осмотр в Playwright на 375/1024/1440, коммит поимённо и пуш (push в master выкатывает сам), проверка страниц стенда одним ssh, копія на Google Drive. Срабатывает на «выкатывай на стенд», «проверь на проде, что всё доехало», «собери и проверь локально», «подними стенд», «подними dev для конструктора», «сними крупным планом», «проверь оплату локально», «прогони тесты API», «проверь, работает ли сайт». Не занимается переносом правок в Figma (скилл product-to-figma-ds), 3D-рендером товара на манекене (память online-shop, project_3d_mannequin_pipeline), проверкой безопасности (агент security-audit).
 ---
 
 # tabun-ship — правка магазина TABUN до стенда
@@ -54,6 +54,25 @@ bash .claude/skills/tabun-ship/scripts/dev-worktree.sh down --name designer --po
   затем `s.controls.target.set(…)`, `s.camera.position.set(…)`, `s.controls.update()`; снимать `selector: "canvas"`.
   Перед коммитом — `git checkout -- <файл>` и заново свою правку, или удалить строку; `down` проверит.
 - Playwright занят соседней вкладкой («Browser is already in use») — сразу Puppeteer MCP, не ждать.
+- Puppeteer: скриншот меняет размер окна и **сбрасывает прокрутку** — снимок «прокрутил и снял» показывает верх
+  страницы. Снимать блок через `selector` (нет id — временно присвоить его в `evaluate`).
+
+### 2в. API, оплата и вебхуки на стенде (без ключей банка)
+```bash
+printf 'WFP_SECRET=local-test-secret\nWFP_MERCHANT=local_test\n' > D:/Проекты/_wt-tabun-<имя>/web/.env.local  # next dev перечитает
+node --no-warnings .claude/skills/tabun-ship/scripts/order-pay-check.mjs http://localhost:3118 "D:/Проекты/_wt-tabun-<имя>/web/data/shop.db"
+```
+- `order-pay-check.mjs`: заказ (card / cod) → токен → `/api/pay/order` (чужой токен, чужой origin) → счёт
+  в `pay_invoices` вставляется сам → вебхук WayForPay, подписанный HMAC-MD5 тем же секретом → `paid`/`prepaid`,
+  повтор вебхука, подмена суммы, подделка подписи, трек. Код выхода = число FAIL. Своя проверка API — по его образцу.
+- **Лимиты** `rateLimited` (заказы 5/мин, `pay/order` 8/мин, `pay/create` 6/мин) ключуются по `clientIp()` =
+  последнее значение `X-Forwarded-For`. Локально прокси нет — давать каждому запросу свой `X-Forwarded-For`
+  (скрипт так делает), а не ждать по 60 с: 25.12 без этого ~6 перезапусков с `sleep 65`.
+- **Склад dev-базы пустеет** от тестовых заказов → 409. Скрипт перед прогоном делает
+  `UPDATE variants SET on_hand=50, reserved=0` — только в базе worktree/стенда, базу основного дерева не трогает.
+  Размеры — `SIZES` = S, M, L, XL, XXL (`lib/catalog.ts`), XS нет.
+- `.env.local` в `.gitignore` (`.env*`), но выдуманный секрет удалить, когда проверка окончена, — до `down`
+  и до сборки, чтобы он не уехал в стенд.
 
 ### 3. Осмотр
 - Playwright MCP: `browser_snapshot`, потом снимки на **375×812, 1024×768, 1440×900** (меню каталога —
@@ -111,3 +130,8 @@ bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /admin/designe
   next dev :3117 + вход + `window.__js` для камеры + снятие DEBUG + гашение по PID» собран руками 4 раза
   (24.12 22:36, 23:03, 23:35; 25.12 11:18), первый раз — в scratchpad на C: и переделан. Скрипт проверен
   `up --no-dev`/`down` (в т.ч. отказ на DEBUG-LOCAL); гашение живого next по порту не запускалось.
+- **25.12.2026** — шаг 2в и `scripts/order-pay-check.mjs` (C-799): в c7ce8db1 (оплата заказа 5a180ed) проверка
+  оплаты собиралась в scratchpad, прогон упирался в `rateLimited` и пустой склад ~6 раз (12:16–12:30Z,
+  `sleep 65`); `.env.local` с выдуманным `WFP_SECRET` и HMAC вручную. Скрипт перенесён, добавлены свой
+  `X-Forwarded-For` на запрос и пополнение склада; проверены синтаксис, пополнение на образце базы и отказ на
+  базе основного дерева, на живом стенде новый вариант не запускался. Строка Puppeteer про прокрутку — оттуда же.
