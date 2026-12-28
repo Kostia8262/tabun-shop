@@ -62,6 +62,10 @@ bash .claude/skills/tabun-ship/scripts/dev-worktree.sh down --name designer --po
   `s.fit = () => {}` (скриншот меняет размер окна, `fit` сбрасывает камеру), `s.controls.enableDamping = false`,
   затем `s.controls.target.set(…)`, `s.camera.position.set(…)`, `s.controls.update()`; снимать `selector: "canvas"`.
   Перед коммитом — `git checkout -- <файл>` и заново свою правку, или удалить строку; `down` проверит.
+- **Перед обходом страниц в Playwright — прогреть**: `next dev` собирает страницу при первом заходе, и `goto` падает
+  по таймауту. По одной: `curl -s -o /dev/null -m 180 -w '%{http_code} %{time_total}\n' http://localhost:<порт>/<путь>`,
+  дождаться 200; `goto` — с `timeout: 120000`. 25.12 обход 14 страниц (20 мин) повторяли: `/`, `/catalog` и товар
+  не открылись за 60 с; позже `/` снова не открылась за 30 с, curl получил её за 23 с.
 - Playwright занят соседней вкладкой («Browser is already in use») — сразу Puppeteer MCP, не ждать.
 - Puppeteer: скриншот меняет размер окна и **сбрасывает прокрутку** — снимок «прокрутил и снял» показывает верх
   страницы. Снимать блок через `selector` (нет id — временно присвоить его в `evaluate`).
@@ -164,3 +168,5 @@ bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /admin/designe
   файлом — на временном worktree.
 - **28.12.2026** — шаг 5 (C-813): стенд больше не под basic auth, пароль снят владельцем 26.12 (9aaae61e);
   проверено `curl -sI` 28.12: 200, `x-robots-tag: noindex, nofollow`.
+- **28.12.2026** — шаг 2б (C-814): прогрев страниц `next dev` до Playwright — два таймаута в 9aaae61e 25.12
+  (21:50 и 22:49 UTC). На живом стенде не запускалось.
