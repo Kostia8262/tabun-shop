@@ -124,7 +124,9 @@ bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /admin/designe
 - Ждём коммит на сервере = свой и 200 на страницах (`/admin` — 303 на вход). Упало — скрипт сервера сам
   вернул прошлый релиз; читать `/var/www/tabun-app/build.log`.
 - Проверка идёт с `x-forwarded-proto: https`, как от LiteSpeed: без заголовка 500 от rewrite не видно.
-- Вид на стенде — https://tabun.mycomputer.education (basic auth, пароль — `/root/secrets/tabun-basic-auth.txt`).
+- Вид на стенде — https://tabun.mycomputer.education, **без пароля** с 26.12 (решение владельца: заходить и тестировать
+  с любого устройства). Закрыт только от индексации (noindex, robots.txt); снимать это — при запуске, не раньше.
+  Вход в адмінку остался под паролем.
 
 ### 6. Копия и память
 - `cd d:/Проекты && bash ~/claude-memory/toolkit/backup/sync-projects.sh "интернет-магазин"`; код ≠ 0 или `SKIP` —
@@ -160,3 +162,5 @@ bash .claude/skills/tabun-ship/scripts/check-stand.sh --no-deploy /admin/designe
   дважды, 14:48 и 14:58); шаг 2г — TABUN-часть брифа агентов (повторялась в 6 брифах `feature-qa`/`security-audit`
   24–25.12, «отчёт не коммитить» — 4 раза). Проверены `bash -n` и `stop`/`status` на свободном порту; `down` с новым
   файлом — на временном worktree.
+- **28.12.2026** — шаг 5 (C-813): стенд больше не под basic auth, пароль снят владельцем 26.12 (9aaae61e);
+  проверено `curl -sI` 28.12: 200, `x-robots-tag: noindex, nofollow`.
