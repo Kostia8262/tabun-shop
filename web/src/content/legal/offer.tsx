@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, HAS_EMAIL } from "@/lib/company";
 import { Section, type TocItem } from "@/components/InfoPage";
 
 export const offerToc: TocItem[] = [
@@ -100,7 +100,7 @@ export function OfferBody() {
         <ol>
           <li>Якщо Товар має недолік (брак пошиття, розпущений шов вишивки, пошкодження фурнітури), Покупець має права, передбачені законодавством України про захист прав споживачів: заміну, усунення недоліку, зменшення ціни або повернення коштів.</li>
           <li>Не є недоліком: зміни через неправильний догляд (див. <Link href="/care">Догляд за вишивкою</Link>), природна вицвілість деніму, механічні пошкодження під час носіння.</li>
-          <li>Претензію надсилайте на {COMPANY.email} або в месенджер з фото та номером замовлення. Продавець відповідає протягом 3 робочих днів.</li>
+          <li>Претензію надсилайте {HAS_EMAIL && <>на {COMPANY.email} або </>}в месенджер з фото та номером замовлення. Продавець відповідає протягом 3 робочих днів.</li>
         </ol>
       </Section>
 
@@ -126,7 +126,7 @@ export function OfferBody() {
           Адреса: {COMPANY.address}<br />
           IBAN: {COMPANY.iban}<br />
           Банк: {COMPANY.bank}<br />
-          Телефон: <a href={COMPANY.phoneHref}>{COMPANY.phone}</a> · <a href={COMPANY.phone2Href}>{COMPANY.phone2}</a> · E-mail: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          Телефон: <a href={COMPANY.phoneHref}>{COMPANY.phone}</a> · <a href={COMPANY.phone2Href}>{COMPANY.phone2}</a>{HAS_EMAIL && <> · E-mail: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></>}
         </p>
       </Section>
     </>

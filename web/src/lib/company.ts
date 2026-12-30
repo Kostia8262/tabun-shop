@@ -30,8 +30,8 @@ export const COMPANY = {
     { name: "Facebook", icon: "facebook", href: "#" },
     { name: "TikTok", icon: "tiktok", href: "#" },
   ],
-  docsDate: "25.12.2026",
-  isDraft: true, // плашка «чернетка» на юридичних сторінках: пошта ще заглушка
+  docsDate: "30.12.2026",
+  isDraft: true, // плашка «тестовий стенд» на юридичних сторінках: пошти ще немає
 };
 
 // Те самі реквізити англійською (транслітерація для /en: документи й контакти). Юридично чинні — українські.
@@ -41,7 +41,6 @@ export const COMPANY_EN = {
   registry: "Unified State Register entry No. 2010350000000934653",
   taxId: COMPANY.taxId,
   address: "Office 415, Building A, 28 Oleksandra Polia Ave., Dnipro, Ukraine",
-  addressShort: "28a Oleksandra Polia Ave., Dnipro",
   bank: "JSC CB PrivatBank",
   hours: "daily, 10:00–19:00 (Kyiv time)",
 };

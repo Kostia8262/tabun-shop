@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COMPANY, COMPANY_EN as SELLER_EN } from "@/lib/company";
+import { COMPANY, HAS_EMAIL, COMPANY_EN as SELLER_EN } from "@/lib/company";
 import { lhref } from "@/lib/i18n";
 import { Section, type TocItem } from "@/components/InfoPage";
 
@@ -116,7 +116,7 @@ export function OfferBody() {
         <ol>
           <li>If the Goods have a defect (faulty sewing, an unravelled embroidery stitch, damaged hardware), the Buyer has the rights provided by the consumer protection legislation of Ukraine: replacement, repair of the defect, a price reduction or a refund.</li>
           <li>The following are not defects: changes caused by improper care (see <Link href={l("/care")}>Embroidery care</Link>), natural fading of denim, mechanical damage during wear.</li>
-          <li>Send claims to {COMPANY.email} or via a messenger with photos and the order number. The Seller replies within 3 working days.</li>
+          <li>Send claims {HAS_EMAIL && <>to {COMPANY.email} or </>}via a messenger with photos and the order number. The Seller replies within 3 working days.</li>
         </ol>
       </Section>
 
@@ -142,7 +142,7 @@ export function OfferBody() {
           Address: {SELLER_EN.address}<br />
           IBAN: {COMPANY.iban}<br />
           Bank: {SELLER_EN.bank}<br />
-          Phone: <a href={COMPANY.phoneHref}>{COMPANY.phone}</a> · <a href={COMPANY.phone2Href}>{COMPANY.phone2}</a> · Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          Phone: <a href={COMPANY.phoneHref}>{COMPANY.phone}</a> · <a href={COMPANY.phone2Href}>{COMPANY.phone2}</a>{HAS_EMAIL && <> · Email: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></>}
         </p>
       </Section>
     </>

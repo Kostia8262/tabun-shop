@@ -278,6 +278,7 @@ body {
   .prose-ws a:active { color: var(--ws-fg); }
   .prose-ws .note { border-radius: var(--radius-m); background: var(--ws-surface-alt); padding: 16px 20px; font: var(--type-jost-14-22-regular); }
   .prose-ws table { width: 100%; border-collapse: collapse; font: var(--type-jost-14-22-regular); min-width: 480px; }
+  .prose-ws table.fit { min-width: 0; } /* три короткі колонки — вміщаються на телефоні без прокрутки */
   .prose-ws th { text-align: left; font: var(--type-jost-12-16-bold); color: var(--ws-fg-subtle); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--ws-border); }
   .prose-ws td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--ws-border); vertical-align: top; }
   .prose-ws code { font-size: 12px; background: var(--ws-surface-alt); padding: 1px 6px; border-radius: 4px; color: var(--ws-fg); }

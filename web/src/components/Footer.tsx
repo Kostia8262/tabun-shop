@@ -77,7 +77,7 @@ export function Footer() {
         <span className="flex flex-col gap-1">
           <span>© 2026 {COMPANY.brand}. {t({ uk: "Всі права захищені.", en: "All rights reserved." })}</span>
           <span>
-            {en ? `${COMPANY_EN.sellerShort}, tax ID ${COMPANY.taxId}, ${COMPANY_EN.addressShort}` : `${COMPANY.seller}, ІПН ${COMPANY.taxId}, м. Дніпро, пр. О. Поля 28а`},{" "}
+            {en ? `${COMPANY_EN.sellerShort}, tax ID ${COMPANY.taxId}, ${COMPANY_EN.address}` : `${COMPANY.seller}, ІПН ${COMPANY.taxId}, ${COMPANY.address}`},{" "}
             <a href={COMPANY.phoneHref} className="tabular-nums transition-colors hover:text-accent">{COMPANY.phone}</a>,{" "}
             <a href={COMPANY.phone2Href} className="tabular-nums transition-colors hover:text-accent">{COMPANY.phone2}</a>
             {HAS_EMAIL && <>, <a href={`mailto:${COMPANY.email}`} className="transition-colors hover:text-accent">{COMPANY.email}</a></>}

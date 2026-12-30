@@ -204,9 +204,9 @@ export const COD_PREPAY = 300;
 export const RETURN_DAYS = 14;
 // Орієнтовна вартість доставки куртки (1–1,5 кг). Нова пошта — розрахунок їхнього API 24.12.2026
 // для оголошеної вартості 2 500–8 000 ₴; Укрпошта — «від 50 ₴» з їхнього сайту + плата за оголошену цінність.
-export const SHIP_ESTIMATE = { "np-branch": "≈ 85–130 ₴", "np-courier": "≈ 145–190 ₴", "up-branch": "від 50 ₴" } as const;
+export const SHIP_ESTIMATE = { "np-branch": "≈ 85–130 ₴", "np-courier": "≈ 145–190 ₴", "up-branch": "від 50 ₴" } as const;
 export const COD_FEE = { np: "20 ₴ + 2 % суми", up: "15 ₴ + 2 % суми" } as const;
-export const SHIP_ESTIMATE_EN = { "np-branch": "≈ 85–130 ₴", "np-courier": "≈ 145–190 ₴", "up-branch": "from 50 ₴" } as const;
+export const SHIP_ESTIMATE_EN = { "np-branch": "≈ 85–130 ₴", "np-courier": "≈ 145–190 ₴", "up-branch": "from 50 ₴" } as const;
 export const COD_FEE_EN = { np: "20 ₴ + 2% of the amount", up: "15 ₴ + 2% of the amount" } as const;
 
 export type SortKey = "new" | "price-asc" | "price-desc";

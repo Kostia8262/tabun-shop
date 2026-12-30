@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COMPANY } from "@/lib/company";
+import { COMPANY, HAS_EMAIL } from "@/lib/company";
 import { Section, type TocItem } from "@/components/InfoPage";
 
 export const privacyToc: TocItem[] = [
@@ -23,7 +23,7 @@ export function PrivacyBody() {
       </p>
 
       <Section id="who" title="1. Хто обробляє дані">
-        <p>Володілець персональних даних — {COMPANY.seller}, РНОКПП {COMPANY.taxId}, адреса: {COMPANY.address}. Звʼязок з питань даних: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.</p>
+        <p>Володілець персональних даних — {COMPANY.seller}, РНОКПП {COMPANY.taxId}, адреса: {COMPANY.address}. Звʼязок з питань даних: {HAS_EMAIL && <><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>, </>}<a href={COMPANY.phoneHref}>{COMPANY.phone}</a>.</p>
       </Section>
 
       <Section id="what" title="2. Які дані ми збираємо">
@@ -80,7 +80,7 @@ export function PrivacyBody() {
 
       <Section id="rights" title="7. Ваші права">
         <p>Ви можете дізнатися, які дані про вас ми зберігаємо, виправити їх, вимагати видалення, відкликати згоду, заперечити проти обробки чи поскаржитися Уповноваженому Верховної Ради України з прав людини.</p>
-        <p>Напишіть на <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. Ми відповімо протягом <b>10 робочих днів</b>, а виконаємо запит не пізніше ніж за <b>30 календарних днів</b>.</p>
+        <p>Напишіть {HAS_EMAIL && <>на <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> або </>}у месенджер (<Link href="/contacts">контакти</Link>). Ми відповімо протягом <b>10 робочих днів</b>, а виконаємо запит не пізніше ніж за <b>30 календарних днів</b>.</p>
       </Section>
 
       <Section id="security" title="8. Захист даних">

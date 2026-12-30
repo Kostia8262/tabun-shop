@@ -15,7 +15,7 @@ export function InfoPage({
         {legal && (
           <p className="caption mt-4 text-fg-subtle">
             {en ? "Version of" : "Редакція від"} {COMPANY.docsDate}
-            {COMPANY.isDraft && <span className="ml-3 rounded-xs bg-accent-soft px-2 py-1 text-accent">{en ? "Test site: e-mail is a placeholder for now" : "Тестовий стенд: e-mail поки умовний"}</span>}
+            {COMPANY.isDraft && <span className="ml-3 rounded-xs bg-accent-soft px-2 py-1 text-accent">{en ? "Test site: e-mail coming later" : "Тестовий стенд: e-mail додамо пізніше"}</span>}
           </p>
         )}
       </PageHead>

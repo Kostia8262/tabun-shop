@@ -71,12 +71,12 @@ export default async function ProductPage({ params }: P) {
           <Link href={lhref(lang, "/catalog")} className="hover:text-fg">{t.jackets}</Link> <Icon name="chevronRight" size={12} />
           <Link href={lhref(lang, `/catalog?motif=${p.motif}`)} className="hover:text-fg">{motifLabel(p.motif, lang)}</Link>
         </nav>
-        <div className="grid gap-8 lg:grid-cols-[1fr_400px] lg:gap-12">
+        {/* Телефон: фото → ціна й кнопка → історія (рішення власника 30.12.2026). Комп'ютер: історія під галереєю, покупка праворуч. */}
+        <div className="grid gap-8 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr] lg:gap-x-12 lg:gap-y-0">
           <div className="min-w-0">
             <ProductGallery slug={p.slug} />
-            <ProductStory slug={p.slug} motif={p.motif} name={txt.name} lang={lang} />
           </div>
-          <div className="lg:sticky lg:top-(--ws-sticky-top) lg:self-start">
+          <div className="min-w-0 lg:sticky lg:top-(--ws-sticky-top) lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start">
             <BuyBox slug={p.slug} />
             <Accordion
               variant="spec"
@@ -99,6 +99,7 @@ export default async function ProductPage({ params }: P) {
               ]}
             />
           </div>
+          <ProductStory slug={p.slug} motif={p.motif} name={txt.name} lang={lang} />
         </div>
       </div>
       {/* Питання перед покупкою — ті самі шість, що на головній. FAQPage у JSON-LD — лише на /faq. */}
@@ -124,7 +125,7 @@ export default async function ProductPage({ params }: P) {
   );
 }
 
-// Історія куртки — під галереєю, до частих питань (рішення власника 25.12.2026). Тексти й «образи місць» — lib/stories.ts.
+// Історія куртки — на комп'ютері під галереєю (рішення власника 25.12.2026), на телефоні після блоку покупки (30.12.2026). Тексти й «образи місць» — lib/stories.ts.
 function ProductStory({ slug, motif, name, lang }: { slug: string; motif: Parameters<typeof getStory>[1]; name: string; lang: Lang }) {
   const s = getStory(slug, motif);
   if (!s) return null;
@@ -134,7 +135,7 @@ function ProductStory({ slug, motif, name, lang }: { slug: string; motif: Parame
     ? { label: "The story", title: "Why this jacket", why: `Why “${short}”`, think: "Something to think about" }
     : { label: "Історія куртки", title: "Чому саме ця куртка", why: `Чому «${short}»`, think: "Про що варто задуматися" };
   return (
-    <section aria-labelledby="product-story" className="mt-12 border-t border-line pt-10 lg:mt-16">
+    <section aria-labelledby="product-story" className="mt-4 min-w-0 border-t border-line pt-10 lg:col-start-1 lg:row-start-2 lg:mt-16">
       <p className="label-s text-fg-subtle">{L.label}</p>
       <h2 id="product-story" className="h3 mt-3">{L.title}</h2>
       <div className="mt-6 grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] md:gap-10">

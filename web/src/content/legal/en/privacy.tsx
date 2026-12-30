@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { COMPANY, COMPANY_EN as SELLER_EN } from "@/lib/company";
+import { COMPANY, HAS_EMAIL, COMPANY_EN as SELLER_EN } from "@/lib/company";
 import { lhref } from "@/lib/i18n";
 import { Section, type TocItem } from "@/components/InfoPage";
 import { TranslationNote } from "./offer";
@@ -28,7 +28,7 @@ export function PrivacyBody() {
       </p>
 
       <Section id="who" title="1. Who processes the data">
-        <p>The controller of personal data is {SELLER_EN.seller}, taxpayer registration number (RNOKPP) {COMPANY.taxId}, address: {SELLER_EN.address}. Contact for data matters: <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>.</p>
+        <p>The controller of personal data is {SELLER_EN.seller}, taxpayer registration number (RNOKPP) {COMPANY.taxId}, address: {SELLER_EN.address}. Contact for data matters: {HAS_EMAIL && <><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>, </>}<a href={COMPANY.phoneHref}>{COMPANY.phone}</a>.</p>
       </Section>
 
       <Section id="what" title="2. What data we collect">
@@ -86,7 +86,7 @@ export function PrivacyBody() {
 
       <Section id="rights" title="7. Your rights">
         <p>You can find out what data we hold about you, correct it, request its deletion, withdraw your consent, object to processing or complain to the Ukrainian Parliament Commissioner for Human Rights.</p>
-        <p>Write to <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>. We will reply within <b>10 working days</b> and fulfil the request no later than within <b>30 calendar days</b>.</p>
+        <p>Write to us {HAS_EMAIL && <>at <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a> or </>}via a messenger (see <Link href={l("/contacts")}>Contacts</Link>). We will reply within <b>10 working days</b> and fulfil the request no later than within <b>30 calendar days</b>.</p>
       </Section>
 
       <Section id="security" title="8. Data protection">

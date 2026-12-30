@@ -28,8 +28,8 @@ export default async function Delivery({ params }: P) {
         ]}
       >
         <Section id="delivery" title="Delivery within Ukraine">
-          <div className="-mx-1 overflow-x-auto">
-            <table>
+          <div className="mb-3">
+            <table className="fit">
               <thead><tr><th>Method</th><th>Time</th><th>Cost</th></tr></thead>
               <tbody>
                 <tr><td><b>Nova Poshta</b> — branch or parcel locker</td><td>1–3 days</td><td>carrier’s rate ({SHIP_ESTIMATE_EN["np-branch"]})</td></tr>
@@ -77,8 +77,8 @@ export default async function Delivery({ params }: P) {
       ]}
     >
       <Section id="delivery" title="Доставка по Україні">
-        <div className="-mx-1 overflow-x-auto">
-          <table>
+        <div className="mb-3">
+          <table className="fit">
             <thead><tr><th>Спосіб</th><th>Строк</th><th>Вартість</th></tr></thead>
             <tbody>
               <tr><td><b>Нова пошта</b> — відділення або поштомат</td><td>1–3 дні</td><td>за тарифом перевізника ({SHIP_ESTIMATE["np-branch"]})</td></tr>
