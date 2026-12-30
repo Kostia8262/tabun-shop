@@ -226,8 +226,8 @@
     "setBoundVariableForPaint с чёрной базой в фреймах PayRow рендерился чёрным: базовый цвет брать из variable.resolveForConsumer(node).value."
   ],
   "sync": {
-    "commit": "edc61c712e47f8b0b7ec53649fb0f22fb76f40ea",
-    "short": "edc61c71",
+    "commit": "5354142c591cdc895a26ba5991ad1efb175677ec",
+    "short": "5354142c",
     "date": "2026-12-30T13:05:03Z",
     "branch": "HEAD",
     "note": "полная сверка 30.12.2026 и четыре правки сайта: история на телефоне, таблица доставки, адрес, почта"
