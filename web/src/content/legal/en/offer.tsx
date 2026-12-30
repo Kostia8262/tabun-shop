@@ -59,7 +59,7 @@ export function OfferBody() {
       <Section id="acceptance" title="3. How the contract is concluded">
         <ol>
           <li>The Buyer chooses the Goods and size, adds them to the cart and fills in the checkout form: name, phone number, city and branch or delivery address, payment method.</li>
-          <li>By clicking “Confirm order”, the Buyer accepts this offer. The contract is deemed concluded from the moment the Seller confirms the order by phone, via a messenger or by email.</li>
+          <li>By clicking the order button — “Place order and pay”, “Place order and pay the prepayment” or “Place order” (the name depends on the payment method), the Buyer accepts this offer. The contract is deemed concluded from the moment the Seller confirms the order by phone, via a messenger or by email.</li>
           <li>If the Goods are no longer available in the chosen size, the Seller notifies the Buyer and offers another size, a similar model, custom embroidery or cancellation of the order.</li>
         </ol>
       </Section>
