@@ -17,7 +17,7 @@ public, хеш пароля, `ALLOWED_ORIGINS`, порт), а викатку с 
 ### 1. Перед правкой
 - `git status --short` — в дереве часто чужая работа соседней вкладки (конструктор, Figma-агент). Свои файлы
   помнить поимённо; чужие хунки не трогать.
-- Если нужно собрать без чужих правок — worktree **на диске D:** (`d:/Проекты/_wt-…`), не в scratchpad:
+- Если нужно собрать без чужих правок — worktree **внутри проекта**: `d:/Проекты/интернет-магазин/_wt/<имя>` (владелец 02.01.2027: не плодить папки рядом с проектом), не в scratchpad:
   junction `node_modules` между C: и D: ломает webpack. Для серии правок с `next dev` — шаг 2б, скрипт.
 - Worktree для быстрой правки или `npx tsc` без стенда — тоже скриптом: `dev-worktree.sh up --name <тема> --no-dev`
   (worktree + junction `web/node_modules`). Без junction `npx tsc` отвечает «This is not the tsc command you are
@@ -41,7 +41,7 @@ bash .claude/skills/tabun-ship/scripts/local-stand.sh --stop --port 3061   # в 
 ### 2б. Dev-стенд в worktree (серия правок с горячей перезагрузкой — конструктор, адмінка)
 ```bash
 bash .claude/skills/tabun-ship/scripts/dev-worktree.sh up --name designer --port 3117   # run_in_background
-# правки — прямо в D:/Проекты/_wt-tabun-designer; коммит оттуда: git add <файлы>; push origin HEAD:master
+# правки — прямо в D:/Проекты/интернет-магазин/_wt/designer; коммит оттуда: git add <файлы>; push origin HEAD:master
 bash .claude/skills/tabun-ship/scripts/dev-worktree.sh stop --name designer --port 3117   # погасить, worktree оставить
 bash .claude/skills/tabun-ship/scripts/dev-worktree.sh down --name designer --port 3117   # убрать всё
 ```
@@ -72,8 +72,8 @@ bash .claude/skills/tabun-ship/scripts/dev-worktree.sh down --name designer --po
 
 ### 2в. API, оплата и вебхуки на стенде (без ключей банка)
 ```bash
-printf 'WFP_SECRET=local-test-secret\nWFP_MERCHANT=local_test\n' > D:/Проекты/_wt-tabun-<имя>/web/.env.local  # next dev перечитает
-node --no-warnings .claude/skills/tabun-ship/scripts/order-pay-check.mjs http://localhost:3118 "D:/Проекты/_wt-tabun-<имя>/web/data/shop.db"
+printf 'WFP_SECRET=local-test-secret\nWFP_MERCHANT=local_test\n' > D:/Проекты/интернет-магазин/_wt/<имя>/web/.env.local  # next dev перечитает
+node --no-warnings .claude/skills/tabun-ship/scripts/order-pay-check.mjs http://localhost:3118 "D:/Проекты/интернет-магазин/_wt/<имя>/web/data/shop.db"
 ```
 - `order-pay-check.mjs`: заказ (card / cod) → токен → `/api/pay/order` (чужой токен, чужой origin) → счёт
   в `pay_invoices` вставляется сам → вебхук WayForPay, подписанный HMAC-MD5 тем же секретом → `paid`/`prepaid`,

@@ -1,7 +1,7 @@
 // Проверка оплаты заказа (lib/order-pay.ts, /api/pay/order, /api/pay/wfp-hook) на ЛОКАЛЬНОМ стенде без ключей банка:
 // заказ → токен → счёт в pay_invoices → вебхук WayForPay, подписанный HMAC-MD5 своим WFP_SECRET → заказ оплачен.
 // Запуск (Node 22+, node:sqlite):
-//   node --no-warnings order-pay-check.mjs http://localhost:3118 "D:/Проекты/_wt-tabun-<имя>/web/data/shop.db"
+//   node --no-warnings order-pay-check.mjs http://localhost:3118 "D:/Проекты/интернет-магазин/_wt/<имя>/web/data/shop.db"
 // Стенд должен видеть WFP_SECRET=local-test-secret и WFP_MERCHANT=local_test (web/.env.local, см. SKILL.md шаг 2в).
 // Перед прогоном склад dev-базы пополняется (UPDATE variants … on_hand=50) — без этого заказы ловят 409.
 // Каждый запрос идёт с новым X-Forwarded-For: clientIp() берёт последнее значение, локально прокси нет —

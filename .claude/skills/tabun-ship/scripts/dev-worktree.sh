@@ -7,7 +7,7 @@
 #   bash .claude/skills/tabun-ship/scripts/dev-worktree.sh status [--name designer] [--port 3117]
 # stop: гасить СВІЙ next за портом, worktree і правки лишаються (сусідня вкладка просить памʼять — це, а не down;
 #       знову підняти — up з тим самим --name). 25.12 стенд гасили на прохання вкладки двічі.
-# up: git fetch → worktree D:/Проекты/_wt-tabun-<name> (detached origin/master; є — бере як є) → junction
+# up: git fetch → worktree <основне дерево>/_wt/<name> (detached origin/master; є — бере як є) → junction
 #     web/node_modules на node_modules основного дерева → next dev на порту (вхід в адмінку — пароль admin,
 #     бо без ADMIN_PASSWORD_HASH і не в production так пускає src/lib/auth.ts).
 # down: гасить СВІЙ next dev за портом разом із батьківським процесом next, знімає junction (до видалення
@@ -30,7 +30,7 @@ done
 
 REPO="$(cd "$(dirname "$0")/../../../.." && pwd)"
 MAIN="$(git -C "$REPO" worktree list --porcelain | sed -n '1s/^worktree //p')"   # основне дерево (скрипт може лежати і в worktree)
-WT="$(dirname "$MAIN")/_wt-tabun-$NAME"
+WT="$MAIN/_wt/$NAME"   # усі тимчасові копії — в одній теці всередині проєкту (власник 02.01.2027), _wt/ у .gitignore
 win() { cygpath -w "$1"; }
 
 port_pid() { netstat -ano | awk -v p=":$PORT" '$2 ~ p"$" && $4 == "LISTENING" {print $5; exit}'; }
